@@ -1,0 +1,12 @@
+{
+  "output": "wudao:lianti_dan",
+  "output_count": 1,
+  "time": 360,
+  "failure_chance": 0.28,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "xuelian", "years": 500},
+    {"herb": "xueshen", "years": 500},
+    {"herb": "heshouwu", "years": 500}
+  ]
+}

@@ -1,0 +1,725 @@
+{
+  "_comment": "每个阶段的 attributes 是相对上一阶的增量；玩家/NPC使用从 0 到当前阶的累加值。",
+  "stages": [
+    {
+      "stage": 0,
+      "attributes": {
+        "max_health": 20,
+        "attack_damage": 1,
+        "attack_speed": 4,
+        "armor": 0,
+        "armor_toughness": 0,
+        "knockback_resistance": 0,
+        "oxygen_bonus": 0,
+        "step_height": 0.6,
+        "movement_speed": 0.1,
+        "water_movement_efficiency": 0,
+        "neili_max": 100,
+        "neili_power": 1,
+        "neili_regen": 1,
+        "comprehension": 1,
+        "training_gain": 1
+      }
+    },
+    {
+      "stage": 1,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 50,
+        "neili_power": 0.02,
+        "neili_regen": 0.2,
+        "comprehension": 0,
+        "training_gain": 0
+      }
+    },
+    {
+      "stage": 2,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 60,
+        "neili_power": 0.02,
+        "neili_regen": 0.2,
+        "comprehension": 0,
+        "training_gain": 0
+      }
+    },
+    {
+      "stage": 3,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 70,
+        "neili_power": 0.02,
+        "neili_regen": 0.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 4,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 80,
+        "neili_power": 0.02,
+        "neili_regen": 0.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 5,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 90,
+        "neili_power": 0.02,
+        "neili_regen": 0.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 6,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 110,
+        "neili_power": 0.02,
+        "neili_regen": 0.3,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 7,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 130,
+        "neili_power": 0.02,
+        "neili_regen": 0.3,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 8,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 150,
+        "neili_power": 0.02,
+        "neili_regen": 0.3,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 9,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 170,
+        "neili_power": 0.02,
+        "neili_regen": 0.3,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 10,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 190,
+        "neili_power": 0.02,
+        "neili_regen": 0.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 11,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 220,
+        "neili_power": 0.02,
+        "neili_regen": 0.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 12,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 250,
+        "neili_power": 0.02,
+        "neili_regen": 0.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 13,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 280,
+        "neili_power": 0.02,
+        "neili_regen": 0.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 14,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 310,
+        "neili_power": 0.02,
+        "neili_regen": 0.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 15,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 340,
+        "neili_power": 0.02,
+        "neili_regen": 0.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 16,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 400,
+        "neili_power": 0.02,
+        "neili_regen": 0.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 17,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 450,
+        "neili_power": 0.02,
+        "neili_regen": 0.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 18,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 500,
+        "neili_power": 0.02,
+        "neili_regen": 0.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 19,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 550,
+        "neili_power": 0.02,
+        "neili_regen": 0.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 20,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 600,
+        "neili_power": 0.02,
+        "neili_regen": 0.8,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 21,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 700,
+        "neili_power": 0.02,
+        "neili_regen": 0.8,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 22,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 800,
+        "neili_power": 0.02,
+        "neili_regen": 0.8,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 23,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 900,
+        "neili_power": 0.02,
+        "neili_regen": 1,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 24,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 1000,
+        "neili_power": 0.02,
+        "neili_regen": 1,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 25,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 1100,
+        "neili_power": 0.02,
+        "neili_regen": 1,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 26,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 1400,
+        "neili_power": 0.02,
+        "neili_regen": 1.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 27,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 1600,
+        "neili_power": 0.02,
+        "neili_regen": 1.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 28,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 1800,
+        "neili_power": 0.02,
+        "neili_regen": 1.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 29,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 2000,
+        "neili_power": 0.02,
+        "neili_regen": 1.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 30,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 2200,
+        "neili_power": 0.02,
+        "neili_regen": 1.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 31,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 2400,
+        "neili_power": 0.02,
+        "neili_regen": 1.6,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 32,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 2800,
+        "neili_power": 0.02,
+        "neili_regen": 1.8,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 33,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 3200,
+        "neili_power": 0.02,
+        "neili_regen": 2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 34,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 3500,
+        "neili_power": 0.02,
+        "neili_regen": 2.2,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    },
+    {
+      "stage": 35,
+      "attributes": {
+        "max_health": 2,
+        "attack_damage": 0.5,
+        "attack_speed": 0.02,
+        "armor": 0.4,
+        "armor_toughness": 0.2,
+        "knockback_resistance": 0.005,
+        "oxygen_bonus": 2,
+        "step_height": 0.01,
+        "movement_speed": 0.002,
+        "water_movement_efficiency": 0.01,
+        "neili_max": 4000,
+        "neili_power": 0.02,
+        "neili_regen": 2.4,
+        "comprehension": 0.02,
+        "training_gain": 0.01
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.chuanyun_jian",
+  "description_key": "gongfa.wudao.chuanyun_jian.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "ranged",
+  "effect": "projectile",
+  "power": 2,
+  "qi_cost": 20,
+  "cooldown": 80,
+  "range": 30
+}

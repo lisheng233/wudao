@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "top",
+  "name_key": "gongfa.wudao.wanjian_guizong",
+  "description_key": "gongfa.wudao.wanjian_guizong.desc",
+  "requirements": {
+    "realm": 26,
+    "comprehension": 1.4
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "sword",
+  "effect": "sweep",
+  "power": 2.2,
+  "qi_cost": 50,
+  "cooldown": 140,
+  "range": 5
+}

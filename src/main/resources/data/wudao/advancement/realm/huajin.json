@@ -1,0 +1,22 @@
+{
+  "parent": "wudao:realm/anjin",
+  "display": {
+    "icon": {
+      "id": "wudao:xuan_tie_sword"
+    },
+    "title": {
+      "translate": "advancement.wudao.realm.huajin.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.realm.huajin.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "realm": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

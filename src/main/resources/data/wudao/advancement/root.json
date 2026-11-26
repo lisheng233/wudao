@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "wudao:wudao_manual"
+    },
+    "title": {
+      "translate": "advancement.wudao.root.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"
+  },
+  "criteria": {
+    "has_guide": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wudao:wudao_manual"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "internal",
+  "grade": "second",
+  "name_key": "gongfa.wudao.chunyang_gong",
+  "description_key": "gongfa.wudao.chunyang_gong.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.15
+  },
+  "exp_rate": 1.4,
+  "proficiency_exp": [
+    0,
+    200,
+    900,
+    3000
+  ],
+  "bonuses": [
+    {
+      "neili_max": 60,
+      "neili_regen": 0.2
+    },
+    {
+      "neili_max": 120,
+      "neili_regen": 0.4,
+      "comprehension": 0.01
+    },
+    {
+      "neili_max": 220,
+      "neili_regen": 0.8,
+      "comprehension": 0.02
+    },
+    {
+      "neili_max": 400,
+      "neili_regen": 1.2,
+      "comprehension": 0.04
+    }
+  ]
+}

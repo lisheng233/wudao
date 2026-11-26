@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.hengsao_qianjun",
+  "description_key": "gongfa.wudao.hengsao_qianjun.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "axe",
+  "effect": "sweep",
+  "power": 1.4,
+  "qi_cost": 30,
+  "cooldown": 120,
+  "range": 4
+}

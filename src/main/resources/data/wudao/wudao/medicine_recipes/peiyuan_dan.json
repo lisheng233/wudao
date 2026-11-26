@@ -1,0 +1,12 @@
+{
+  "output": "wudao:peiyuan_dan",
+  "output_count": 1,
+  "time": 240,
+  "failure_chance": 0.2,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "renshen", "years": 200},
+    {"herb": "heshouwu", "years": 100},
+    {"herb": "lingzhi", "years": 100}
+  ]
+}

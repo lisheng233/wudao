@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.beng_quan",
+  "description_key": "gongfa.wudao.beng_quan.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "unarmed",
+  "effect": "strike",
+  "power": 1.2,
+  "qi_cost": 10,
+  "cooldown": 40,
+  "range": 2.5
+}

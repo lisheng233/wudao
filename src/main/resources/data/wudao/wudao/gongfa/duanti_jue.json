@@ -1,0 +1,34 @@
+{
+  "type": "external",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.duanti_jue",
+  "description_key": "gongfa.wudao.duanti_jue.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1.0
+  },
+  "exp_rate": 1.0,
+  "proficiency_exp": [0, 100, 500, 2000],
+  "bonuses": [
+    {
+      "max_health": 4,
+      "armor": 1
+    },
+    {
+      "max_health": 8,
+      "armor": 2,
+      "attack_damage": 1
+    },
+    {
+      "max_health": 14,
+      "armor": 4,
+      "attack_damage": 2
+    },
+    {
+      "max_health": 20,
+      "armor": 6,
+      "attack_damage": 3,
+      "armor_toughness": 2
+    }
+  ]
+}

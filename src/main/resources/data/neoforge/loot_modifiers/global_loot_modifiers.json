@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "entries": [
+    "wudao:gongfa_simple_dungeon",
+    "wudao:gongfa_abandoned_mineshaft",
+    "wudao:gongfa_desert_pyramid",
+    "wudao:gongfa_jungle_temple",
+    "wudao:gongfa_stronghold_library",
+    "wudao:gongfa_woodland_mansion",
+    "wudao:gongfa_ancient_city",
+    "wudao:gongfa_bastion_treasure",
+    "wudao:gongfa_end_city_treasure",
+    "wudao:gongfa_nether_bridge",
+    "wudao:gongfa_pillager_outpost",
+    "wudao:gongfa_shipwreck_treasure"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 16,
+    "salt": 20261126
+  },
+  "structures": [
+    {
+      "structure": "wudao:wuguan",
+      "weight": 1
+    }
+  ]
+}

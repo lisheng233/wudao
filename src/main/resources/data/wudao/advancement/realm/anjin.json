@@ -1,0 +1,22 @@
+{
+  "parent": "wudao:realm/mingjin",
+  "display": {
+    "icon": {
+      "id": "wudao:jing_gang_sword"
+    },
+    "title": {
+      "translate": "advancement.wudao.realm.anjin.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.realm.anjin.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "realm": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

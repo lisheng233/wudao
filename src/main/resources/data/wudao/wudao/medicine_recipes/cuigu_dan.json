@@ -1,0 +1,12 @@
+{
+  "output": "wudao:cuigu_dan",
+  "output_count": 1,
+  "time": 320,
+  "failure_chance": 0.25,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "heshouwu", "years": 300},
+    {"herb": "xuelian", "years": 300},
+    {"herb": "xueshen", "years": 500}
+  ]
+}

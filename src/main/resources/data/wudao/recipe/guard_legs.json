@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "ILI",
+    "I I"
+  ],
+  "key": {
+    "I": { "item": "wudao:steel_ingot" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": { "count": 1, "id": "wudao:guard_legs" }
+}

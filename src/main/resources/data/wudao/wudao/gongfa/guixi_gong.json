@@ -1,0 +1,30 @@
+{
+  "type": "internal",
+  "grade": "third",
+  "name_key": "gongfa.wudao.guixi_gong",
+  "description_key": "gongfa.wudao.guixi_gong.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1.5,
+  "proficiency_exp": [0, 150, 700, 2600],
+  "bonuses": [
+    {
+      "neili_max": 40,
+      "neili_regen": 0.3
+    },
+    {
+      "neili_max": 90,
+      "neili_regen": 0.6
+    },
+    {
+      "neili_max": 160,
+      "neili_regen": 1.0
+    },
+    {
+      "neili_max": 300,
+      "neili_regen": 1.6
+    }
+  ]
+}

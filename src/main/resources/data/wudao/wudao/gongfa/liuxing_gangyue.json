@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "first",
+  "name_key": "gongfa.wudao.liuxing_gangyue",
+  "description_key": "gongfa.wudao.liuxing_gangyue.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.2
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "ranged",
+  "effect": "projectile",
+  "power": 2.4,
+  "qi_cost": 35,
+  "cooldown": 100,
+  "range": 22
+}

@@ -1,0 +1,12 @@
+{
+  "output": "wudao:huichun_dan",
+  "output_count": 1,
+  "time": 140,
+  "failure_chance": 0.15,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "renshen", "years": 50},
+    {"herb": "danggui", "years": 50},
+    {"herb": "gouqi", "years": 50}
+  ]
+}

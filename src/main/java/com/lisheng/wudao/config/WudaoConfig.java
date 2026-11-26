@@ -1,0 +1,359 @@
+package com.lisheng.wudao.config;
+
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
+
+public final class WudaoConfig {
+    private static final List<String> DEFAULT_EXCLUDED_DAMAGE_TYPES = List.of(
+            "minecraft:magic",
+            "minecraft:indirect_magic",
+            "minecraft:dragon_breath",
+            "minecraft:wither",
+            "minecraft:sonic_boom",
+            "minecraft:starve",
+            "minecraft:drown",
+            "minecraft:outside_border",
+            "minecraft:fell_out_of_world",
+            "minecraft:generic_kill");
+
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.DoubleValue MEDITATION_CULTIVATION_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue MEDITATION_NEILI_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue CANCEL_MEDITATION_ON_MOVE;
+    public static final ModConfigSpec.DoubleValue MEDITATION_MOVE_THRESHOLD;
+    public static final ModConfigSpec.DoubleValue BREAKTHROUGH_FAILURE_CULTIVATION_LOSS;
+    public static final ModConfigSpec.IntValue BREAKTHROUGH_FAILURE_COOLDOWN_TICKS;
+    public static final ModConfigSpec.BooleanValue HUD_ENABLED;
+    public static final ModConfigSpec.EnumValue<HudAnchor> HUD_ANCHOR;
+    public static final ModConfigSpec.IntValue HUD_OFFSET_X;
+    public static final ModConfigSpec.IntValue HUD_OFFSET_Y;
+    public static final ModConfigSpec.DoubleValue HUD_SCALE;
+    public static final ModConfigSpec.DoubleValue HUD_OPACITY;
+    public static final ModConfigSpec.BooleanValue DEATH_RESET_WUDAO;
+    public static final ModConfigSpec.BooleanValue NPC_SPAWN_ENABLED;
+    public static final ModConfigSpec.IntValue NPC_SPAWN_INTERVAL_TICKS;
+    public static final ModConfigSpec.DoubleValue NPC_SPAWN_CHANCE;
+    public static final ModConfigSpec.IntValue NPC_MAX_NEARBY;
+    public static final ModConfigSpec.DoubleValue NPC_ATTRIBUTE_MULTIPLIER;
+    public static final ModConfigSpec.IntValue BATH_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue BATH_BASE_TOLERANCE;
+    public static final ModConfigSpec.DoubleValue BATH_TOLERANCE_PER_STAGE;
+    public static final ModConfigSpec.DoubleValue BATH_POWER_BASE;
+    public static final ModConfigSpec.DoubleValue BATH_POWER_PER_HUNDRED_YEARS;
+    public static final ModConfigSpec.IntValue BATH_BACKLASH_BASE_SECONDS;
+    public static final ModConfigSpec.IntValue BATH_BACKLASH_MAX_SECONDS;
+    public static final ModConfigSpec.IntValue BATH_BASE_SECONDS;
+    public static final ModConfigSpec.IntValue BATH_MAX_BONUS_SECONDS;
+    public static final ModConfigSpec.IntValue BATH_SECONDS_PER_HUNDRED_YEARS;
+    public static final ModConfigSpec.IntValue BATH_EXP_BASE;
+    public static final ModConfigSpec.IntValue BATH_EXP_PER_HUNDRED_YEARS;
+    public static final ModConfigSpec.IntValue BATH_EXP_MAX;
+    public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_TRAINING_GAIN;
+    public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_SPEED_PENALTY;
+    public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_TRAINING_GAIN;
+    public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_SPEED_PENALTY;
+    public static final ModConfigSpec.DoubleValue ADVANCED_DUMMY_MULTIPLIER;
+    public static final ModConfigSpec.IntValue JINQI_SHIELD_UNLOCK_STAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_BASE_ABSORPTION;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_ABSORPTION_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_QI_COST_PER_DAMAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_FULL_EFFECT_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_KNOCKBACK_RESISTANCE_AT_FULL;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_EXPLOSION_KNOCKBACK_RESISTANCE_AT_FULL;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_MAX_FIRE_TICKS;
+    public static final ModConfigSpec.DoubleValue JINQI_SHIELD_FIRE_TICKS_AT_FULL;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> JINQI_SHIELD_EXCLUDED_DAMAGE_TYPES;
+    public static final ModConfigSpec.IntValue JINQI_INFUSION_UNLOCK_STAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_DRAIN_FLAT_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_DRAIN_PERCENT_PER_SECOND;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_BREAK_SPEED_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_JUMP_STRENGTH_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ATTACK_BASE_DAMAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ATTACK_DAMAGE_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ATTACK_QI_COST_BASE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ATTACK_QI_COST_PER_DAMAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ARMOR_PENETRATION_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_MAX_ARMOR_PENETRATION;
+    public static final ModConfigSpec.IntValue JINQI_INFUSION_REACH_UNLOCK_STAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_BLOCK_REACH_BASE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_BLOCK_REACH_PER_POWER;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ENTITY_REACH_BASE;
+    public static final ModConfigSpec.DoubleValue JINQI_INFUSION_ENTITY_REACH_PER_POWER;
+    public static final ModConfigSpec.IntValue JINQI_SUSTENANCE_FOOD_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue JINQI_SUSTENANCE_SATURATION_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue JINQI_SUSTENANCE_INTERVAL_TICKS;
+    public static final ModConfigSpec.IntValue JINQI_SUSTENANCE_FOOD_PER_INTERVAL;
+    public static final ModConfigSpec.DoubleValue JINQI_SUSTENANCE_SATURATION_PER_INTERVAL;
+    public static final ModConfigSpec.DoubleValue JINQI_SUSTENANCE_QI_COST_PER_FOOD;
+    public static final ModConfigSpec.DoubleValue JINQI_SUSTENANCE_QI_COST_PER_SATURATION;
+    public static final ModConfigSpec.IntValue JINQI_FLIGHT_UNLOCK_STAGE;
+    public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.comment("打坐与修炼").push("cultivation");
+        MEDITATION_CULTIVATION_PER_SECOND = builder
+                .comment("打坐时每秒获得的修为，最终再乘悟性与练功效率")
+                .defineInRange("meditationCultivationPerSecond", 5.0D, 0.0D, 100000.0D);
+        MEDITATION_NEILI_MULTIPLIER = builder
+                .comment("打坐时的回灵倍率")
+                .defineInRange("meditationNeiliMultiplier", 3.0D, 1.0D, 100.0D);
+        CANCEL_MEDITATION_ON_MOVE = builder
+                .comment("移动时是否中断打坐")
+                .define("cancelMeditationOnMove", true);
+        MEDITATION_MOVE_THRESHOLD = builder
+                .comment("判定为移动的最小距离（格）")
+                .defineInRange("meditationMoveThreshold", 0.05D, 0.001D, 1.0D);
+        builder.pop();
+
+        builder.comment("突破").push("breakthrough");
+        BREAKTHROUGH_FAILURE_CULTIVATION_LOSS = builder
+                .comment("突破失败损失的当前修为比例")
+                .defineInRange("failureCultivationLoss", 0.3D, 0.0D, 1.0D);
+        BREAKTHROUGH_FAILURE_COOLDOWN_TICKS = builder
+                .comment("突破失败后的冷却时间（tick）")
+                .defineInRange("failureCooldownTicks", 1200, 0, 72000);
+        builder.pop();
+
+        builder.comment("客户端显示").push("client");
+        HUD_ENABLED = builder
+                .comment("是否显示境界/劲气/修为 HUD")
+                .define("hudEnabled", true);
+        HUD_ANCHOR = builder
+                .comment("HUD 锚点：TOP_LEFT / TOP_RIGHT / BOTTOM_LEFT / BOTTOM_RIGHT")
+                .defineEnum("hudAnchor", HudAnchor.BOTTOM_LEFT);
+        HUD_OFFSET_X = builder
+                .comment("HUD 距离锚点的水平偏移（像素）")
+                .defineInRange("hudOffsetX", 8, 0, 3840);
+        HUD_OFFSET_Y = builder
+                .comment("HUD 距离锚点的垂直偏移（像素）")
+                .defineInRange("hudOffsetY", 26, 0, 2160);
+        HUD_SCALE = builder
+                .comment("HUD 缩放倍率")
+                .defineInRange("hudScale", 1.0D, 0.5D, 2.5D);
+        HUD_OPACITY = builder
+                .comment("HUD 整体不透明度（0.05~1.0）")
+                .defineInRange("hudOpacity", 1.0D, 0.05D, 1.0D);
+        builder.pop();
+
+        builder.comment("死亡与重置").push("death");
+        DEATH_RESET_WUDAO = builder
+                .comment("死亡后是否清空境界、修为、劲气、已学功法及武道物品并重新开始（默认否）")
+                .define("deathResetsWudao", false);
+        builder.pop();
+
+        builder.comment("武者 NPC").push("npc");
+        NPC_SPAWN_ENABLED = builder
+                .comment("是否按玩家境界动态生成武者 NPC")
+                .define("spawnEnabled", true);
+        NPC_SPAWN_INTERVAL_TICKS = builder
+                .comment("检查生成的间隔（tick）")
+                .defineInRange("spawnIntervalTicks", 2400, 20, 72000);
+        NPC_SPAWN_CHANCE = builder
+                .comment("每次检查生成的概率")
+                .defineInRange("spawnChance", 0.35D, 0.0D, 1.0D);
+        NPC_MAX_NEARBY = builder
+                .comment("玩家附近允许的 NPC 上限")
+                .defineInRange("maxNearby", 6, 0, 64);
+        NPC_ATTRIBUTE_MULTIPLIER = builder
+                .comment("NPC 从境界属性表读取累加值后乘以的倍率（攻击速度不乘）")
+                .defineInRange("attributeMultiplier", 2.0D, 0.1D, 20.0D);
+        builder.pop();
+
+        builder.comment("辅助修炼").push("auxiliary");
+        BATH_COOLDOWN_TICKS = builder
+                .comment("药浴冷却（tick），默认 24000 即 1 游戏日")
+                .defineInRange("bathCooldownTicks", 24000, 0, 168000);
+        BATH_BASE_TOLERANCE = builder
+                .comment("凡人可承受的基础药力")
+                .defineInRange("bathBaseTolerance", 5.0D, 0.0D, 1000.0D);
+        BATH_TOLERANCE_PER_STAGE = builder
+                .comment("每提升一阶境界增加的可承受药力")
+                .defineInRange("bathTolerancePerStage", 1.5D, 0.0D, 100.0D);
+        BATH_POWER_BASE = builder
+                .comment("每株药材提供的基础药力")
+                .defineInRange("bathPowerBase", 0.5D, 0.0D, 100.0D);
+        BATH_POWER_PER_HUNDRED_YEARS = builder
+                .comment("每 100 年年份增加的药力")
+                .defineInRange("bathPowerPerHundredYears", 1.0D, 0.0D, 100.0D);
+        BATH_BACKLASH_BASE_SECONDS = builder
+                .comment("药力过猛时减益的基础持续时间（秒）")
+                .defineInRange("bathBacklashBaseSeconds", 30, 1, 600);
+        BATH_BACKLASH_MAX_SECONDS = builder
+                .comment("药力过猛时减益的持续时间上限（秒）")
+                .defineInRange("bathBacklashMaxSeconds", 180, 1, 3600);
+        BATH_BASE_SECONDS = builder
+                .comment("药浴效果的基础持续时间（秒）")
+                .defineInRange("bathBaseSeconds", 45, 1, 600);
+        BATH_MAX_BONUS_SECONDS = builder
+                .comment("药材年份额外提供的药浴时间上限（秒）")
+                .defineInRange("bathMaxBonusSeconds", 90, 0, 600);
+        BATH_SECONDS_PER_HUNDRED_YEARS = builder
+                .comment("每 100 年药材额外增加的药浴时间（秒）")
+                .defineInRange("bathSecondsPerHundredYears", 10, 0, 60);
+        BATH_EXP_BASE = builder
+                .comment("药浴给予外功的基础经验")
+                .defineInRange("bathExpBase", 25, 0, 100000);
+        BATH_EXP_PER_HUNDRED_YEARS = builder
+                .comment("每 100 年药材额外给予的外功经验")
+                .defineInRange("bathExpPerHundredYears", 20, 0, 100000);
+        BATH_EXP_MAX = builder
+                .comment("一次药浴给予外功经验的上限")
+                .defineInRange("bathExpMax", 300, 0, 1000000);
+        WEIGHTED_VEST_TRAINING_GAIN = builder
+                .comment("负重衣提供的练功效率加成")
+                .defineInRange("weightedVestTrainingGain", 0.35D, 0.0D, 10.0D);
+        WEIGHTED_VEST_SPEED_PENALTY = builder
+                .comment("负重衣造成的移动速度惩罚（比例）")
+                .defineInRange("weightedVestSpeedPenalty", 0.12D, 0.0D, 0.8D);
+        WEIGHTED_LEGGINGS_TRAINING_GAIN = builder
+                .comment("负重绑腿提供的练功效率加成")
+                .defineInRange("weightedLeggingsTrainingGain", 0.25D, 0.0D, 10.0D);
+        WEIGHTED_LEGGINGS_SPEED_PENALTY = builder
+                .comment("负重绑腿造成的移动速度惩罚（比例）")
+                .defineInRange("weightedLeggingsSpeedPenalty", 0.08D, 0.0D, 0.8D);
+        ADVANCED_DUMMY_MULTIPLIER = builder
+                .comment("高级练功实体相对普通木人桩的经验倍率")
+                .defineInRange("advancedDummyMultiplier", 3.0D, 1.0D, 20.0D);
+        builder.pop();
+
+        builder.comment("劲气护体与附着。修改后执行 /wudao reload 重新应用。")
+                .push("jinqi");
+
+        builder.comment("劲气护体：化劲后解锁，在护甲结算之后抵消物理伤害").push("shield");
+        JINQI_SHIELD_UNLOCK_STAGE = builder
+                .comment("护体解锁阶位（0 凡人，11 化劲初窥）")
+                .defineInRange("unlockStage", 11, 0, 35);
+        JINQI_SHIELD_BASE_ABSORPTION = builder
+                .comment("每击基础抵消伤害")
+                .defineInRange("baseAbsorption", 4.0D, 0.0D, 10000.0D);
+        JINQI_SHIELD_ABSORPTION_PER_POWER = builder
+                .comment("每点劲气强度增加的抵消伤害")
+                .defineInRange("absorptionPerPower", 12.0D, 0.0D, 10000.0D);
+        JINQI_SHIELD_QI_COST_PER_DAMAGE = builder
+                .comment("抵消 1 点伤害消耗的劲气（会按劲气强度折算）")
+                .defineInRange("qiCostPerDamage", 4.0D, 0.001D, 1000.0D);
+        JINQI_SHIELD_FULL_EFFECT_POWER = builder
+                .comment("护体击退抗性与着火减免达到满值的劲气强度")
+                .defineInRange("fullEffectPower", 1.30D, 1.01D, 10.0D);
+        JINQI_SHIELD_KNOCKBACK_RESISTANCE_AT_FULL = builder
+                .comment("满效时的击退抗性")
+                .defineInRange("knockbackResistanceAtFull", 1.0D, 0.0D, 1.0D);
+        JINQI_SHIELD_EXPLOSION_KNOCKBACK_RESISTANCE_AT_FULL = builder
+                .comment("满效时的爆炸击退抗性")
+                .defineInRange("explosionKnockbackResistanceAtFull", 1.0D, 0.0D, 1.0D);
+        JINQI_SHIELD_MAX_FIRE_TICKS = builder
+                .comment("未受护体保护时的最大着火 tick")
+                .defineInRange("maxFireTicks", 200.0D, 0.0D, 72000.0D);
+        JINQI_SHIELD_FIRE_TICKS_AT_FULL = builder
+                .comment("满效时允许保留的着火 tick")
+                .defineInRange("fireTicksAtFull", 1.0D, 0.0D, 72000.0D);
+        JINQI_SHIELD_EXCLUDED_DAMAGE_TYPES = builder
+                .comment("护体不生效的伤害类型 ID")
+                .defineList("excludedDamageTypes", DEFAULT_EXCLUDED_DAMAGE_TYPES,
+                        value -> value instanceof String string
+                                && ResourceLocation.tryParse(string) != null);
+        builder.pop();
+
+        builder.comment("劲气附着：暗劲后解锁，持续耗气增幅攻击、挖掘、跳跃与触及").push("infusion");
+        JINQI_INFUSION_UNLOCK_STAGE = builder
+                .comment("附着解锁阶位（6 暗劲初窥）")
+                .defineInRange("unlockStage", 6, 0, 35);
+        JINQI_INFUSION_DRAIN_FLAT_PER_SECOND = builder
+                .comment("每秒固定消耗劲气")
+                .defineInRange("drainFlatPerSecond", 0.5D, 0.0D, 100000.0D);
+        JINQI_INFUSION_DRAIN_PERCENT_PER_SECOND = builder
+                .comment("每秒按劲气上限消耗的百分比")
+                .defineInRange("drainPercentPerSecond", 0.2D, 0.0D, 100.0D);
+        JINQI_INFUSION_BREAK_SPEED_PER_POWER = builder
+                .comment("每点劲气强度增加的挖掘速度倍率")
+                .defineInRange("breakSpeedPerPower", 2.0D, 0.0D, 100.0D);
+        JINQI_INFUSION_JUMP_STRENGTH_PER_POWER = builder
+                .comment("每点劲气强度增加的跳跃强度")
+                .defineInRange("jumpStrengthPerPower", 0.15D, 0.0D, 10.0D);
+        JINQI_INFUSION_ATTACK_BASE_DAMAGE = builder
+                .comment("附着攻击的基础附伤")
+                .defineInRange("attackBaseDamage", 1.5D, 0.0D, 10000.0D);
+        JINQI_INFUSION_ATTACK_DAMAGE_PER_POWER = builder
+                .comment("每点劲气强度增加的附伤")
+                .defineInRange("attackDamagePerPower", 12.0D, 0.0D, 10000.0D);
+        JINQI_INFUSION_ATTACK_QI_COST_BASE = builder
+                .comment("每次附着攻击的基础耗气")
+                .defineInRange("attackQiCostBase", 2.0D, 0.0D, 100000.0D);
+        JINQI_INFUSION_ATTACK_QI_COST_PER_DAMAGE = builder
+                .comment("每点附伤额外消耗的劲气")
+                .defineInRange("attackQiCostPerDamage", 1.5D, 0.0D, 1000.0D);
+        JINQI_INFUSION_ARMOR_PENETRATION_PER_POWER = builder
+                .comment("每点劲气强度增加的破甲比例")
+                .defineInRange("armorPenetrationPerPower", 0.9D, 0.0D, 10.0D);
+        JINQI_INFUSION_MAX_ARMOR_PENETRATION = builder
+                .comment("最大破甲比例")
+                .defineInRange("maxArmorPenetration", 0.75D, 0.0D, 1.0D);
+        JINQI_INFUSION_REACH_UNLOCK_STAGE = builder
+                .comment("附着触及加成解锁阶位（26 外罡初窥）")
+                .defineInRange("reachUnlockStage", 26, 0, 35);
+        JINQI_INFUSION_BLOCK_REACH_BASE = builder
+                .comment("方块触及基础加成")
+                .defineInRange("blockReachBase", 0.5D, 0.0D, 100.0D);
+        JINQI_INFUSION_BLOCK_REACH_PER_POWER = builder
+                .comment("每点劲气强度增加的方块触及")
+                .defineInRange("blockReachPerPower", 1.2D, 0.0D, 100.0D);
+        JINQI_INFUSION_ENTITY_REACH_BASE = builder
+                .comment("实体触及基础加成")
+                .defineInRange("entityReachBase", 0.35D, 0.0D, 100.0D);
+        JINQI_INFUSION_ENTITY_REACH_PER_POWER = builder
+                .comment("每点劲气强度增加的实体触及")
+                .defineInRange("entityReachPerPower", 0.8D, 0.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("辟谷：抱丹后以劲气补饱食度，内罡后补饱和度").push("sustenance");
+        JINQI_SUSTENANCE_FOOD_UNLOCK_STAGE = builder
+                .comment("辟谷解锁阶位（16 抱丹初窥）")
+                .defineInRange("foodUnlockStage", 16, 0, 35);
+        JINQI_SUSTENANCE_SATURATION_UNLOCK_STAGE = builder
+                .comment("补充饱和度解锁阶位（21 内罡初窥）")
+                .defineInRange("saturationUnlockStage", 21, 0, 35);
+        JINQI_SUSTENANCE_INTERVAL_TICKS = builder
+                .comment("触发间隔（tick）")
+                .defineInRange("intervalTicks", 20, 1, 72000);
+        JINQI_SUSTENANCE_FOOD_PER_INTERVAL = builder
+                .comment("每次回复的饱食度")
+                .defineInRange("foodPerInterval", 1, 0, 20);
+        JINQI_SUSTENANCE_SATURATION_PER_INTERVAL = builder
+                .comment("每次回复的饱和度")
+                .defineInRange("saturationPerInterval", 1.0D, 0.0D, 20.0D);
+        JINQI_SUSTENANCE_QI_COST_PER_FOOD = builder
+                .comment("每点饱食度消耗的劲气")
+                .defineInRange("qiCostPerFood", 12.0D, 0.0D, 100000.0D);
+        JINQI_SUSTENANCE_QI_COST_PER_SATURATION = builder
+                .comment("每点饱和度消耗的劲气")
+                .defineInRange("qiCostPerSaturation", 18.0D, 0.0D, 100000.0D);
+        builder.pop();
+
+        builder.comment("飞行").push("flight");
+        JINQI_FLIGHT_UNLOCK_STAGE = builder
+                .comment("飞行解锁阶位（32 见神初窥）")
+                .defineInRange("unlockStage", 32, 0, 35);
+        builder.pop();
+        builder.pop();
+
+        DEBUG_LOGGING = builder
+                .comment("输出修炼调试日志")
+                .define("debugLogging", false);
+
+        SPEC = builder.build();
+    }
+
+    public static void register(ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, SPEC);
+    }
+
+    private WudaoConfig() {
+    }
+}

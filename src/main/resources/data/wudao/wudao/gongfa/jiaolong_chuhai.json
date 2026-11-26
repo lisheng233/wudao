@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.jiaolong_chuhai",
+  "description_key": "gongfa.wudao.jiaolong_chuhai.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "trident",
+  "effect": "pierce",
+  "power": 1.8,
+  "qi_cost": 25,
+  "cooldown": 80,
+  "range": 4.5
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "wudao:root",
+  "display": {
+    "icon": {
+      "id": "wudao:juqi_dan"
+    },
+    "title": {
+      "translate": "advancement.wudao.pill.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.pill.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_pill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wudao:liaoshang_dan",
+              "wudao:huichun_dan",
+              "wudao:juqi_dan",
+              "wudao:peiyuan_dan",
+              "wudao:pojing_dan",
+              "wudao:cuigu_dan",
+              "wudao:lianti_dan",
+              "wudao:xisui_dan"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

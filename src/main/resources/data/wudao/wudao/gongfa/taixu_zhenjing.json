@@ -1,0 +1,38 @@
+{
+  "type": "internal",
+  "grade": "first",
+  "name_key": "gongfa.wudao.taixu_zhenjing",
+  "description_key": "gongfa.wudao.taixu_zhenjing.desc",
+  "requirements": {
+    "realm": 21,
+    "comprehension": 1.3
+  },
+  "exp_rate": 1.6,
+  "proficiency_exp": [
+    0,
+    300,
+    1200,
+    4000
+  ],
+  "bonuses": [
+    {
+      "neili_max": 100,
+      "neili_regen": 0.4
+    },
+    {
+      "neili_max": 200,
+      "neili_regen": 0.8,
+      "comprehension": 0.02
+    },
+    {
+      "neili_max": 350,
+      "neili_regen": 1.3,
+      "comprehension": 0.04
+    },
+    {
+      "neili_max": 600,
+      "neili_regen": 2,
+      "comprehension": 0.08
+    }
+  ]
+}

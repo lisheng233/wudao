@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "second",
+  "name_key": "gongfa.wudao.zhuifeng_jian",
+  "description_key": "gongfa.wudao.zhuifeng_jian.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "sword",
+  "effect": "strike",
+  "power": 1.4,
+  "qi_cost": 22,
+  "cooldown": 60,
+  "range": 4
+}

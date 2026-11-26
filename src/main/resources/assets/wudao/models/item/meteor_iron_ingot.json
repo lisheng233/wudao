@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wudao:item/meteor_iron_ingot"
+  }
+}

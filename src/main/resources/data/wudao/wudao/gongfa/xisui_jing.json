@@ -1,0 +1,44 @@
+{
+  "type": "external",
+  "grade": "top",
+  "name_key": "gongfa.wudao.xisui_jing",
+  "description_key": "gongfa.wudao.xisui_jing.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 1.4
+  },
+  "exp_rate": 0.8,
+  "proficiency_exp": [
+    0,
+    500,
+    2000,
+    6500
+  ],
+  "bonuses": [
+    {
+      "max_health": 20,
+      "armor": 4,
+      "armor_toughness": 2,
+      "attack_damage": 1
+    },
+    {
+      "max_health": 40,
+      "armor": 8,
+      "armor_toughness": 4,
+      "attack_damage": 2
+    },
+    {
+      "max_health": 70,
+      "armor": 12,
+      "armor_toughness": 8,
+      "attack_damage": 3
+    },
+    {
+      "max_health": 110,
+      "armor": 18,
+      "armor_toughness": 12,
+      "attack_damage": 5
+    }
+  ],
+  "prerequisite": "wudao:jingang_busui"
+}

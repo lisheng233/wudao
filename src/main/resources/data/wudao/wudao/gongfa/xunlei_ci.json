@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.xunlei_ci",
+  "description_key": "gongfa.wudao.xunlei_ci.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "sword",
+  "effect": "strike",
+  "power": 2,
+  "qi_cost": 25,
+  "cooldown": 100,
+  "range": 3.5
+}

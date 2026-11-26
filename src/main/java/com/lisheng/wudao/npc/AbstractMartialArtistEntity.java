@@ -1,0 +1,231 @@
+package com.lisheng.wudao.npc;
+
+import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.gongfa.GongfaIds;
+import com.lisheng.wudao.gongfa.GongfaTable;
+import com.lisheng.wudao.herb.HerbSpecies;
+import com.lisheng.wudao.herb.HerbStacks;
+import com.lisheng.wudao.init.ModItems;
+import com.lisheng.wudao.item.ManualStacks;
+import com.lisheng.wudao.realm.RealmAttributeTable;
+import com.lisheng.wudao.realm.RealmTable;
+import com.lisheng.wudao.weapon.WeaponCategory;
+import com.lisheng.wudao.weapon.WeaponTier;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+public abstract class AbstractMartialArtistEntity extends PathfinderMob {
+    private static final String TAG_REALM = "WudaoNpcRealm";
+    private static final String TAG_NAME = "WudaoNpcName";
+
+    private static final String[] SURNAMES = {
+            "李", "王", "赵", "陈", "刘", "杨", "黄", "周", "吴", "徐", "孙", "胡", "郭", "何", "高", "林"
+    };
+    private static final String[] GIVEN_NAMES = {
+            "长风", "青山", "无极", "归尘", "破军", "沧澜", "问天", "逐月", "惊鸿", "孤影",
+            "铁衣", "寒江", "流云", "定山", "止水", "凌霄", "沉舟", "踏雪", "听风", "抱朴"
+    };
+
+    private final NpcType npcType;
+    private int realmStage;
+    private String npcName = "";
+    private boolean initialized;
+
+    protected AbstractMartialArtistEntity(EntityType<? extends AbstractMartialArtistEntity> type,
+                                          Level level, NpcType npcType) {
+        super(type, level);
+        this.npcType = npcType;
+        this.setPersistenceRequired();
+        this.setCanPickUpLoot(false);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 100.0D)
+                .add(Attributes.ATTACK_DAMAGE, 5.0D)
+                .add(Attributes.ATTACK_SPEED, 4.0D)
+                .add(Attributes.ARMOR, 0.0D)
+                .add(Attributes.ARMOR_TOUGHNESS, 0.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.30D)
+                .add(Attributes.FOLLOW_RANGE, 32.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.0D)
+                .add(Attributes.STEP_HEIGHT, 0.6D)
+                .add(Attributes.OXYGEN_BONUS, 0.0D)
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.0D);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8D));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    public NpcType getNpcType() {
+        return npcType;
+    }
+
+    public int getRealmStage() {
+        return realmStage;
+    }
+
+    public String getNpcName() {
+        return npcName;
+    }
+
+    public void setRealm(int stage) {
+        this.realmStage = RealmTable.clamp(stage);
+        this.initialized = true;
+
+        RealmAttributeTable.applyToNpc(this, realmStage, WudaoConfig.NPC_ATTRIBUTE_MULTIPLIER.get());
+        setHealth(getMaxHealth());
+
+        if (npcName.isEmpty()) {
+            npcName = generateName();
+        }
+        Component realm = RealmTable.identity(realmStage).displayName();
+        setCustomName(Component.translatable("wudao.npc.name", npcType.displayName(),
+                Component.literal(npcName), realm));
+        setCustomNameVisible(true);
+
+        if (!level().isClientSide) {
+            equipForRealm();
+        }
+    }
+
+    private void equipForRealm() {
+        int tierIndex = Math.min(WeaponTier.values().length - 1, Math.max(0, realmStage / 8));
+        WeaponTier tier = WeaponTier.values()[tierIndex];
+        WeaponCategory category = switch (npcType) {
+            case BANDIT -> (getUUID().getLeastSignificantBits() & 1L) == 0L
+                    ? WeaponCategory.AXE : WeaponCategory.SWORD;
+            case TRAINER, WANDERER -> WeaponCategory.SWORD;
+        };
+        Item item = ModItems.WEAPONS.get(tier.id() + "_" + category.id()) == null
+                ? Items.IRON_SWORD
+                : ModItems.WEAPONS.get(tier.id() + "_" + category.id()).get();
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
+        setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        if (npcType == NpcType.TRAINER) {
+            setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BOOK));
+            setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        }
+    }
+
+    private String generateName() {
+        RandomSource random = getRandom();
+        return SURNAMES[random.nextInt(SURNAMES.length)] + GIVEN_NAMES[random.nextInt(GIVEN_NAMES.length)];
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide && !initialized) {
+            setRealm(randomRealm());
+        }
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                        MobSpawnType reason, @Nullable SpawnGroupData spawnData) {
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData);
+        setPersistenceRequired();
+        if (!initialized) {
+            setRealm(randomRealm());
+        }
+        return result;
+    }
+
+    private int randomRealm() {
+        return Math.min(20, getRandom().nextInt(13));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt(TAG_REALM, realmStage);
+        tag.putString(TAG_NAME, npcName);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains(TAG_NAME)) {
+            npcName = tag.getString(TAG_NAME);
+        }
+        setRealm(tag.getInt(TAG_REALM));
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean hitByPlayer) {
+        super.dropCustomDeathLoot(level, source, hitByPlayer);
+        RandomSource random = getRandom();
+
+        int herbCount = 1 + random.nextInt(3);
+        int speciesIndex = Math.min(HerbSpecies.count() - 1, Math.max(0, realmStage / 5));
+        HerbSpecies species = HerbSpecies.byIndex(speciesIndex);
+        int age = Math.min(4, 1 + realmStage / 8);
+        for (int i = 0; i < herbCount; i++) {
+            spawnAtLocation(HerbStacks.create(species, species.yearsForAge(age)));
+        }
+
+        float manualChance = npcType == NpcType.TRAINER ? 1.0F : 0.25F;
+        if (random.nextFloat() < manualChance) {
+            ResourceLocation manualId = GongfaTable.randomWeighted(random);
+            if (manualId == null) {
+                manualId = GongfaIds.BUILTIN.get(random.nextInt(GongfaIds.BUILTIN.size()));
+            }
+            spawnAtLocation(ManualStacks.create(manualId));
+        }
+
+        if (random.nextFloat() < 0.2F) {
+            ItemStack weapon = getMainHandItem().copy();
+            if (!weapon.isEmpty()) {
+                spawnAtLocation(weapon);
+            }
+        }
+    }
+
+    @Override
+    protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.PLAYER_HURT;
+    }
+
+    @Override
+    protected @Nullable SoundEvent getDeathSound() {
+        return SoundEvents.PLAYER_DEATH;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 160;
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "wudao:realm/baodan",
+  "display": {
+    "icon": {
+      "id": "wudao:han_tie_sword"
+    },
+    "title": {
+      "translate": "advancement.wudao.realm.neigang.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.realm.neigang.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "realm": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

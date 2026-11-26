@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "second",
+  "name_key": "gongfa.wudao.taiji_tui",
+  "description_key": "gongfa.wudao.taiji_tui.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "unarmed",
+  "effect": "sweep",
+  "power": 1.1,
+  "qi_cost": 20,
+  "cooldown": 70,
+  "range": 3
+}

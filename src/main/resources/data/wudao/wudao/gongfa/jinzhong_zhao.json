@@ -1,0 +1,40 @@
+{
+  "type": "external",
+  "grade": "first",
+  "name_key": "gongfa.wudao.jinzhong_zhao",
+  "description_key": "gongfa.wudao.jinzhong_zhao.desc",
+  "requirements": {
+    "realm": 21,
+    "comprehension": 1.25
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    300,
+    1200,
+    4000
+  ],
+  "bonuses": [
+    {
+      "max_health": 12,
+      "armor": 2,
+      "armor_toughness": 1
+    },
+    {
+      "max_health": 24,
+      "armor": 4,
+      "armor_toughness": 2
+    },
+    {
+      "max_health": 40,
+      "armor": 6,
+      "armor_toughness": 4
+    },
+    {
+      "max_health": 60,
+      "armor": 10,
+      "armor_toughness": 8
+    }
+  ],
+  "prerequisite": "wudao:duanti_jue"
+}

@@ -1,0 +1,35 @@
+{
+  "type": "external",
+  "grade": "third",
+  "name_key": "gongfa.wudao.tiebu_shan",
+  "description_key": "gongfa.wudao.tiebu_shan.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1.2,
+  "proficiency_exp": [
+    0,
+    150,
+    700,
+    2500
+  ],
+  "bonuses": [
+    {
+      "max_health": 6,
+      "armor": 1
+    },
+    {
+      "max_health": 12,
+      "armor": 2
+    },
+    {
+      "max_health": 20,
+      "armor": 3
+    },
+    {
+      "max_health": 30,
+      "armor": 5
+    }
+  ]
+}

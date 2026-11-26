@@ -1,0 +1,29 @@
+# 构建产物
+build/
+bin/
+out/
+.gradle/
+src/generated/resources/.cache/
+
+# 运行目录（世界存档 / 日志 / 本地配置）
+run/
+run-client/
+run-server/
+run-data/
+logs/
+
+# IDE
+.vscode/
+.eclipse/
+.idea/
+.settings/
+.classpath
+.project
+*.code-workspace
+*.iml
+
+# 杂项
+*.log
+*.bak
+*.bak_*
+NVIDIA Corporation/

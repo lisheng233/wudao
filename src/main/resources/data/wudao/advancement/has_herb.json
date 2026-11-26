@@ -1,0 +1,38 @@
+{
+  "parent": "wudao:root",
+  "display": {
+    "icon": {
+      "id": "wudao:renshen"
+    },
+    "title": {
+      "translate": "advancement.wudao.herb.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.herb.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_herb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wudao:huangqi",
+              "wudao:danggui",
+              "wudao:gouqi",
+              "wudao:renshen",
+              "wudao:heshouwu",
+              "wudao:lingzhi",
+              "wudao:xuelian",
+              "wudao:xueshen"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

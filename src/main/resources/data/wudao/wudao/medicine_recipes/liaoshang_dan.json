@@ -1,0 +1,12 @@
+{
+  "output": "wudao:liaoshang_dan",
+  "output_count": 1,
+  "time": 100,
+  "failure_chance": 0.1,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "huangqi", "years": 10},
+    {"herb": "danggui", "years": 10},
+    {"herb": "gouqi", "years": 10}
+  ]
+}

@@ -1,0 +1,393 @@
+package com.lisheng.wudao.gongfa;
+
+import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.attribute.WudaoAttributes;
+import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.init.ModAttachments;
+import com.lisheng.wudao.player.PlayerWudaoData;
+import com.lisheng.wudao.player.WudaoPlayerService;
+import com.lisheng.wudao.realm.RealmTable;
+import com.lisheng.wudao.util.WudaoNumbers;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+
+import java.util.Map;
+
+public final class GongfaService {
+    private static final double EPSILON = 1.0E-6D;
+
+    public static boolean learn(ServerPlayer player, ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null) {
+            message(player, "wudao.message.gongfa.unknown", id.toString());
+            return false;
+        }
+
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (data.getLearned().containsKey(id)) {
+            message(player, "wudao.message.gongfa.already_learned", name(definition));
+            return false;
+        }
+        if (data.getRealmStage() < definition.requirements().realm()) {
+            message(player, "wudao.message.gongfa.realm_too_low",
+                    RealmTable.identity(definition.requirements().realm()).displayName());
+            return false;
+        }
+        if (WudaoAttributes.getComprehension(player) + EPSILON < definition.requirements().comprehension()) {
+            message(player, "wudao.message.gongfa.comprehension_too_low",
+                    WudaoNumbers.format(definition.requirements().comprehension()));
+            return false;
+        }
+        ResourceLocation prerequisite = definition.prerequisite();
+        if (prerequisite != null && !data.getLearned().containsKey(prerequisite)) {
+            message(player, "wudao.message.gongfa.prerequisite", gongfaName(prerequisite));
+            return false;
+        }
+
+        data.getLearned().put(id, new GongfaProgress(0, 0.0D));
+        sync(player);
+        message(player, "wudao.message.gongfa.learned", name(definition));
+        sound(player, SoundEvents.BOOK_PAGE_TURN, 0.9F, 1.0F);
+        debug("{} learned {}", player.getName().getString(), id);
+        return true;
+    }
+
+    public static boolean toggleEquip(ServerPlayer player, ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null) {
+            message(player, "wudao.message.gongfa.unknown", id.toString());
+            return false;
+        }
+
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (!data.getLearned().containsKey(id)) {
+            message(player, "wudao.message.gongfa.not_learned", name(definition));
+            return false;
+        }
+        if (definition.type() == GongfaType.MARTIAL) {
+            return selectMartial(player, id);
+        }
+
+        boolean internal = definition.type() == GongfaType.INTERNAL;
+        ResourceLocation current = internal ? data.getEquippedInternalId() : data.getEquippedExternalId();
+        boolean equipped = !id.equals(current);
+
+        if (internal) {
+            data.setEquippedInternal(equipped ? id : null);
+        } else {
+            data.setEquippedExternal(equipped ? id : null);
+        }
+
+        reapplyModifiers(player);
+        sync(player);
+        message(player, equipped ? "wudao.message.gongfa.equipped" : "wudao.message.gongfa.unequipped",
+                name(definition));
+        SoundEvent equipSound = equipped ? SoundEvents.ARMOR_EQUIP_GENERIC.value()
+                : SoundEvents.UI_BUTTON_CLICK.value();
+        sound(player, equipSound, equipped ? 0.8F : 0.4F, 1.0F);
+        debug("{} {} {}", player.getName().getString(), equipped ? "equipped" : "unequipped", id);
+        return true;
+    }
+
+    public static boolean selectMartial(ServerPlayer player, ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null || definition.type() != GongfaType.MARTIAL || definition.martial() == null) {
+            message(player, "wudao.message.martial.unknown");
+            return false;
+        }
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (!data.getLearned().containsKey(id)) {
+            message(player, "wudao.message.gongfa.not_learned", name(definition));
+            return false;
+        }
+
+        boolean selected = id.equals(data.getSelectedMartialId());
+        data.setSelectedMartial(selected ? null : id);
+        if (selected) {
+            data.setMartialCooldown(0);
+        }
+        sync(player);
+        message(player, selected ? "wudao.message.martial.cleared" : "wudao.message.martial.selected",
+                name(definition));
+        sound(player, SoundEvents.UI_BUTTON_CLICK.value(), 0.4F, 1.0F);
+        return true;
+    }
+
+    public static boolean forget(ServerPlayer player, ResourceLocation id) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (!data.getLearned().containsKey(id)) {
+            message(player, "wudao.message.gongfa.not_learned", gongfaName(id));
+            return false;
+        }
+
+        data.getLearned().remove(id);
+        if (id.equals(data.getEquippedInternalId())) {
+            data.setEquippedInternal(null);
+        }
+        if (id.equals(data.getEquippedExternalId())) {
+            data.setEquippedExternal(null);
+        }
+        if (id.equals(data.getSelectedMartialId())) {
+            data.setSelectedMartial(null);
+            data.setMartialCooldown(0);
+        }
+        reapplyModifiers(player);
+        sync(player);
+        message(player, "wudao.message.gongfa.forgotten", gongfaName(id));
+        sound(player, SoundEvents.UI_BUTTON_CLICK.value(), 0.4F, 0.8F);
+        return true;
+    }
+
+    public static int addExp(ServerPlayer player, ResourceLocation id, double amount) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null) {
+            return -1;
+        }
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        GongfaProgress progress = data.getLearned().get(id);
+        if (progress == null) {
+            return -1;
+        }
+
+        double exp = progress.exp() + Math.max(0.0D, amount);
+        int proficiency = progress.proficiency();
+        int levels = 0;
+        while (proficiency < GongfaProficiency.MAX_INDEX
+                && exp >= definition.threshold(proficiency + 1)) {
+            proficiency++;
+            levels++;
+        }
+        if (proficiency >= GongfaProficiency.MAX_INDEX) {
+            exp = Math.min(exp, definition.threshold(GongfaProficiency.MAX_INDEX));
+        }
+
+        data.getLearned().put(id, new GongfaProgress(proficiency, exp));
+        if (levels > 0) {
+            if (id.equals(data.getEquippedInternalId()) || id.equals(data.getEquippedExternalId())) {
+                reapplyModifiers(player);
+            }
+            sync(player);
+            message(player, "wudao.message.gongfa.proficiency_up", name(definition),
+                    GongfaProficiency.byIndex(proficiency).displayName());
+            sound(player, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.3F);
+            debug("{} {} proficiency -> {}", player.getName().getString(), id, proficiency);
+        }
+        return levels;
+    }
+
+    public static void onMeditateTick(ServerPlayer player) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        ResourceLocation id = data.getEquippedInternalId();
+        if (id == null) {
+            return;
+        }
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null || definition.type() != GongfaType.INTERNAL) {
+            return;
+        }
+        double amount = definition.expRate() / 20.0D
+                * WudaoAttributes.getComprehension(player)
+                * WudaoAttributes.getTrainingGain(player);
+        if (amount > 0.0D) {
+            addExp(player, id, amount);
+        }
+    }
+
+    public static boolean onTrainingHit(ServerPlayer player, float amount) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        boolean trained = false;
+        double gain = amount * WudaoAttributes.getTrainingGain(player);
+
+        ResourceLocation external = data.getEquippedExternalId();
+        if (external != null && data.getLearned().containsKey(external)) {
+            addExp(player, external, gain * 2.0D);
+            trained = true;
+        }
+        ResourceLocation selected = data.getSelectedMartialId();
+        if (selected != null && data.getLearned().containsKey(selected)) {
+            addExp(player, selected, gain * 1.5D);
+            trained = true;
+        }
+        if (!trained) {
+            message(player, "wudao.message.training.none");
+        }
+        return trained;
+    }
+
+    public static boolean onBath(ServerPlayer player, double amount) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        ResourceLocation id = data.getEquippedExternalId();
+        if (id == null || !data.getLearned().containsKey(id)) {
+            message(player, "wudao.message.bath.no_external");
+            return false;
+        }
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null || definition.type() != GongfaType.EXTERNAL) {
+            message(player, "wudao.message.bath.no_external");
+            return false;
+        }
+        if (amount > 0.0D) {
+            addExp(player, id, amount);
+        }
+        return true;
+    }
+
+    public static void onExternalDamage(ServerPlayer player, float damage) {
+        if (damage <= 0.0F) {
+            return;
+        }
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        ResourceLocation id = data.getEquippedExternalId();
+        if (id == null) {
+            return;
+        }
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null || definition.type() != GongfaType.EXTERNAL) {
+            return;
+        }
+        double amount = damage * definition.expRate() * WudaoAttributes.getTrainingGain(player);
+        if (amount > 0.0D) {
+            addExp(player, id, amount);
+        }
+    }
+
+    public static void reapplyModifiers(ServerPlayer player) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        clearSlotModifiers(player);
+        boolean changed = false;
+
+        ResourceLocation internal = data.getEquippedInternalId();
+        if (internal != null && !isEquippedValid(data, internal, GongfaType.INTERNAL)) {
+            data.setEquippedInternal(null);
+            internal = null;
+            changed = true;
+        }
+        ResourceLocation external = data.getEquippedExternalId();
+        if (external != null && !isEquippedValid(data, external, GongfaType.EXTERNAL)) {
+            data.setEquippedExternal(null);
+            external = null;
+            changed = true;
+        }
+
+        if (internal != null) {
+            applyBonuses(player, data, internal, "internal");
+        }
+        if (external != null) {
+            applyBonuses(player, data, external, "external");
+        }
+
+        ResourceLocation selected = data.getSelectedMartialId();
+        if (selected != null) {
+            GongfaDefinition selectedDefinition = GongfaTable.get(selected);
+            if (selectedDefinition == null || selectedDefinition.type() != GongfaType.MARTIAL
+                    || selectedDefinition.martial() == null
+                    || !data.getLearned().containsKey(selected)) {
+                data.setSelectedMartial(null);
+                data.setMartialCooldown(0);
+                changed = true;
+            }
+        }
+
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+        if (changed) {
+            sync(player);
+        }
+    }
+
+    public static void clearAll(ServerPlayer player) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        data.getLearned().clear();
+        data.setEquippedInternal(null);
+        data.setEquippedExternal(null);
+        data.setSelectedMartial(null);
+        data.setMartialCooldown(0);
+        reapplyModifiers(player);
+        sync(player);
+    }
+
+    private static boolean isEquippedValid(PlayerWudaoData data, ResourceLocation id, GongfaType expected) {
+        if (!data.getLearned().containsKey(id)) {
+            return false;
+        }
+        GongfaDefinition definition = GongfaTable.get(id);
+        return definition != null && definition.type() == expected;
+    }
+
+    private static void applyBonuses(ServerPlayer player, PlayerWudaoData data, ResourceLocation id, String slot) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        GongfaProgress progress = data.getLearned().get(id);
+        if (definition == null || progress == null) {
+            return;
+        }
+        for (Map.Entry<String, Double> bonus : definition.bonusFor(progress.proficiency()).entrySet()) {
+            Holder<Attribute> attribute = GongfaBonuses.attribute(bonus.getKey());
+            if (attribute == null) {
+                continue;
+            }
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) {
+                continue;
+            }
+            instance.addOrUpdateTransientModifier(new AttributeModifier(
+                    GongfaBonuses.modifierId(slot, bonus.getKey()), bonus.getValue(),
+                    AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    private static void clearSlotModifiers(ServerPlayer player) {
+        for (String key : GongfaBonuses.keys()) {
+            Holder<Attribute> attribute = GongfaBonuses.attribute(key);
+            if (attribute == null) {
+                continue;
+            }
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance != null) {
+                instance.removeModifier(GongfaBonuses.modifierId("internal", key));
+                instance.removeModifier(GongfaBonuses.modifierId("external", key));
+            }
+        }
+    }
+
+    private static Component name(GongfaDefinition definition) {
+        return Component.translatable(definition.nameKey());
+    }
+
+    private static Component gongfaName(ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        String key = definition != null ? definition.nameKey()
+                : "gongfa." + id.getNamespace() + "." + id.getPath();
+        return Component.translatable(key);
+    }
+
+    private static void message(ServerPlayer player, String key, Object... args) {
+        player.displayClientMessage(Component.translatable(key, args), false);
+    }
+
+    private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    private static void sync(ServerPlayer player) {
+        player.syncData(ModAttachments.PLAYER_DATA);
+    }
+
+    private static void debug(String message, Object... args) {
+        if (WudaoConfig.DEBUG_LOGGING.get()) {
+            WudaoMod.LOGGER.info(message, args);
+        }
+    }
+
+    private GongfaService() {
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "second",
+  "name_key": "gongfa.wudao.pojia_jian",
+  "description_key": "gongfa.wudao.pojia_jian.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "ranged",
+  "effect": "projectile",
+  "power": 2,
+  "qi_cost": 25,
+  "cooldown": 80,
+  "range": 18
+}

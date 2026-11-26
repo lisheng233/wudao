@@ -1,0 +1,29 @@
+{
+  "tiers": [
+    {
+      "id": "fan_tie",
+      "skill_multiplier": 1,
+      "ranged_damage": 4.0
+    },
+    {
+      "id": "jing_gang",
+      "skill_multiplier": 1.25,
+      "ranged_damage": 6.0
+    },
+    {
+      "id": "xuan_tie",
+      "skill_multiplier": 1.5,
+      "ranged_damage": 8.0
+    },
+    {
+      "id": "han_tie",
+      "skill_multiplier": 1.75,
+      "ranged_damage": 10.0
+    },
+    {
+      "id": "yun_tie",
+      "skill_multiplier": 2,
+      "ranged_damage": 13.0
+    }
+  ]
+}

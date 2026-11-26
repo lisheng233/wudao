@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "wudao:block/herbal_bath"
+    },
+    "filled=true": {
+      "model": "wudao:block/herbal_bath_filled"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "output": "wudao:xisui_dan",
+  "output_count": 1,
+  "time": 600,
+  "failure_chance": 0.35,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "lingzhi", "years": 1000},
+    {"herb": "xuelian", "years": 1000},
+    {"herb": "xueshen", "years": 1000},
+    {"herb": "heshouwu", "years": 1000}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "internal",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.tuna_jing",
+  "description_key": "gongfa.wudao.tuna_jing.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1.0
+  },
+  "exp_rate": 1.0,
+  "proficiency_exp": [0, 100, 500, 2000],
+  "bonuses": [
+    {
+      "neili_max": 20
+    },
+    {
+      "neili_max": 50,
+      "neili_regen": 0.2
+    },
+    {
+      "neili_max": 100,
+      "neili_regen": 0.5
+    },
+    {
+      "neili_max": 200,
+      "neili_regen": 1.0
+    }
+  ]
+}

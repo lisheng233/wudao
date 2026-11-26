@@ -1,0 +1,13 @@
+{
+  "output": "wudao:pojing_dan",
+  "output_count": 1,
+  "time": 480,
+  "failure_chance": 0.3,
+  "quality_thresholds": [50, 200, 500],
+  "ingredients": [
+    {"herb": "lingzhi", "years": 500},
+    {"herb": "xuelian", "years": 500},
+    {"herb": "xueshen", "years": 500},
+    {"herb": "renshen", "years": 500}
+  ]
+}

@@ -1,0 +1,503 @@
+{
+  "stages": [
+    {
+      "stage": 0,
+      "tier": "ordinary",
+      "sub": "fantizi",
+      "neili_max": 100.0,
+      "neili_regen": 1.0,
+      "comprehension": 1.0,
+      "training_gain": 1.0,
+      "breakthrough": {
+        "cultivation": 100.0,
+        "chance": 0.95,
+        "neili_cost": 50.0
+      }
+    },
+    {
+      "stage": 1,
+      "tier": "mingjin",
+      "sub": "chukui",
+      "neili_max": 150.0,
+      "neili_regen": 1.2,
+      "comprehension": 1.0,
+      "training_gain": 1.0,
+      "breakthrough": {
+        "cultivation": 180.0,
+        "chance": 0.92,
+        "neili_cost": 60.0
+      }
+    },
+    {
+      "stage": 2,
+      "tier": "mingjin",
+      "sub": "rumen",
+      "neili_max": 210.0,
+      "neili_regen": 1.4,
+      "comprehension": 1.0,
+      "training_gain": 1.0,
+      "breakthrough": {
+        "cultivation": 300.0,
+        "chance": 0.9,
+        "neili_cost": 90.0
+      }
+    },
+    {
+      "stage": 3,
+      "tier": "mingjin",
+      "sub": "xiaocheng",
+      "neili_max": 280.0,
+      "neili_regen": 1.6,
+      "comprehension": 1.02,
+      "training_gain": 1.01,
+      "breakthrough": {
+        "cultivation": 450.0,
+        "chance": 0.88,
+        "neili_cost": 120.0
+      }
+    },
+    {
+      "stage": 4,
+      "tier": "mingjin",
+      "sub": "dacheng",
+      "neili_max": 360.0,
+      "neili_regen": 1.8,
+      "comprehension": 1.04,
+      "training_gain": 1.02,
+      "breakthrough": {
+        "cultivation": 650.0,
+        "chance": 0.86,
+        "neili_cost": 160.0
+      }
+    },
+    {
+      "stage": 5,
+      "tier": "mingjin",
+      "sub": "yuanman",
+      "neili_max": 450.0,
+      "neili_regen": 2.0,
+      "comprehension": 1.06,
+      "training_gain": 1.03,
+      "breakthrough": {
+        "cultivation": 900.0,
+        "chance": 0.85,
+        "neili_cost": 200.0
+      }
+    },
+    {
+      "stage": 6,
+      "tier": "anjin",
+      "sub": "chukui",
+      "neili_max": 560.0,
+      "neili_regen": 2.3,
+      "comprehension": 1.08,
+      "training_gain": 1.04,
+      "breakthrough": {
+        "cultivation": 1300.0,
+        "chance": 0.83,
+        "neili_cost": 260.0
+      }
+    },
+    {
+      "stage": 7,
+      "tier": "anjin",
+      "sub": "rumen",
+      "neili_max": 690.0,
+      "neili_regen": 2.6,
+      "comprehension": 1.1,
+      "training_gain": 1.05,
+      "breakthrough": {
+        "cultivation": 1800.0,
+        "chance": 0.82,
+        "neili_cost": 330.0
+      }
+    },
+    {
+      "stage": 8,
+      "tier": "anjin",
+      "sub": "xiaocheng",
+      "neili_max": 840.0,
+      "neili_regen": 2.9,
+      "comprehension": 1.12,
+      "training_gain": 1.06,
+      "breakthrough": {
+        "cultivation": 2500.0,
+        "chance": 0.8,
+        "neili_cost": 400.0
+      }
+    },
+    {
+      "stage": 9,
+      "tier": "anjin",
+      "sub": "dacheng",
+      "neili_max": 1010.0,
+      "neili_regen": 3.2,
+      "comprehension": 1.14,
+      "training_gain": 1.07,
+      "breakthrough": {
+        "cultivation": 3400.0,
+        "chance": 0.78,
+        "neili_cost": 480.0
+      }
+    },
+    {
+      "stage": 10,
+      "tier": "anjin",
+      "sub": "yuanman",
+      "neili_max": 1200.0,
+      "neili_regen": 3.6,
+      "comprehension": 1.16,
+      "training_gain": 1.08,
+      "breakthrough": {
+        "cultivation": 4500.0,
+        "chance": 0.77,
+        "neili_cost": 560.0
+      }
+    },
+    {
+      "stage": 11,
+      "tier": "huajin",
+      "sub": "chukui",
+      "neili_max": 1420.0,
+      "neili_regen": 4.0,
+      "comprehension": 1.18,
+      "training_gain": 1.09,
+      "breakthrough": {
+        "cultivation": 6000.0,
+        "chance": 0.75,
+        "neili_cost": 650.0
+      }
+    },
+    {
+      "stage": 12,
+      "tier": "huajin",
+      "sub": "rumen",
+      "neili_max": 1670.0,
+      "neili_regen": 4.4,
+      "comprehension": 1.2,
+      "training_gain": 1.1,
+      "breakthrough": {
+        "cultivation": 8000.0,
+        "chance": 0.74,
+        "neili_cost": 750.0
+      }
+    },
+    {
+      "stage": 13,
+      "tier": "huajin",
+      "sub": "xiaocheng",
+      "neili_max": 1950.0,
+      "neili_regen": 4.8,
+      "comprehension": 1.22,
+      "training_gain": 1.11,
+      "breakthrough": {
+        "cultivation": 10500.0,
+        "chance": 0.72,
+        "neili_cost": 860.0
+      }
+    },
+    {
+      "stage": 14,
+      "tier": "huajin",
+      "sub": "dacheng",
+      "neili_max": 2260.0,
+      "neili_regen": 5.2,
+      "comprehension": 1.24,
+      "training_gain": 1.12,
+      "breakthrough": {
+        "cultivation": 13500.0,
+        "chance": 0.71,
+        "neili_cost": 980.0
+      }
+    },
+    {
+      "stage": 15,
+      "tier": "huajin",
+      "sub": "yuanman",
+      "neili_max": 2600.0,
+      "neili_regen": 5.8,
+      "comprehension": 1.26,
+      "training_gain": 1.13,
+      "breakthrough": {
+        "cultivation": 17000.0,
+        "chance": 0.7,
+        "neili_cost": 1100.0
+      }
+    },
+    {
+      "stage": 16,
+      "tier": "baodan",
+      "sub": "chukui",
+      "neili_max": 3000.0,
+      "neili_regen": 6.4,
+      "comprehension": 1.28,
+      "training_gain": 1.14,
+      "breakthrough": {
+        "cultivation": 21000.0,
+        "chance": 0.68,
+        "neili_cost": 1250.0
+      }
+    },
+    {
+      "stage": 17,
+      "tier": "baodan",
+      "sub": "rumen",
+      "neili_max": 3450.0,
+      "neili_regen": 7.0,
+      "comprehension": 1.3,
+      "training_gain": 1.15,
+      "breakthrough": {
+        "cultivation": 26000.0,
+        "chance": 0.67,
+        "neili_cost": 1400.0
+      }
+    },
+    {
+      "stage": 18,
+      "tier": "baodan",
+      "sub": "xiaocheng",
+      "neili_max": 3950.0,
+      "neili_regen": 7.6,
+      "comprehension": 1.32,
+      "training_gain": 1.16,
+      "breakthrough": {
+        "cultivation": 32000.0,
+        "chance": 0.65,
+        "neili_cost": 1550.0
+      }
+    },
+    {
+      "stage": 19,
+      "tier": "baodan",
+      "sub": "dacheng",
+      "neili_max": 4500.0,
+      "neili_regen": 8.2,
+      "comprehension": 1.34,
+      "training_gain": 1.17,
+      "breakthrough": {
+        "cultivation": 39000.0,
+        "chance": 0.64,
+        "neili_cost": 1700.0
+      }
+    },
+    {
+      "stage": 20,
+      "tier": "baodan",
+      "sub": "yuanman",
+      "neili_max": 5100.0,
+      "neili_regen": 9.0,
+      "comprehension": 1.36,
+      "training_gain": 1.18,
+      "breakthrough": {
+        "cultivation": 47000.0,
+        "chance": 0.63,
+        "neili_cost": 1900.0
+      }
+    },
+    {
+      "stage": 21,
+      "tier": "neigang",
+      "sub": "chukui",
+      "neili_max": 5800.0,
+      "neili_regen": 9.8,
+      "comprehension": 1.38,
+      "training_gain": 1.19,
+      "breakthrough": {
+        "cultivation": 57000.0,
+        "chance": 0.61,
+        "neili_cost": 2100.0
+      }
+    },
+    {
+      "stage": 22,
+      "tier": "neigang",
+      "sub": "rumen",
+      "neili_max": 6600.0,
+      "neili_regen": 10.6,
+      "comprehension": 1.4,
+      "training_gain": 1.2,
+      "breakthrough": {
+        "cultivation": 69000.0,
+        "chance": 0.6,
+        "neili_cost": 2300.0
+      }
+    },
+    {
+      "stage": 23,
+      "tier": "neigang",
+      "sub": "xiaocheng",
+      "neili_max": 7500.0,
+      "neili_regen": 11.6,
+      "comprehension": 1.42,
+      "training_gain": 1.21,
+      "breakthrough": {
+        "cultivation": 83000.0,
+        "chance": 0.58,
+        "neili_cost": 2500.0
+      }
+    },
+    {
+      "stage": 24,
+      "tier": "neigang",
+      "sub": "dacheng",
+      "neili_max": 8500.0,
+      "neili_regen": 12.6,
+      "comprehension": 1.44,
+      "training_gain": 1.22,
+      "breakthrough": {
+        "cultivation": 100000.0,
+        "chance": 0.57,
+        "neili_cost": 2700.0
+      }
+    },
+    {
+      "stage": 25,
+      "tier": "neigang",
+      "sub": "yuanman",
+      "neili_max": 9600.0,
+      "neili_regen": 13.6,
+      "comprehension": 1.46,
+      "training_gain": 1.23,
+      "breakthrough": {
+        "cultivation": 120000.0,
+        "chance": 0.56,
+        "neili_cost": 3000.0
+      }
+    },
+    {
+      "stage": 26,
+      "tier": "waigang",
+      "sub": "chukui",
+      "neili_max": 11000.0,
+      "neili_regen": 14.8,
+      "comprehension": 1.48,
+      "training_gain": 1.24,
+      "breakthrough": {
+        "cultivation": 145000.0,
+        "chance": 0.54,
+        "neili_cost": 3300.0
+      }
+    },
+    {
+      "stage": 27,
+      "tier": "waigang",
+      "sub": "rumen",
+      "neili_max": 12600.0,
+      "neili_regen": 16.0,
+      "comprehension": 1.5,
+      "training_gain": 1.25,
+      "breakthrough": {
+        "cultivation": 175000.0,
+        "chance": 0.53,
+        "neili_cost": 3600.0
+      }
+    },
+    {
+      "stage": 28,
+      "tier": "waigang",
+      "sub": "xiaocheng",
+      "neili_max": 14400.0,
+      "neili_regen": 17.4,
+      "comprehension": 1.52,
+      "training_gain": 1.26,
+      "breakthrough": {
+        "cultivation": 210000.0,
+        "chance": 0.51,
+        "neili_cost": 3900.0
+      }
+    },
+    {
+      "stage": 29,
+      "tier": "waigang",
+      "sub": "dacheng",
+      "neili_max": 16400.0,
+      "neili_regen": 18.8,
+      "comprehension": 1.54,
+      "training_gain": 1.27,
+      "breakthrough": {
+        "cultivation": 250000.0,
+        "chance": 0.5,
+        "neili_cost": 4200.0
+      }
+    },
+    {
+      "stage": 30,
+      "tier": "waigang",
+      "sub": "yuanman",
+      "neili_max": 18600.0,
+      "neili_regen": 20.4,
+      "comprehension": 1.56,
+      "training_gain": 1.28,
+      "breakthrough": {
+        "cultivation": 300000.0,
+        "chance": 0.49,
+        "neili_cost": 4500.0
+      }
+    },
+    {
+      "stage": 31,
+      "tier": "jianshen",
+      "sub": "banbu",
+      "neili_max": 21000.0,
+      "neili_regen": 22.0,
+      "comprehension": 1.58,
+      "training_gain": 1.29,
+      "breakthrough": {
+        "cultivation": 360000.0,
+        "chance": 0.47,
+        "neili_cost": 5000.0
+      }
+    },
+    {
+      "stage": 32,
+      "tier": "jianshen",
+      "sub": "churu",
+      "neili_max": 23800.0,
+      "neili_regen": 23.8,
+      "comprehension": 1.6,
+      "training_gain": 1.3,
+      "breakthrough": {
+        "cultivation": 430000.0,
+        "chance": 0.46,
+        "neili_cost": 5500.0
+      }
+    },
+    {
+      "stage": 33,
+      "tier": "jianshen",
+      "sub": "xiaocheng",
+      "neili_max": 27000.0,
+      "neili_regen": 25.8,
+      "comprehension": 1.62,
+      "training_gain": 1.31,
+      "breakthrough": {
+        "cultivation": 520000.0,
+        "chance": 0.44,
+        "neili_cost": 6000.0
+      }
+    },
+    {
+      "stage": 34,
+      "tier": "jianshen",
+      "sub": "dacheng",
+      "neili_max": 30500.0,
+      "neili_regen": 28.0,
+      "comprehension": 1.64,
+      "training_gain": 1.32,
+      "breakthrough": {
+        "cultivation": 620000.0,
+        "chance": 0.43,
+        "neili_cost": 6500.0
+      }
+    },
+    {
+      "stage": 35,
+      "tier": "jianshen",
+      "sub": "yuanman",
+      "neili_max": 34500.0,
+      "neili_regen": 30.4,
+      "comprehension": 1.66,
+      "training_gain": 1.33
+    }
+  ]
+}

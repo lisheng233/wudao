@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "first",
+  "name_key": "gongfa.wudao.pishan_fu",
+  "description_key": "gongfa.wudao.pishan_fu.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.2
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "axe",
+  "effect": "strike",
+  "power": 2,
+  "qi_cost": 35,
+  "cooldown": 100,
+  "range": 3
+}

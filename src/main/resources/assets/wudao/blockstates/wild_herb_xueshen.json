@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "wudao:block/wild_herb_7"
+    },
+    "age=1": {
+      "model": "wudao:block/wild_herb_7"
+    },
+    "age=2": {
+      "model": "wudao:block/wild_herb_7"
+    },
+    "age=3": {
+      "model": "wudao:block/wild_herb_7"
+    },
+    "age=4": {
+      "model": "wudao:block/wild_herb_7"
+    }
+  }
+}

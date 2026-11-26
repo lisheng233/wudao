@@ -1,0 +1,7 @@
+{
+  "parent": "wudao:item/fan_tie_bow",
+  "textures": {
+    "layer0": "wudao:item/weapon_fan_tie_bow",
+    "layer1": "wudao:item/bow_arrow_pull_1"
+  }
+}

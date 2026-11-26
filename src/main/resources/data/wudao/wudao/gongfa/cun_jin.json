@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.cun_jin",
+  "description_key": "gongfa.wudao.cun_jin.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "unarmed",
+  "effect": "strike",
+  "power": 1.7,
+  "qi_cost": 15,
+  "cooldown": 50,
+  "range": 2.5
+}

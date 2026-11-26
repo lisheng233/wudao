@@ -1,0 +1,22 @@
+{
+  "parent": "wudao:realm/huajin",
+  "display": {
+    "icon": {
+      "id": "wudao:pojing_dan"
+    },
+    "title": {
+      "translate": "advancement.wudao.realm.baodan.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.realm.baodan.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "realm": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

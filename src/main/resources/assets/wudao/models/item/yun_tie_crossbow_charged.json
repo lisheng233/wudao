@@ -1,0 +1,7 @@
+{
+  "parent": "wudao:item/yun_tie_crossbow",
+  "textures": {
+    "layer0": "wudao:item/weapon_yun_tie_crossbow",
+    "layer1": "wudao:item/crossbow_arrow_charged"
+  }
+}

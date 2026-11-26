@@ -1,0 +1,38 @@
+{
+  "type": "internal",
+  "grade": "top",
+  "name_key": "gongfa.wudao.zhoutian_gong",
+  "description_key": "gongfa.wudao.zhoutian_gong.desc",
+  "requirements": {
+    "realm": 26,
+    "comprehension": 1.35
+  },
+  "exp_rate": 1.2,
+  "proficiency_exp": [
+    0,
+    400,
+    1600,
+    5200
+  ],
+  "bonuses": [
+    {
+      "neili_max": 150,
+      "neili_regen": 0.6
+    },
+    {
+      "neili_max": 300,
+      "neili_regen": 1.2,
+      "comprehension": 0.02
+    },
+    {
+      "neili_max": 500,
+      "neili_regen": 2,
+      "comprehension": 0.05
+    },
+    {
+      "neili_max": 800,
+      "neili_regen": 3,
+      "comprehension": 0.1
+    }
+  ]
+}

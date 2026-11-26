@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.liuyun_jian",
+  "description_key": "gongfa.wudao.liuyun_jian.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "sword",
+  "effect": "strike",
+  "power": 1.5,
+  "qi_cost": 15,
+  "cooldown": 50,
+  "range": 3
+}

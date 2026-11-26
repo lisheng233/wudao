@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "second",
+  "name_key": "gongfa.wudao.bengshan_chui",
+  "description_key": "gongfa.wudao.bengshan_chui.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "mace",
+  "effect": "smash",
+  "power": 2,
+  "qi_cost": 30,
+  "cooldown": 100,
+  "range": 3.5
+}

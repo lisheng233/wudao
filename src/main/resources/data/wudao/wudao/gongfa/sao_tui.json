@@ -1,0 +1,23 @@
+{
+  "type": "martial",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.sao_tui",
+  "description_key": "gongfa.wudao.sao_tui.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1
+  },
+  "exp_rate": 1,
+  "proficiency_exp": [
+    0,
+    100,
+    500,
+    2000
+  ],
+  "weapon": "unarmed",
+  "effect": "sweep",
+  "power": 1,
+  "qi_cost": 15,
+  "cooldown": 60,
+  "range": 3
+}
