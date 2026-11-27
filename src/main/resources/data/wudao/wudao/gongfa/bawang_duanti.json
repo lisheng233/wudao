@@ -1,0 +1,47 @@
+{
+  "type": "external",
+  "grade": "top",
+  "name_key": "gongfa.wudao.bawang_duanti",
+  "description_key": "gongfa.wudao.bawang_duanti.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 1.45
+  },
+  "exp_rate": 0.7,
+  "prerequisite": "wudao:xisui_jing",
+  "bonuses": [
+    {
+      "max_health": 25,
+      "armor": 4,
+      "armor_toughness": 2,
+      "attack_damage": 1
+    },
+    {
+      "max_health": 50,
+      "armor": 8,
+      "armor_toughness": 5,
+      "attack_damage": 3,
+      "attack_speed": 0.02
+    },
+    {
+      "max_health": 85,
+      "armor": 14,
+      "armor_toughness": 9,
+      "attack_damage": 5,
+      "attack_speed": 0.05,
+      "knockback_resistance": 0.15
+    },
+    {
+      "max_health": 130,
+      "armor": 22,
+      "armor_toughness": 14,
+      "attack_damage": 8,
+      "attack_speed": 0.12,
+      "knockback_resistance": 0.25
+    }
+  ],
+  "teach_cost": {
+    "experience": 1124,
+    "emeralds": 40
+  }
+}

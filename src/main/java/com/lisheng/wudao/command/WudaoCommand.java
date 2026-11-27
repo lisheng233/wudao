@@ -14,6 +14,8 @@ import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import com.lisheng.wudao.martial.MartialSkillService;
 import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
 import com.lisheng.wudao.npc.NpcType;
+import com.lisheng.wudao.npc.TrainerEntity;
+import com.lisheng.wudao.network.GongfaCatalogPayload;
 import com.lisheng.wudao.network.OpenGuidePayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.lisheng.wudao.player.WudaoPlayerService;
@@ -513,7 +515,30 @@ public final class WudaoCommand {
 }
 
 private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
-        List<String> issues = WudaoConfigFiles.reloadRealmAttributes();
+        List<String> issues = new ArrayList<>();
+        issues.addAll(WudaoConfigFiles.reloadRealmAttributes());
+        issues.addAll(WudaoConfigFiles.reloadGongfaProficiency());
+        issues.addAll(WudaoConfigFiles.reloadTrainerConfig());
+        issues.addAll(GongfaTable.reloadConfig());
+
+        for (ServerLevel level : ctx.getSource().getServer().getAllLevels()) {
+            for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+                if (entity instanceof TrainerEntity trainer) {
+                    trainer.resetTeachingPool();
+                }
+            }
+        }
+
+        int players = 0;
+        GongfaCatalogPayload catalog = new GongfaCatalogPayload(GongfaTable.all());
+        for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            WudaoPlayerService.reapplyRealmAttributes(player);
+            GongfaService.reapplyModifiers(player);
+            PacketDistributor.sendToPlayer(player, catalog);
+            players++;
+        }
+        int count = players;
+
         if (!issues.isEmpty()) {
             ctx.getSource().sendFailure(Component.translatable("wudao.command.reload.fail"));
             for (String issue : issues) {
@@ -521,13 +546,6 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
             }
             return 0;
         }
-
-        int players = 0;
-        for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
-            WudaoPlayerService.reapplyRealmAttributes(player);
-            players++;
-        }
-        int count = players;
         ctx.getSource().sendSuccess(() -> Component.translatable("wudao.command.reload.ok", count), true);
         return 1;
     }
@@ -537,6 +555,7 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         issues.addAll(RealmAttributeTable.validate());
         issues.addAll(JinQiAbilityTable.validate());
         issues.addAll(GongfaTable.validate());
+        issues.addAll(com.lisheng.wudao.npc.TrainerConfig.issues());
         if (issues.isEmpty()) {
             ctx.getSource().sendSuccess(() -> Component.translatable("wudao.command.validate.ok",
                     RealmTable.STAGE_COUNT, GongfaTable.size()), true);

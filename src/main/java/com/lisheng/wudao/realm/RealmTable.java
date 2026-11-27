@@ -1,18 +1,12 @@
 package com.lisheng.wudao.realm;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class RealmTable {
     public static final int STAGE_COUNT = 36;
@@ -20,18 +14,27 @@ public final class RealmTable {
 
     private static final String[] COMMON_SUBS = {"chukui", "rumen", "xiaocheng", "dacheng", "yuanman"};
     private static final String[] JIANSHEN_SUBS = {"banbu", "churu", "xiaocheng", "dacheng", "yuanman"};
+    private static final double[] FALLBACK_CULTIVATION = {
+            100, 180, 300, 450, 650, 900, 1300, 1800, 2500, 3400, 4500, 6000,
+            8000, 10500, 13500, 17000, 21000, 26000, 32000, 39000, 47000, 57000,
+            69000, 83000, 100000, 120000, 145000, 175000, 210000, 250000, 300000,
+            360000, 430000, 520000, 620000
+    };
+    private static final double[] FALLBACK_CHANCE = {
+            0.95, 0.92, 0.90, 0.88, 0.86, 0.85, 0.83, 0.82, 0.80, 0.78, 0.77, 0.75,
+            0.74, 0.72, 0.71, 0.70, 0.68, 0.67, 0.65, 0.64, 0.63, 0.61, 0.60, 0.58,
+            0.57, 0.56, 0.54, 0.53, 0.51, 0.50, 0.49, 0.47, 0.46, 0.44, 0.43
+    };
 
     public static final RealmIdentity[] IDENTITIES = createIdentities();
     private static volatile RealmDefinition[] stages = fallbackDefinitions();
-
-    public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
 
     public static RealmDefinition get(int stage) {
         return stages[clamp(stage)];
     }
 
     public static RealmIdentity identity(int stage) {
-        return IDENTITIES[clamp(stage)];
+        return stages[clamp(stage)].identity();
     }
 
     public static int clamp(int stage) {
@@ -53,14 +56,8 @@ public final class RealmTable {
             if (definition.stage() != i) {
                 issues.add("第 " + i + " 阶的 identity 阶位为 " + definition.stage());
             }
-            if (definition.neiliMax() <= 0.0D) {
-                issues.add("第 " + i + " 阶劲气上限必须大于 0");
-            }
-            if (definition.neiliRegen() < 0.0D) {
-                issues.add("第 " + i + " 阶劲气恢复速度不能为负");
-            }
-            if (definition.comprehension() < 0.0D || definition.trainingGain() < 0.0D) {
-                issues.add("第 " + i + " 阶悟性/练功效率不能为负");
+            if (definition.identity().tier() == null || definition.identity().sub().isBlank()) {
+                issues.add("第 " + i + " 阶缺少 tier 或 sub");
             }
             if (i < MAX_STAGE && definition.breakthrough() == null) {
                 issues.add("第 " + i + " 阶缺少 breakthrough");
@@ -76,27 +73,23 @@ public final class RealmTable {
                 if (breakthrough.chance() < 0.0D || breakthrough.chance() > 1.0D) {
                     issues.add("第 " + i + " 阶突破概率必须在 0~1 之间");
                 }
-                if (breakthrough.neiliCost() < 0.0D) {
-                    issues.add("第 " + i + " 阶突破劲气消耗不能为负");
-                }
             }
         }
         return issues;
     }
 
-    static void load(Map<ResourceLocation, JsonElement> resources) {
-        JsonElement element = resources.get(WudaoMod.id("realms"));
+    public static List<String> load(JsonElement element) {
+        List<String> issues = new ArrayList<>();
         if (element == null || !element.isJsonObject()) {
-            WudaoMod.LOGGER.error("缺少 data/wudao/wudao/realms.json，使用内置兜底境界表");
             stages = fallbackDefinitions();
-            return;
+            issues.add("境界配置必须是 JSON 对象，已使用内置兜底境界表");
+            return issues;
         }
-
         JsonArray array = element.getAsJsonObject().getAsJsonArray("stages");
         if (array == null) {
-            WudaoMod.LOGGER.error("realms.json 缺少 stages 数组，使用内置兜底境界表");
             stages = fallbackDefinitions();
-            return;
+            issues.add("境界配置缺少 stages 数组，已使用内置兜底境界表");
+            return issues;
         }
 
         RealmDefinition[] fallback = fallbackDefinitions();
@@ -105,51 +98,60 @@ public final class RealmTable {
 
         for (JsonElement entry : array) {
             if (!entry.isJsonObject()) {
+                issues.add("境界配置存在非对象条目");
                 continue;
             }
             JsonObject object = entry.getAsJsonObject();
             int stage = getInt(object, "stage", -1);
             if (stage < 0 || stage >= STAGE_COUNT) {
-                WudaoMod.LOGGER.warn("realms.json 中出现非法阶位 {}", stage);
+                issues.add("境界配置出现非法阶位 " + stage);
                 continue;
             }
 
-            RealmIdentity identity = IDENTITIES[stage];
-            String tier = getString(object, "tier", identity.tier().id());
-            String sub = getString(object, "sub", identity.sub());
-            if (!tier.equals(identity.tier().id()) || !sub.equals(identity.sub())) {
-                WudaoMod.LOGGER.warn("第 {} 阶的 tier/sub 与内置身份不一致，以内置身份为准", stage);
+            RealmIdentity fallbackIdentity = fallback[stage].identity();
+            String tierId = getString(object, "tier", fallbackIdentity.tier().id());
+            RealmTier tier = RealmTier.byId(tierId);
+            if (tier == null) {
+                issues.add("第 " + stage + " 阶的 tier 无效：" + tierId + "，已使用内置值");
+                tier = fallbackIdentity.tier();
             }
-
-            double neiliMax = Math.max(1.0D, getDouble(object, "neili_max", fallback[stage].neiliMax()));
-            double neiliRegen = Math.max(0.0D, getDouble(object, "neili_regen", fallback[stage].neiliRegen()));
-            double comprehension = Math.max(0.0D, getDouble(object, "comprehension", 1.0D));
-            double trainingGain = Math.max(0.0D, getDouble(object, "training_gain", 1.0D));
+            String sub = getString(object, "sub", fallbackIdentity.sub());
+            if (sub.isBlank()) {
+                issues.add("第 " + stage + " 阶的 sub 为空，已使用内置值");
+                sub = fallbackIdentity.sub();
+            }
+            String nameKey = getString(object, "name_key",
+                    "wudao.realm." + tier.id() + "." + sub);
+            RealmIdentity identity = new RealmIdentity(stage, tier, sub, nameKey);
 
             RealmDefinition.Breakthrough breakthrough = null;
-            JsonElement breakthroughElement = object.get("breakthrough");
-            if (breakthroughElement != null && breakthroughElement.isJsonObject()) {
-                JsonObject breakthroughObject = breakthroughElement.getAsJsonObject();
-                double cultivation = Math.max(0.0D, getDouble(breakthroughObject, "cultivation", 0.0D));
-                double chance = clamp(getDouble(breakthroughObject, "chance", 0.9D), 0.0D, 1.0D);
-                double neiliCost = Math.max(0.0D, getDouble(breakthroughObject, "neili_cost", 0.0D));
-                breakthrough = new RealmDefinition.Breakthrough(cultivation, chance, neiliCost);
+            if (stage < MAX_STAGE) {
+                JsonElement breakthroughElement = object.get("breakthrough");
+                if (breakthroughElement != null && breakthroughElement.isJsonObject()) {
+                    JsonObject breakthroughObject = breakthroughElement.getAsJsonObject();
+                    double cultivation = Math.max(0.0D,
+                            getDouble(breakthroughObject, "cultivation", 0.0D));
+                    double chance = clamp(getDouble(breakthroughObject, "chance", 0.9D), 0.0D, 1.0D);
+                    breakthrough = new RealmDefinition.Breakthrough(cultivation, chance);
+                } else {
+                    breakthrough = fallback[stage].breakthrough();
+                }
             }
 
-            loaded[stage] = new RealmDefinition(identity, neiliMax, neiliRegen, comprehension, trainingGain,
-                    stage == MAX_STAGE ? null : breakthrough);
+            loaded[stage] = new RealmDefinition(identity, breakthrough);
             parsed++;
         }
 
         for (int i = 0; i < STAGE_COUNT; i++) {
             if (loaded[i] == null) {
-                WudaoMod.LOGGER.error("realms.json 缺少第 {} 阶，使用兜底数值", i);
+                issues.add("境界配置缺少第 " + i + " 阶，已使用内置兜底值");
                 loaded[i] = fallback[i];
             }
         }
 
         stages = loaded;
-        WudaoMod.LOGGER.info("已加载 {} 阶境界数据", parsed);
+        WudaoMod.LOGGER.info("已加载 {} 阶境界身份与突破配置（config/wudao/realm_attributes.json）", parsed);
+        return issues;
     }
 
     private static RealmIdentity[] createIdentities() {
@@ -178,9 +180,8 @@ public final class RealmTable {
         RealmDefinition[] definitions = new RealmDefinition[STAGE_COUNT];
         for (int i = 0; i < STAGE_COUNT; i++) {
             RealmDefinition.Breakthrough breakthrough = i == MAX_STAGE ? null
-                    : new RealmDefinition.Breakthrough(100.0D + i * 100.0D, 0.9D, 50.0D + i * 50.0D);
-            definitions[i] = new RealmDefinition(IDENTITIES[i], 100.0D + i * 50.0D, 1.0D + i * 0.5D,
-                    1.0D + i * 0.01D, 1.0D + i * 0.005D, breakthrough);
+                    : new RealmDefinition.Breakthrough(FALLBACK_CULTIVATION[i], FALLBACK_CHANCE[i]);
+            definitions[i] = new RealmDefinition(IDENTITIES[i], breakthrough);
         }
         return definitions;
     }
@@ -202,18 +203,6 @@ public final class RealmTable {
 
     private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
-    }
-
-    private static final class Listener extends SimpleJsonResourceReloadListener {
-        private Listener() {
-            super(new Gson(), "wudao");
-        }
-
-        @Override
-        protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager,
-                             ProfilerFiller profiler) {
-            load(object);
-        }
     }
 
     private RealmTable() {

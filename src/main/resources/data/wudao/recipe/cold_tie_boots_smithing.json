@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "wudao:cold_iron_ingot"
+  },
+  "base": {
+    "item": "wudao:guard_boots"
+  },
+  "result": {
+    "count": 1,
+    "id": "wudao:cold_tie_boots"
+  },
+  "template": {
+    "item": "wudao:cold_tie_upgrade_smithing_template"
+  }
+}

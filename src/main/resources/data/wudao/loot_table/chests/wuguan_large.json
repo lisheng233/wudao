@@ -1,0 +1,328 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "wudao:chests/wuguan_large",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:wanjian_guizong"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:xisui_jing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:taixu_zhenjing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:zhoutian_gong"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:longxiang_zhenyu"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:bawang_duanti"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:luohan_fumo"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:liuxing_gangyue"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:pishan_fu"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:jinzhong_zhao"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:jingang_busui"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:manual",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wudao:gongfa_id": "wudao:taiji_tui"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wudao:pojing_dan",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:xisui_dan",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:lianti_dan",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:cuigu_dan",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:peiyuan_dan",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:juqi_dan",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wudao:meteor_iron_ingot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:cold_iron_ingot",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:xuan_iron_ingot",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:xisui_dan_fang",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:pojing_dan_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:lianti_dan_fang",
+          "weight": 3
+        }
+      ]
+    }
+  ]
+}

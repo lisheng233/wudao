@@ -1,6 +1,7 @@
 package com.lisheng.wudao.realm;
 
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 public enum RealmTier {
     ORDINARY("ordinary", 0xFF9E9E9E),
@@ -30,5 +31,15 @@ public enum RealmTier {
 
     public Component displayName() {
         return Component.translatable("wudao.realm.tier." + id);
+    }
+
+    @Nullable
+    public static RealmTier byId(String id) {
+        for (RealmTier tier : values()) {
+            if (tier.id.equals(id)) {
+                return tier;
+            }
+        }
+        return null;
     }
 }

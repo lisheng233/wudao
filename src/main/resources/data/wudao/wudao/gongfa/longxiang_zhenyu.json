@@ -1,0 +1,45 @@
+{
+  "type": "internal",
+  "grade": "top",
+  "name_key": "gongfa.wudao.longxiang_zhenyu",
+  "description_key": "gongfa.wudao.longxiang_zhenyu.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 1.45
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:jingang_busui",
+  "bonuses": [
+    {
+      "max_health": 20,
+      "armor": 3,
+      "attack_damage": 1,
+      "neili_max": 100
+    },
+    {
+      "max_health": 40,
+      "armor": 6,
+      "attack_damage": 2,
+      "neili_max": 200
+    },
+    {
+      "max_health": 70,
+      "armor": 10,
+      "attack_damage": 3,
+      "neili_max": 350,
+      "knockback_resistance": 0.1
+    },
+    {
+      "max_health": 110,
+      "armor": 16,
+      "attack_damage": 5,
+      "neili_max": 600,
+      "knockback_resistance": 0.2,
+      "attack_speed": 0.05
+    }
+  ],
+  "teach_cost": {
+    "experience": 1424,
+    "emeralds": 47
+  }
+}

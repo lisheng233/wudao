@@ -1,6 +1,7 @@
 package com.lisheng.wudao.client;
 
 import com.lisheng.wudao.attribute.WudaoAttributes;
+import com.lisheng.wudao.config.WudaoConfig;
 import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaProgress;
@@ -156,9 +157,13 @@ public final class WudaoCharacterScreen extends Screen {
         boolean cooling = data.getBreakthroughCooldown() > 0;
         boolean enoughCultivation = definition.canBreakthrough()
                 && data.getCultivation() + 1.0E-6D >= definition.breakthroughCultivation();
+        boolean enoughHealth = definition.canBreakthrough()
+                && player.getHealth() > player.getMaxHealth()
+                * WudaoConfig.BREAKTHROUGH_HEALTH_RATIO.get();
         boolean enoughNeili = definition.canBreakthrough()
-                && data.getNeili() + 1.0E-6D >= definition.breakthrough().neiliCost();
-        boolean ready = !max && !cooling && enoughCultivation && enoughNeili;
+                && data.getNeili() + 1.0E-6D >= WudaoAttributes.getNeiliMax(player)
+                * WudaoConfig.BREAKTHROUGH_NEILI_RATIO.get();
+        boolean ready = !max && !cooling && enoughCultivation && enoughHealth && enoughNeili;
 
         String label;
         int color;
@@ -171,6 +176,9 @@ public final class WudaoCharacterScreen extends Screen {
             color = SEAL;
         } else if (!enoughCultivation) {
             label = Component.translatable("wudao.screen.character.breakthrough.not_ready").getString();
+            color = INK_SOFT;
+        } else if (!enoughHealth) {
+            label = Component.translatable("wudao.screen.character.breakthrough.no_health").getString();
             color = INK_SOFT;
         } else if (!enoughNeili) {
             label = Component.translatable("wudao.screen.character.breakthrough.no_neili").getString();

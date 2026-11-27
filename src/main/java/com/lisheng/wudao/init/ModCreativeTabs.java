@@ -29,12 +29,35 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.XUAN_IRON_INGOT.get());
                         output.accept(ModItems.COLD_IRON_INGOT.get());
                         output.accept(ModItems.METEOR_IRON_INGOT.get());
-                        output.accept(ModItems.MEDICINE_CAULDRON.get());
+                        output.accept(ModItems.XUAN_IRON_ORE.get());
+                        output.accept(ModItems.COLD_IRON_ORE.get());
+                        output.accept(ModItems.METEOR_IRON_ORE.get());
+                        output.accept(ModItems.RAW_XUAN_IRON.get());
+                        output.accept(ModItems.RAW_COLD_IRON.get());
+                        output.accept(ModItems.RAW_METEOR_IRON.get());
+                        output.accept(ModItems.ALCHEMY_FURNACE.get());
                         output.accept(ModItems.HERBAL_BATH.get());
                         output.accept(ModItems.WEIGHTED_VEST.get());
                         output.accept(ModItems.WEIGHTED_LEGGINGS.get());
+                        output.accept(ModItems.GUARD_HELMET.get());
                         output.accept(ModItems.GUARD_CHEST.get());
                         output.accept(ModItems.GUARD_LEGS.get());
+                        output.accept(ModItems.GUARD_BOOTS.get());
+                        output.accept(ModItems.XUAN_TIE_HELMET.get());
+                        output.accept(ModItems.XUAN_TIE_CHESTPLATE.get());
+                        output.accept(ModItems.XUAN_TIE_LEGGINGS.get());
+                        output.accept(ModItems.XUAN_TIE_BOOTS.get());
+                        output.accept(ModItems.COLD_TIE_HELMET.get());
+                        output.accept(ModItems.COLD_TIE_CHESTPLATE.get());
+                        output.accept(ModItems.COLD_TIE_LEGGINGS.get());
+                        output.accept(ModItems.COLD_TIE_BOOTS.get());
+                        output.accept(ModItems.YUN_TIE_HELMET.get());
+                        output.accept(ModItems.YUN_TIE_CHESTPLATE.get());
+                        output.accept(ModItems.YUN_TIE_LEGGINGS.get());
+                        output.accept(ModItems.YUN_TIE_BOOTS.get());
+                        output.accept(ModItems.XUAN_TIE_UPGRADE_TEMPLATE.get());
+                        output.accept(ModItems.COLD_TIE_UPGRADE_TEMPLATE.get());
+                        output.accept(ModItems.YUN_TIE_UPGRADE_TEMPLATE.get());
                         output.accept(ModItems.WANDERER_SPAWN_EGG.get());
                         output.accept(ModItems.TRAINER_SPAWN_EGG.get());
                         output.accept(ModItems.BANDIT_SPAWN_EGG.get());
@@ -49,6 +72,9 @@ public final class ModCreativeTabs {
                         }
                         for (PillType type : PillType.values()) {
                             output.accept(PillStacks.create(type, 2, 1));
+                        }
+                        for (PillType type : PillType.values()) {
+                            output.accept(ModItems.DAN_FANGS.get(type).get());
                         }
                         for (var item : ModItems.WEAPONS.values()) {
                             output.accept(item.get());

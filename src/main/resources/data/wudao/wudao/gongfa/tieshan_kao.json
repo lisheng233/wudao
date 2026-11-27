@@ -1,0 +1,25 @@
+{
+  "type": "martial",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.tieshan_kao",
+  "description_key": "gongfa.wudao.tieshan_kao.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1.0
+  },
+  "exp_rate": 1.0,
+  "weapon": "unarmed",
+  "effect": "strike",
+  "power": 1.6,
+  "qi_cost": 12,
+  "cooldown": 45,
+  "range": 2.5,
+  "knockback": 0.7,
+  "proficiency_power": 0.15,
+  "hit_exp": 6,
+  "miss_exp": 2,
+  "teach_cost": {
+    "experience": 28,
+    "emeralds": 2
+  }
+}

@@ -21,26 +21,18 @@
         "items": [
           {
             "items": [
-              "wudao:fan_tie_axe",
-              "wudao:fan_tie_sword",
-              "wudao:fan_tie_bow",
-              "wudao:fan_tie_crossbow",
               "wudao:jing_gang_axe",
               "wudao:jing_gang_sword",
               "wudao:jing_gang_bow",
-              "wudao:jing_gang_crossbow",
               "wudao:xuan_tie_axe",
               "wudao:xuan_tie_sword",
               "wudao:xuan_tie_bow",
-              "wudao:xuan_tie_crossbow",
               "wudao:han_tie_axe",
               "wudao:han_tie_sword",
               "wudao:han_tie_bow",
-              "wudao:han_tie_crossbow",
               "wudao:yun_tie_axe",
               "wudao:yun_tie_sword",
-              "wudao:yun_tie_bow",
-              "wudao:yun_tie_crossbow"
+              "wudao:yun_tie_bow"
             ]
           }
         ]

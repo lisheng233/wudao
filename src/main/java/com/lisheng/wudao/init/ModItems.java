@@ -6,18 +6,21 @@ import com.lisheng.wudao.auxiliary.WeightGearItem;
 import com.lisheng.wudao.herb.HerbItem;
 import com.lisheng.wudao.herb.HerbSpecies;
 import com.lisheng.wudao.item.GongfaManualItem;
+import com.lisheng.wudao.item.UpgradeTemplateItem;
 import com.lisheng.wudao.item.WudaoGuideItem;
+import com.lisheng.wudao.medicine.DanFangItem;
 import com.lisheng.wudao.medicine.PillItem;
 import com.lisheng.wudao.medicine.PillType;
+import com.lisheng.wudao.weapon.MartialArmorItem;
+import com.lisheng.wudao.weapon.MartialAxeItem;
 import com.lisheng.wudao.weapon.MartialBowItem;
-import com.lisheng.wudao.weapon.MartialCrossbowItem;
 import com.lisheng.wudao.weapon.MartialMeleeItem;
 import com.lisheng.wudao.weapon.WeaponCategory;
 import com.lisheng.wudao.weapon.WeaponTier;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SwordItem;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -44,6 +47,19 @@ public final class ModItems {
     public static final DeferredItem<Item> METEOR_IRON_INGOT = REGISTRY.registerSimpleItem(
             "meteor_iron_ingot", new Item.Properties());
 
+    public static final DeferredItem<BlockItem> XUAN_IRON_ORE =
+            REGISTRY.registerSimpleBlockItem(ModBlocks.XUAN_IRON_ORE);
+    public static final DeferredItem<BlockItem> COLD_IRON_ORE =
+            REGISTRY.registerSimpleBlockItem(ModBlocks.COLD_IRON_ORE);
+    public static final DeferredItem<BlockItem> METEOR_IRON_ORE =
+            REGISTRY.registerSimpleBlockItem(ModBlocks.METEOR_IRON_ORE);
+    public static final DeferredItem<Item> RAW_XUAN_IRON = REGISTRY.registerSimpleItem(
+            "raw_xuan_iron", new Item.Properties());
+    public static final DeferredItem<Item> RAW_COLD_IRON = REGISTRY.registerSimpleItem(
+            "raw_cold_iron", new Item.Properties());
+    public static final DeferredItem<Item> RAW_METEOR_IRON = REGISTRY.registerSimpleItem(
+            "raw_meteor_iron", new Item.Properties());
+
     public static final Map<HerbSpecies, DeferredItem<HerbItem>> HERBS = new EnumMap<>(HerbSpecies.class);
 
     static {
@@ -56,8 +72,8 @@ public final class ModItems {
     public static final DeferredItem<Item> MEDICINE_SLAG = REGISTRY.registerSimpleItem(
             "medicine_slag", new Item.Properties());
 
-    public static final DeferredItem<BlockItem> MEDICINE_CAULDRON =
-            REGISTRY.registerSimpleBlockItem(ModBlocks.MEDICINE_CAULDRON);
+    public static final DeferredItem<BlockItem> ALCHEMY_FURNACE =
+            REGISTRY.registerSimpleBlockItem(ModBlocks.ALCHEMY_FURNACE);
     public static final DeferredItem<BlockItem> HERBAL_BATH =
             REGISTRY.registerSimpleBlockItem(ModBlocks.HERBAL_BATH);
 
@@ -71,6 +87,10 @@ public final class ModItems {
             properties -> new WeightGearItem(ModArmorMaterials.WEIGHTED, ArmorItem.Type.LEGGINGS,
                     WeightGearItem.Kind.LEGGINGS, properties),
             new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(10)));
+    public static final DeferredItem<TrainingGuardItem> GUARD_HELMET = REGISTRY.registerItem(
+            "guard_helmet",
+            properties -> new TrainingGuardItem(ModArmorMaterials.GUARD, ArmorItem.Type.HELMET, properties),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(15)));
     public static final DeferredItem<TrainingGuardItem> GUARD_CHEST = REGISTRY.registerItem(
             "guard_chest",
             properties -> new TrainingGuardItem(ModArmorMaterials.GUARD, ArmorItem.Type.CHESTPLATE, properties),
@@ -79,6 +99,42 @@ public final class ModItems {
             "guard_legs",
             properties -> new TrainingGuardItem(ModArmorMaterials.GUARD, ArmorItem.Type.LEGGINGS, properties),
             new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(15)));
+    public static final DeferredItem<TrainingGuardItem> GUARD_BOOTS = REGISTRY.registerItem(
+            "guard_boots",
+            properties -> new TrainingGuardItem(ModArmorMaterials.GUARD, ArmorItem.Type.BOOTS, properties),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(15)));
+
+    public static final DeferredItem<MartialArmorItem> XUAN_TIE_HELMET = armor("xuan_tie_helmet",
+            ModArmorMaterials.XUAN_TIE, ArmorItem.Type.HELMET, 20, "xuan_tie");
+    public static final DeferredItem<MartialArmorItem> XUAN_TIE_CHESTPLATE = armor("xuan_tie_chestplate",
+            ModArmorMaterials.XUAN_TIE, ArmorItem.Type.CHESTPLATE, 20, "xuan_tie");
+    public static final DeferredItem<MartialArmorItem> XUAN_TIE_LEGGINGS = armor("xuan_tie_leggings",
+            ModArmorMaterials.XUAN_TIE, ArmorItem.Type.LEGGINGS, 20, "xuan_tie");
+    public static final DeferredItem<MartialArmorItem> XUAN_TIE_BOOTS = armor("xuan_tie_boots",
+            ModArmorMaterials.XUAN_TIE, ArmorItem.Type.BOOTS, 20, "xuan_tie");
+    public static final DeferredItem<MartialArmorItem> COLD_TIE_HELMET = armor("cold_tie_helmet",
+            ModArmorMaterials.COLD_TIE, ArmorItem.Type.HELMET, 25, "cold_tie");
+    public static final DeferredItem<MartialArmorItem> COLD_TIE_CHESTPLATE = armor("cold_tie_chestplate",
+            ModArmorMaterials.COLD_TIE, ArmorItem.Type.CHESTPLATE, 25, "cold_tie");
+    public static final DeferredItem<MartialArmorItem> COLD_TIE_LEGGINGS = armor("cold_tie_leggings",
+            ModArmorMaterials.COLD_TIE, ArmorItem.Type.LEGGINGS, 25, "cold_tie");
+    public static final DeferredItem<MartialArmorItem> COLD_TIE_BOOTS = armor("cold_tie_boots",
+            ModArmorMaterials.COLD_TIE, ArmorItem.Type.BOOTS, 25, "cold_tie");
+    public static final DeferredItem<MartialArmorItem> YUN_TIE_HELMET = armor("yun_tie_helmet",
+            ModArmorMaterials.YUN_TIE, ArmorItem.Type.HELMET, 30, "yun_tie");
+    public static final DeferredItem<MartialArmorItem> YUN_TIE_CHESTPLATE = armor("yun_tie_chestplate",
+            ModArmorMaterials.YUN_TIE, ArmorItem.Type.CHESTPLATE, 30, "yun_tie");
+    public static final DeferredItem<MartialArmorItem> YUN_TIE_LEGGINGS = armor("yun_tie_leggings",
+            ModArmorMaterials.YUN_TIE, ArmorItem.Type.LEGGINGS, 30, "yun_tie");
+    public static final DeferredItem<MartialArmorItem> YUN_TIE_BOOTS = armor("yun_tie_boots",
+            ModArmorMaterials.YUN_TIE, ArmorItem.Type.BOOTS, 30, "yun_tie");
+
+    public static final DeferredItem<UpgradeTemplateItem> XUAN_TIE_UPGRADE_TEMPLATE = template(
+            "xuan_tie_upgrade_smithing_template", "wudao.template.xuan_tie");
+    public static final DeferredItem<UpgradeTemplateItem> COLD_TIE_UPGRADE_TEMPLATE = template(
+            "cold_tie_upgrade_smithing_template", "wudao.template.cold_tie");
+    public static final DeferredItem<UpgradeTemplateItem> YUN_TIE_UPGRADE_TEMPLATE = template(
+            "yun_tie_upgrade_smithing_template", "wudao.template.yun_tie");
 
     public static final DeferredItem<DeferredSpawnEggItem> WANDERER_SPAWN_EGG =
             REGISTRY.register("wanderer_spawn_egg", () -> new DeferredSpawnEggItem(
@@ -91,11 +147,19 @@ public final class ModItems {
                     ModEntities.BANDIT, 0x4A1E1E, 0xB33A2E, new Item.Properties()));
 
     public static final Map<PillType, DeferredItem<PillItem>> PILLS = new EnumMap<>(PillType.class);
+    public static final Map<PillType, DeferredItem<DanFangItem>> DAN_FANGS = new EnumMap<>(PillType.class);
+    private static final FoodProperties PILL_FOOD = new FoodProperties.Builder()
+            .nutrition(0)
+            .saturationModifier(0.0F)
+            .alwaysEdible()
+            .build();
 
     static {
         for (PillType type : PillType.values()) {
             PILLS.put(type, REGISTRY.registerItem(type.id(), properties -> new PillItem(type, properties),
-                    new Item.Properties().stacksTo(16)));
+                    new Item.Properties().stacksTo(16).food(PILL_FOOD)));
+            DAN_FANGS.put(type, REGISTRY.registerItem(type.id() + "_fang",
+                    properties -> new DanFangItem(type, properties), new Item.Properties().stacksTo(16)));
         }
     }
 
@@ -104,25 +168,45 @@ public final class ModItems {
     static {
         for (WeaponTier tier : WeaponTier.values()) {
             for (WeaponCategory category : WeaponCategory.values()) {
+                if (category.kind() == WeaponCategory.WeaponKind.CROSSBOW) {
+                    continue;
+                }
                 String id = tier.id() + "_" + category.id();
                 DeferredItem<? extends Item> item;
                 if (category.kind() == WeaponCategory.WeaponKind.MELEE) {
-                    Item.Properties properties = new Item.Properties().attributes(
-                            SwordItem.createAttributes(tier, category.attackDamage(), category.attackSpeed()));
-                    item = REGISTRY.registerItem(id,
-                            props -> new MartialMeleeItem(category, tier, props), properties);
-                } else if (category.kind() == WeaponCategory.WeaponKind.BOW) {
-                    Item.Properties properties = new Item.Properties().durability(tier.getUses());
-                    item = REGISTRY.registerItem(id,
-                            props -> new MartialBowItem(category, tier, props), properties);
+                    Item.Properties properties = new Item.Properties();
+                    if (category == WeaponCategory.AXE) {
+                        item = REGISTRY.registerItem(id,
+                                props -> new MartialAxeItem(category, tier, props), properties);
+                    } else {
+                        item = REGISTRY.registerItem(id,
+                                props -> new MartialMeleeItem(category, tier, props), properties);
+                    }
                 } else {
                     Item.Properties properties = new Item.Properties().durability(tier.getUses());
                     item = REGISTRY.registerItem(id,
-                            props -> new MartialCrossbowItem(category, tier, props), properties);
+                            props -> new MartialBowItem(category, tier, props), properties);
                 }
                 WEAPONS.put(id, item);
             }
         }
+    }
+
+
+    private static DeferredItem<MartialArmorItem> armor(String id,
+                                                         net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.item.ArmorMaterial, net.minecraft.world.item.ArmorMaterial> material,
+                                                         ArmorItem.Type type, int durabilityMultiplier,
+                                                         String materialId) {
+        int defaultDurability = type.getDurability(durabilityMultiplier);
+        return REGISTRY.registerItem(id,
+                properties -> new MartialArmorItem(material, type, materialId, defaultDurability, properties),
+                new Item.Properties().durability(defaultDurability));
+    }
+
+    private static DeferredItem<UpgradeTemplateItem> template(String id, String targetKey) {
+        return REGISTRY.registerItem(id,
+                properties -> new UpgradeTemplateItem(targetKey, properties),
+                new Item.Properties().stacksTo(16));
     }
 
     private ModItems() {

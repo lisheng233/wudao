@@ -1,6 +1,8 @@
 package com.lisheng.wudao.weapon;
 
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 public class MartialMeleeItem extends SwordItem implements MartialWeapon {
     private final WeaponCategory category;
@@ -20,5 +22,20 @@ public class MartialMeleeItem extends SwordItem implements MartialWeapon {
     @Override
     public WeaponTier weaponTier() {
         return tier;
+    }
+
+    @Override
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return getDefaultAttributeModifiers();
+    }
+
+    @Override
+    public ItemAttributeModifiers getDefaultAttributeModifiers() {
+        return SwordItem.createAttributes(tier, category.attackDamage(), category.attackSpeed());
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return tier.getUses();
     }
 }

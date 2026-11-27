@@ -12,16 +12,18 @@ import java.util.Map;
 import java.util.Set;
 
 public final class GongfaBonuses {
-    private static final Map<String, Holder<Attribute>> ATTRIBUTES = Map.of(
-            "neili_max", ModAttributes.NEILI_MAX,
-            "neili_regen", ModAttributes.NEILI_REGEN,
-            "neili_power", ModAttributes.NEILI_POWER,
-            "comprehension", ModAttributes.COMPREHENSION,
-            "training_gain", ModAttributes.TRAINING_GAIN,
-            "max_health", Attributes.MAX_HEALTH,
-            "armor", Attributes.ARMOR,
-            "armor_toughness", Attributes.ARMOR_TOUGHNESS,
-            "attack_damage", Attributes.ATTACK_DAMAGE
+    private static final Map<String, Holder<Attribute>> ATTRIBUTES = Map.ofEntries(
+            Map.entry("neili_max", ModAttributes.NEILI_MAX),
+            Map.entry("neili_regen", ModAttributes.NEILI_REGEN),
+            Map.entry("neili_power", ModAttributes.NEILI_POWER),
+            Map.entry("comprehension", ModAttributes.COMPREHENSION),
+            Map.entry("training_gain", ModAttributes.TRAINING_GAIN),
+            Map.entry("max_health", Attributes.MAX_HEALTH),
+            Map.entry("armor", Attributes.ARMOR),
+            Map.entry("armor_toughness", Attributes.ARMOR_TOUGHNESS),
+            Map.entry("attack_damage", Attributes.ATTACK_DAMAGE),
+            Map.entry("attack_speed", Attributes.ATTACK_SPEED),
+            Map.entry("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE)
     );
 
     public static @Nullable Holder<Attribute> attribute(String key) {

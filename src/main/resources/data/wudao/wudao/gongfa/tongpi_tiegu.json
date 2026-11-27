@@ -1,0 +1,42 @@
+{
+  "type": "external",
+  "grade": "second",
+  "name_key": "gongfa.wudao.tongpi_tiegu",
+  "description_key": "gongfa.wudao.tongpi_tiegu.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.15
+  },
+  "exp_rate": 0.9,
+  "prerequisite": "wudao:tiegu_jing",
+  "bonuses": [
+    {
+      "max_health": 10,
+      "armor": 2,
+      "armor_toughness": 1,
+      "knockback_resistance": 0.05
+    },
+    {
+      "max_health": 20,
+      "armor": 4,
+      "armor_toughness": 2,
+      "knockback_resistance": 0.1
+    },
+    {
+      "max_health": 32,
+      "armor": 6,
+      "armor_toughness": 4,
+      "knockback_resistance": 0.15
+    },
+    {
+      "max_health": 48,
+      "armor": 9,
+      "armor_toughness": 6,
+      "knockback_resistance": 0.2
+    }
+  ],
+  "teach_cost": {
+    "experience": 244,
+    "emeralds": 11
+  }
+}

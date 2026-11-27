@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "wudao:xuan_iron_ingot"
+  },
+  "base": {
+    "item": "wudao:guard_helmet"
+  },
+  "result": {
+    "count": 1,
+    "id": "wudao:xuan_tie_helmet"
+  },
+  "template": {
+    "item": "wudao:xuan_tie_upgrade_smithing_template"
+  }
+}

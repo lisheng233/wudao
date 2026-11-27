@@ -9,15 +9,11 @@ import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.npc.WandererEntity;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ChargedProjectiles;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -46,30 +42,9 @@ public final class WudaoClientSetup {
     private static void registerWeaponProperties() {
         ResourceLocation pull = ResourceLocation.withDefaultNamespace("pull");
         ResourceLocation pulling = ResourceLocation.withDefaultNamespace("pulling");
-        ResourceLocation charged = ResourceLocation.withDefaultNamespace("charged");
-        ResourceLocation firework = ResourceLocation.withDefaultNamespace("firework");
         for (DeferredItem<? extends Item> holder : ModItems.WEAPONS.values()) {
             Item item = holder.get();
-            if (item instanceof CrossbowItem) {
-                ItemProperties.register(item, pull, (stack, level, entity, seed) -> {
-                    if (entity == null || !entity.isUsingItem()
-                            || !ItemStack.matches(entity.getUseItem(), stack)) {
-                        return 0.0F;
-                    }
-                    int duration = Math.max(1, CrossbowItem.getChargeDuration(stack, entity));
-                    return Mth.clamp((float) (stack.getUseDuration(entity)
-                            - entity.getUseItemRemainingTicks()) / duration, 0.0F, 1.0F);
-                });
-                ItemProperties.register(item, pulling, (stack, level, entity, seed) ->
-                        entity != null && entity.isUsingItem()
-                                && ItemStack.matches(entity.getUseItem(), stack) ? 1.0F : 0.0F);
-                ItemProperties.register(item, charged, (stack, level, entity, seed) ->
-                        CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
-                ItemProperties.register(item, firework, (stack, level, entity, seed) -> {
-                    ChargedProjectiles projectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
-                    return projectiles != null && projectiles.contains(Items.FIREWORK_ROCKET) ? 1.0F : 0.0F;
-                });
-            } else if (item instanceof BowItem) {
+            if (item instanceof BowItem) {
                 ItemProperties.register(item, pull, (stack, level, entity, seed) -> {
                     if (entity == null || !entity.isUsingItem()
                             || !ItemStack.matches(entity.getUseItem(), stack)) {
@@ -87,7 +62,7 @@ public final class WudaoClientSetup {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.MEDICINE_CAULDRON.get(), MedicineCauldronScreen::new);
+        event.register(ModMenus.ALCHEMY_FURNACE.get(), MedicineCauldronScreen::new);
     }
 
     @SubscribeEvent

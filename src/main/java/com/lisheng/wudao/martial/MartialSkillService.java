@@ -13,6 +13,8 @@ import com.lisheng.wudao.weapon.MartialWeapon;
 import com.lisheng.wudao.weapon.WeaponCategory;
 import com.lisheng.wudao.weapon.WeaponTable;
 import com.lisheng.wudao.weapon.WeaponTier;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,6 +33,10 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -72,33 +79,75 @@ public final class MartialSkillService {
             message(player, "wudao.message.martial.weapon", skill.weapon().displayName());
             return false;
         }
+
+        boolean ranged = skill.weapon() == MartialWeaponType.RANGED;
+        ItemStack ammo = ItemStack.EMPTY;
+        float drawPower = 1.0F;
+        if (ranged) {
+            if (weapon.getItem() instanceof CrossbowItem) {
+                if (!CrossbowItem.isCharged(weapon)) {
+                    message(player, "wudao.message.martial.ranged_not_charged");
+                    return false;
+                }
+            } else {
+                if (!player.isUsingItem() || player.getUsedItemHand() != InteractionHand.MAIN_HAND) {
+                    message(player, "wudao.message.martial.ranged_not_drawn");
+                    return false;
+                }
+                drawPower = BowItem.getPowerForTime(player.getTicksUsingItem());
+                if (drawPower + EPSILON < WeaponTable.rangedMinDrawPower()) {
+                    message(player, "wudao.message.martial.ranged_not_full");
+                    return false;
+                }
+            }
+            ammo = findArrow(player);
+            if (ammo.isEmpty()) {
+                message(player, "wudao.message.martial.ranged_no_ammo");
+                return false;
+            }
+        }
         if (data.getNeili() + EPSILON < skill.qiCost()) {
             message(player, "wudao.message.martial.no_neili", skill.qiCost());
             return false;
         }
 
         WeaponTier tier = weaponTier(weapon);
-        double tierMultiplier = tier == null ? 1.0D : WeaponTable.skillMultiplier(tier);
-        double proficiencyMultiplier = 1.0D + progress.proficiency() * 0.15D;
-        double baseDamage = skill.weapon() == MartialWeaponType.RANGED
-                ? 4.0D + (tier == null ? 0.0D : WeaponTable.rangedDamage(tier))
-                : player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        double damage = Math.max(0.5D, baseDamage * skill.power() * proficiencyMultiplier
-                * tierMultiplier * Math.max(0.1D, WudaoAttributes.getNeiliPower(player)));
+        double tierMultiplier = tier == null ? 1.0D : WeaponTable.multiplier(tier);
+        double proficiencyMultiplier = 1.0D + progress.proficiency() * skill.proficiencyPower();
+        double stateMultiplier = skill.power() * proficiencyMultiplier * tierMultiplier
+                * Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
+        double attackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double damage = ranged
+                ? WeaponTable.rangedProjectileDamage(tier, drawPower) + attackDamage * stateMultiplier
+                : Math.max(0.5D, attackDamage * stateMultiplier);
 
         data.setNeili(Math.max(0.0D, data.getNeili() - skill.qiCost()));
-        data.setMartialCooldown(skill.cooldown());
+        int cooldown = ranged
+                ? (int) Math.ceil(skill.cooldown() * WeaponTable.rangedCooldownMultiplier())
+                : skill.cooldown();
+        data.setMartialCooldown(Math.max(1, cooldown));
         player.syncData(ModAttachments.PLAYER_DATA);
 
         boolean hit = switch (skill.effect()) {
             case STRIKE -> strike(player, skill, damage);
             case SWEEP -> sweep(player, skill, damage);
-            case PROJECTILE -> projectile(player, skill, damage, weapon);
+            case PROJECTILE -> projectile(player, damage, weapon, ammo, drawPower);
             case PIERCE -> pierce(player, skill, damage);
             case SMASH -> smash(player, skill, damage);
         };
 
-        GongfaService.addExp(player, skillId, hit ? 6.0D : 2.0D);
+        if (ranged) {
+            if (weapon.getItem() instanceof CrossbowItem) {
+                weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+            } else {
+                player.stopUsingItem();
+                if (!player.hasInfiniteMaterials() && !hasInfinity(player, weapon)) {
+                    ammo.shrink(1);
+                }
+            }
+        }
+
+        GongfaService.addExp(player, skillId, hit ? skill.hitExp() : skill.missExp());
         player.swing(InteractionHand.MAIN_HAND, true);
         player.displayClientMessage(Component.translatable("wudao.message.martial.cast",
                 name(definition)), true);
@@ -113,21 +162,21 @@ public final class MartialSkillService {
                 && target != player
                 && target.isAlive()
                 && !target.isSpectator()) {
-            applyStrike(player, target, damage);
+            applyStrike(player, target, damage, skill.knockback());
             return true;
         }
 
         LivingEntity fallback = findStrikeTarget(player, skill.range());
         if (fallback != null) {
-            applyStrike(player, fallback, damage);
+            applyStrike(player, fallback, damage, skill.knockback());
             return true;
         }
         return false;
     }
 
-    private static void applyStrike(ServerPlayer player, LivingEntity target, double damage) {
+    private static void applyStrike(ServerPlayer player, LivingEntity target, double damage, double knockback) {
         target.hurt(player.damageSources().playerAttack(player), (float) damage);
-        target.knockback(0.35D, player.getX() - target.getX(), player.getZ() - target.getZ());
+        target.knockback(knockback, player.getX() - target.getX(), player.getZ() - target.getZ());
         particles(player, target.position(), ParticleTypes.CRIT, 12);
     }
 
@@ -163,7 +212,7 @@ public final class MartialSkillService {
         for (LivingEntity target : targets) {
             double falloff = 1.0D - Math.min(0.3D, target.distanceTo(player) / (skill.range() * 3.0D));
             target.hurt(player.damageSources().playerAttack(player), (float) (damage * falloff));
-            target.knockback(0.4D, player.getX() - target.getX(), player.getZ() - target.getZ());
+            target.knockback(skill.knockback(), player.getX() - target.getX(), player.getZ() - target.getZ());
         }
         particles(player, center, ParticleTypes.SWEEP_ATTACK, 1);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -171,11 +220,14 @@ public final class MartialSkillService {
         return true;
     }
 
-    private static boolean projectile(ServerPlayer player, MartialData skill, double damage, ItemStack weapon) {
-        Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), weapon.copy());
-        arrow.setBaseDamage(damage);
-        arrow.setCritArrow(true);
-        arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.8F, 0.5F);
+    private static boolean projectile(ServerPlayer player, double damage, ItemStack weapon,
+                                      ItemStack ammo, float drawPower) {
+        WeaponTier tier = weaponTier(weapon);
+        double speed = Math.max(0.1D, WeaponTable.rangedShotSpeed(tier, drawPower));
+        Arrow arrow = new Arrow(player.level(), player, ammo.copyWithCount(1), weapon.copy());
+        arrow.setBaseDamage(damage / speed);
+        arrow.setCritArrow(false);
+        arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, (float) speed, 0.1F);
         player.level().addFreshEntity(arrow);
         particles(player, player.getEyePosition().add(player.getLookAngle().scale(1.0D)),
                 ParticleTypes.ENCHANT, 8);
@@ -200,7 +252,7 @@ public final class MartialSkillService {
         for (int i = 0; i < hits; i++) {
             LivingEntity target = targets.get(i);
             target.hurt(player.damageSources().playerAttack(player), (float) damage);
-            target.knockback(0.45D, look.x, look.z);
+            target.knockback(skill.knockback(), look.x, look.z);
             particles(player, target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D),
                     ParticleTypes.ENCHANTED_HIT, 6);
         }
@@ -220,7 +272,7 @@ public final class MartialSkillService {
         double fallBonus = 1.0D + Math.min(1.5D, player.fallDistance * 0.25D);
         for (LivingEntity target : targets) {
             target.hurt(player.damageSources().playerAttack(player), (float) (damage * fallBonus));
-            target.knockback(0.6D, player.getX() - target.getX(), player.getZ() - target.getZ());
+            target.knockback(skill.knockback(), player.getX() - target.getX(), player.getZ() - target.getZ());
         }
         particles(player, player.position().add(0.0D, 0.35D, 0.0D), ParticleTypes.EXPLOSION, 1);
         particles(player, player.position().add(0.0D, 0.8D, 0.0D), ParticleTypes.CRIT, 16);
@@ -275,6 +327,25 @@ public final class MartialSkillService {
 
     private static @Nullable WeaponTier weaponTier(ItemStack stack) {
         return stack.getItem() instanceof MartialWeapon martialWeapon ? martialWeapon.weaponTier() : null;
+    }
+
+    private static ItemStack findArrow(ServerPlayer player) {
+        if (player.getOffhandItem().is(ItemTags.ARROWS)) {
+            return player.getOffhandItem();
+        }
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.is(ItemTags.ARROWS)) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static boolean hasInfinity(ServerPlayer player, ItemStack weapon) {
+        Holder<Enchantment> infinity = player.level().registryAccess()
+                .holderOrThrow(Enchantments.INFINITY);
+        return EnchantmentHelper.getItemEnchantmentLevel(infinity, weapon) > 0;
     }
 
     private static void particles(ServerPlayer player, Vec3 position, net.minecraft.core.particles.SimpleParticleType type,

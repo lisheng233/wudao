@@ -1,0 +1,25 @@
+{
+  "type": "martial",
+  "grade": "first",
+  "name_key": "gongfa.wudao.zhenyue_zhang",
+  "description_key": "gongfa.wudao.zhenyue_zhang.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.2
+  },
+  "exp_rate": 1.0,
+  "weapon": "unarmed",
+  "effect": "smash",
+  "power": 1.9,
+  "qi_cost": 35,
+  "cooldown": 120,
+  "range": 3.8,
+  "knockback": 0.8,
+  "proficiency_power": 0.18,
+  "hit_exp": 8,
+  "miss_exp": 3,
+  "teach_cost": {
+    "experience": 424,
+    "emeralds": 17
+  }
+}

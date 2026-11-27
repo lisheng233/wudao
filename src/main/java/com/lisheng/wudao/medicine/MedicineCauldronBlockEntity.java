@@ -24,7 +24,8 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     public static final int HERB_SLOTS = 4;
     public static final int FUEL_SLOT = 4;
     public static final int OUTPUT_SLOT = 5;
-    public static final int SLOT_COUNT = 6;
+    public static final int RECIPE_SLOT = 6;
+    public static final int SLOT_COUNT = 7;
 
     public static final int STATUS_IDLE = 0;
     public static final int STATUS_NO_RECIPE = 1;
@@ -32,6 +33,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     public static final int STATUS_NEED_FUEL = 3;
     public static final int STATUS_CRAFTING = 4;
     public static final int STATUS_OUTPUT_FULL = 5;
+    public static final int STATUS_NEED_RECIPE = 6;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -43,7 +45,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     private double failureChance;
 
     public MedicineCauldronBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.MEDICINE_CAULDRON.get(), pos, state);
+        super(ModBlockEntities.ALCHEMY_FURNACE.get(), pos, state);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, MedicineCauldronBlockEntity cauldron) {
@@ -63,7 +65,22 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
             return;
         }
 
-        MedicineRecipeTable.Match match = MedicineRecipeTable.match(herbStacks());
+        ItemStack formula = items.get(RECIPE_SLOT);
+        if (formula.isEmpty()) {
+            setStatus(hasAnyHerb() ? STATUS_NEED_RECIPE : STATUS_IDLE);
+            return;
+        }
+        if (!(formula.getItem() instanceof DanFangItem danFang)) {
+            setStatus(STATUS_NO_RECIPE);
+            return;
+        }
+        MedicineRecipe selected = danFang.recipe();
+        if (selected == null) {
+            setStatus(STATUS_NO_RECIPE);
+            return;
+        }
+
+        MedicineRecipeTable.Match match = MedicineRecipeTable.match(herbStacks(), selected);
         if (match.recipe() == null) {
             boolean hasHerbs = hasAnyHerb();
             setStatus(match.yearsTooLow() ? STATUS_YEARS_TOO_LOW : hasHerbs ? STATUS_NO_RECIPE : STATUS_IDLE);
@@ -106,8 +123,18 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
             return;
         }
 
-        MedicineRecipeTable.Match match = MedicineRecipeTable.match(herbStacks());
-        if (match.recipe() == null || !match.recipe().id().equals(recipe.id())) {
+        MedicineRecipeTable.Match match = MedicineRecipeTable.match(herbStacks(), recipe);
+        ItemStack formula = items.get(RECIPE_SLOT);
+        if (formula.isEmpty()) {
+            resetCraft();
+            setStatus(STATUS_NEED_RECIPE);
+            return;
+        }
+        if (!(formula.getItem() instanceof DanFangItem danFang)
+                || danFang.recipe() == null
+                || !danFang.recipe().id().equals(recipe.id())
+                || match.recipe() == null
+                || !match.recipe().id().equals(recipe.id())) {
             resetCraft();
             setStatus(STATUS_NO_RECIPE);
             return;
@@ -267,6 +294,9 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         if (slot == FUEL_SLOT) {
             return stack.is(ModTags.Items.MEDICINE_FUEL);
         }
+        if (slot == RECIPE_SLOT) {
+            return stack.getItem() instanceof DanFangItem;
+        }
         return false;
     }
 
@@ -328,6 +358,6 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     }
 
     public Component getDisplayName() {
-        return Component.translatable("container.wudao.medicine_cauldron");
+        return Component.translatable("container.wudao.alchemy_furnace");
     }
 }

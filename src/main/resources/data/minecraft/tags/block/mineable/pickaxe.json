@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "wudao:xuan_iron_ore",
+    "wudao:cold_iron_ore",
+    "wudao:meteor_iron_ore"
+  ]
+}

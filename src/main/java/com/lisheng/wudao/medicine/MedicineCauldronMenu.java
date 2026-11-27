@@ -15,18 +15,38 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class MedicineCauldronMenu extends AbstractContainerMenu {
+    public static final int PANEL_WIDTH = 208;
+    public static final int PANEL_HEIGHT = 218;
+    public static final int HERB_ORIGIN_X = 28;
+    public static final int HERB_ORIGIN_Y = 36;
+    public static final int HERB_STEP = 22;
+    public static final int FUEL_X = 86;
+    public static final int FUEL_Y = 47;
+    public static final int RECIPE_X = 156;
+    public static final int RECIPE_Y = 36;
+    public static final int OUTPUT_X = 156;
+    public static final int OUTPUT_Y = 66;
+    public static final int INVENTORY_X = 28;
+    public static final int INVENTORY_Y = 120;
+    public static final int HOTBAR_Y = 178;
+    public static final int PROGRESS_X = 113;
+    public static final int PROGRESS_Y = 52;
+    public static final int PROGRESS_WIDTH = 37;
+    public static final int PROGRESS_HEIGHT = 5;
+
     private final MedicineCauldronBlockEntity cauldron;
     private final ContainerData data;
 
     public MedicineCauldronMenu(int id, Inventory playerInventory, MedicineCauldronBlockEntity cauldron) {
-        super(ModMenus.MEDICINE_CAULDRON.get(), id);
+        super(ModMenus.ALCHEMY_FURNACE.get(), id);
         this.cauldron = cauldron;
         this.data = cauldron;
 
         for (int i = 0; i < MedicineCauldronBlockEntity.HERB_SLOTS; i++) {
             int slot = i;
-            int x = 30 + i * 20;
-            addSlot(new Slot(cauldron, i, x, 22) {
+            int x = HERB_ORIGIN_X + (i % 2) * HERB_STEP;
+            int y = HERB_ORIGIN_Y + (i / 2) * HERB_STEP;
+            addSlot(new Slot(cauldron, i, x, y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return cauldron.canPlaceItem(slot, stack);
@@ -39,7 +59,7 @@ public class MedicineCauldronMenu extends AbstractContainerMenu {
             });
         }
 
-        addSlot(new Slot(cauldron, MedicineCauldronBlockEntity.FUEL_SLOT, 50, 58) {
+        addSlot(new Slot(cauldron, MedicineCauldronBlockEntity.FUEL_SLOT, FUEL_X, FUEL_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return cauldron.canPlaceItem(MedicineCauldronBlockEntity.FUEL_SLOT, stack);
@@ -51,20 +71,33 @@ public class MedicineCauldronMenu extends AbstractContainerMenu {
             }
         });
 
-        addSlot(new Slot(cauldron, MedicineCauldronBlockEntity.OUTPUT_SLOT, 145, 58) {
+        addSlot(new Slot(cauldron, MedicineCauldronBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
 
+        addSlot(new Slot(cauldron, MedicineCauldronBlockEntity.RECIPE_SLOT, RECIPE_X, RECIPE_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return cauldron.canPlaceItem(MedicineCauldronBlockEntity.RECIPE_SLOT, stack);
+            }
+
+            @Override
+            public boolean mayPickup(Player player) {
+                return !cauldron.isCrafting();
+            }
+        });
+
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 19 + col * 18, 110 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 19 + col * 18, 168));
+            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, HOTBAR_Y));
         }
 
         addDataSlots(data);
@@ -79,7 +112,7 @@ public class MedicineCauldronMenu extends AbstractContainerMenu {
         if (blockEntity instanceof MedicineCauldronBlockEntity cauldron) {
             return cauldron;
         }
-        return new MedicineCauldronBlockEntity(pos, ModBlocks.MEDICINE_CAULDRON.get().defaultBlockState());
+        return new MedicineCauldronBlockEntity(pos, ModBlocks.ALCHEMY_FURNACE.get().defaultBlockState());
     }
 
     @Override
@@ -107,6 +140,11 @@ public class MedicineCauldronMenu extends AbstractContainerMenu {
         } else if (stack.is(ModTags.Items.MEDICINE_FUEL)) {
             if (!moveItemStackTo(stack, MedicineCauldronBlockEntity.FUEL_SLOT,
                     MedicineCauldronBlockEntity.FUEL_SLOT + 1, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (stack.getItem() instanceof DanFangItem) {
+            if (!moveItemStackTo(stack, MedicineCauldronBlockEntity.RECIPE_SLOT,
+                    MedicineCauldronBlockEntity.RECIPE_SLOT + 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else {

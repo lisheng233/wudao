@@ -1,5 +1,6 @@
 package com.lisheng.wudao.gongfa;
 
+import com.lisheng.wudao.WudaoMod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -19,6 +20,7 @@ public final class GongfaCatalog {
             sorted.put(definition.id(), definition);
         }
         definitions = Collections.unmodifiableMap(sorted);
+        WudaoMod.LOGGER.info("客户端已同步 {} 部功法", sorted.size());
     }
 
     public static @Nullable GongfaDefinition get(ResourceLocation id) {

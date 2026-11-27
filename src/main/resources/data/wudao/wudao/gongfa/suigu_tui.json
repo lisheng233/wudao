@@ -1,0 +1,25 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.suigu_tui",
+  "description_key": "gongfa.wudao.suigu_tui.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1.0,
+  "weapon": "unarmed",
+  "effect": "strike",
+  "power": 1.8,
+  "qi_cost": 18,
+  "cooldown": 60,
+  "range": 2.5,
+  "knockback": 0.4,
+  "proficiency_power": 0.18,
+  "hit_exp": 6,
+  "miss_exp": 2,
+  "teach_cost": {
+    "experience": 88,
+    "emeralds": 5
+  }
+}

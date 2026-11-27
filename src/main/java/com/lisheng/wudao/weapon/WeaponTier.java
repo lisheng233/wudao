@@ -1,16 +1,15 @@
 package com.lisheng.wudao.weapon;
 
+import com.lisheng.wudao.init.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.function.Supplier;
 
 public enum WeaponTier implements Tier {
-    FAN_TIE("fan_tie", 250, 5.0F, 2.0F, 14, 1.00D),
     JING_GANG("jing_gang", 600, 6.0F, 4.0F, 18, 1.25D),
     XUAN_TIE("xuan_tie", 1200, 7.0F, 6.0F, 22, 1.50D),
     HAN_TIE("han_tie", 1800, 8.0F, 8.0F, 25, 1.75D),
@@ -21,25 +20,30 @@ public enum WeaponTier implements Tier {
     private final float speed;
     private final float attackDamageBonus;
     private final int enchantmentValue;
-    private final double skillMultiplier;
-    private final Supplier<Ingredient> repairIngredient = () -> Ingredient.of(Items.IRON_INGOT);
+    private final double multiplier;
+    private final Supplier<Ingredient> repairIngredient = () -> Ingredient.of(switch (this) {
+        case JING_GANG -> ModItems.STEEL_INGOT.get();
+        case XUAN_TIE -> ModItems.XUAN_IRON_INGOT.get();
+        case HAN_TIE -> ModItems.COLD_IRON_INGOT.get();
+        case YUN_TIE -> ModItems.METEOR_IRON_INGOT.get();
+    });
 
     WeaponTier(String id, int uses, float speed, float attackDamageBonus, int enchantmentValue,
-               double skillMultiplier) {
+               double multiplier) {
         this.id = id;
         this.uses = uses;
         this.speed = speed;
         this.attackDamageBonus = attackDamageBonus;
         this.enchantmentValue = enchantmentValue;
-        this.skillMultiplier = skillMultiplier;
+        this.multiplier = multiplier;
     }
 
     public String id() {
         return id;
     }
 
-    public double skillMultiplier() {
-        return skillMultiplier;
+    public double multiplier() {
+        return multiplier;
     }
 
     public Component displayName() {
@@ -48,17 +52,17 @@ public enum WeaponTier implements Tier {
 
     @Override
     public int getUses() {
-        return uses;
+        return (int) WeaponTable.durability(id(), uses);
     }
 
     @Override
     public float getSpeed() {
-        return speed;
+        return (float) WeaponTable.miningSpeed(id(), speed);
     }
 
     @Override
     public float getAttackDamageBonus() {
-        return attackDamageBonus;
+        return (float) WeaponTable.attackDamageBonus(id(), attackDamageBonus);
     }
 
     @Override
@@ -68,12 +72,12 @@ public enum WeaponTier implements Tier {
 
     @Override
     public int getEnchantmentValue() {
-        return enchantmentValue;
+        return (int) WeaponTable.enchantmentValue(id(), enchantmentValue);
     }
 
     @Override
     public Ingredient getRepairIngredient() {
-        return repairIngredient.get();
+        return WeaponTable.repairIngredient(id(), repairIngredient);
     }
 
     public static WeaponTier byId(String id) {

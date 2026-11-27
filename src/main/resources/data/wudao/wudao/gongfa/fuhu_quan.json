@@ -1,0 +1,25 @@
+{
+  "type": "martial",
+  "grade": "third",
+  "name_key": "gongfa.wudao.fuhu_quan",
+  "description_key": "gongfa.wudao.fuhu_quan.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.0
+  },
+  "exp_rate": 1.0,
+  "weapon": "unarmed",
+  "effect": "sweep",
+  "power": 1.35,
+  "qi_cost": 22,
+  "cooldown": 80,
+  "range": 3.2,
+  "knockback": 0.45,
+  "proficiency_power": 0.15,
+  "hit_exp": 6,
+  "miss_exp": 2,
+  "teach_cost": {
+    "experience": 88,
+    "emeralds": 5
+  }
+}

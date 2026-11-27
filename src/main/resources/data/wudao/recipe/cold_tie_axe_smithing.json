@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "wudao:cold_iron_ingot"
+  },
+  "base": {
+    "item": "wudao:jing_gang_axe"
+  },
+  "result": {
+    "count": 1,
+    "id": "wudao:han_tie_axe"
+  },
+  "template": {
+    "item": "wudao:cold_tie_upgrade_smithing_template"
+  }
+}

@@ -9,7 +9,6 @@
   },
   "prerequisite": "wudao:duanti_jue",
   "exp_rate": 0.8,
-  "proficiency_exp": [0, 200, 900, 3200],
   "bonuses": [
     {
       "max_health": 10,
@@ -31,5 +30,9 @@
       "armor": 10,
       "armor_toughness": 6
     }
-  ]
+  ],
+  "teach_cost": {
+    "experience": 264,
+    "emeralds": 12
+  }
 }

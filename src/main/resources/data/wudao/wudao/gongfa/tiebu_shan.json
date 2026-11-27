@@ -8,12 +8,6 @@
     "comprehension": 1.05
   },
   "exp_rate": 1.2,
-  "proficiency_exp": [
-    0,
-    150,
-    700,
-    2500
-  ],
   "bonuses": [
     {
       "max_health": 6,
@@ -31,5 +25,9 @@
       "max_health": 30,
       "armor": 5
     }
-  ]
+  ],
+  "teach_cost": {
+    "experience": 104,
+    "emeralds": 6
+  }
 }

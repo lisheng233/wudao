@@ -46,8 +46,8 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummyEntity>> TRAINING_DUMMY =
             REGISTRY.register("training_dummy", () -> EntityType.Builder
-                    .of(TrainingDummyEntity::new, MobCategory.CREATURE)
-                    .sized(0.7F, 1.9F)
+                    .of(TrainingDummyEntity::new, MobCategory.MISC)
+                    .sized(0.8F, 2.0F)
                     .clientTrackingRange(10)
                     .updateInterval(3)
                     .build("training_dummy"));
@@ -57,7 +57,6 @@ public final class ModEntities {
         event.put(WANDERER.get(), AbstractMartialArtistEntity.createAttributes().build());
         event.put(TRAINER.get(), AbstractMartialArtistEntity.createAttributes().build());
         event.put(BANDIT.get(), AbstractMartialArtistEntity.createAttributes().build());
-        event.put(TRAINING_DUMMY.get(), TrainingDummyEntity.createAttributes().build());
     }
 
     private ModEntities() {

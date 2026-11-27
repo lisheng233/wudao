@@ -4,6 +4,7 @@ import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.network.TrainerLearnPayload;
+import com.lisheng.wudao.network.TrainerOfferPayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.lisheng.wudao.realm.RealmTable;
 import com.lisheng.wudao.util.WudaoNumbers;
@@ -22,24 +23,27 @@ import java.util.List;
 
 public final class TrainerScreen extends Screen {
     private static final int PANEL_WIDTH = 380;
-    private static final int PANEL_HEIGHT = 230;
+    private static final int PANEL_HEIGHT = 246;
     private static final int RIGHT_X = 14;
-    private static final int ROW_HEIGHT = 34;
-    private static final int LIST_TOP = 48;
+    private static final int ROW_HEIGHT = 40;
+    private static final int LIST_TOP = 52;
 
     private static final int PANEL_BG = 0xE8121620;
     private static final int BORDER = 0xFFFFD700;
     private static final int GOLD = 0xFFFFD700;
     private static final int LABEL = 0xFF9E9E9E;
     private static final int GREEN = 0xFF55FF55;
+    private static final int LOCKED = 0xFF777777;
 
     private final int entityId;
-    private final List<ResourceLocation> offers;
+    private final int favor;
+    private final List<TrainerOfferPayload.Offer> offers;
     private int scrollOffset;
 
-    public TrainerScreen(int entityId, List<ResourceLocation> offers) {
+    public TrainerScreen(int entityId, int favor, List<TrainerOfferPayload.Offer> offers) {
         super(Component.translatable("wudao.screen.trainer.title"));
         this.entityId = entityId;
+        this.favor = favor;
         this.offers = List.copyOf(offers);
     }
 
@@ -62,8 +66,9 @@ public final class TrainerScreen extends Screen {
         graphics.fill(px, py, px + panelW, py + panelH, PANEL_BG);
         drawBorder(graphics, px, py, panelW, panelH);
         graphics.drawCenteredString(font, title, px + panelW / 2, py + 8, GOLD);
-        graphics.drawString(font, Component.translatable("wudao.screen.trainer.subtitle"),
-                px + RIGHT_X, py + 26, LABEL, false);
+        String favorText = (favor > 0 ? "+" : "") + favor;
+        graphics.drawString(font, Component.translatable("wudao.screen.trainer.subtitle", favorText),
+                px + RIGHT_X, py + 26, favor >= 0 ? LABEL : 0xFFFF7777, false);
 
         PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
         List<Offer> entries = collectOffers();
@@ -105,30 +110,46 @@ public final class TrainerScreen extends Screen {
 
     private void renderOffer(GuiGraphics graphics, Offer offer, PlayerWudaoData data,
                              int x, int y, int rowWidth) {
-        GongfaDefinition definition = offer.definition;
+        GongfaDefinition definition = offer.definition();
+        boolean learned = data.getLearned().containsKey(offer.id());
         String type = definition == null ? "?" : definition.type().displayName().getString();
         String name = definition == null
-                ? offer.id.toString()
+                ? offer.id().toString()
                 : Component.translatable(definition.nameKey()).getString();
         int typeColor = definition == null ? LABEL : definition.type().color();
-        int nameColor = definition == null ? LABEL : definition.grade().color();
+        int nameColor = !offer.unlocked() || definition == null ? LOCKED : definition.grade().color();
 
         String prefix = "[" + type + "] ";
         graphics.drawString(font, prefix, x, y, typeColor, false);
         graphics.drawString(font, name, x + font.width(prefix), y, nameColor, false);
 
         int secondY = y + 11;
-        boolean learned = data.getLearned().containsKey(offer.id);
         if (definition != null) {
             String requirements = Component.translatable("wudao.screen.trainer.requirements",
                     RealmTable.identity(definition.requirements().realm()).displayName(),
                     WudaoNumbers.format(definition.requirements().comprehension())).getString();
             graphics.drawString(font, requirements, x, secondY, LABEL, false);
         }
-        String action = Component.translatable(learned
-                ? "wudao.screen.trainer.learned" : "wudao.screen.trainer.learn").getString();
-        graphics.drawString(font, action, x + rowWidth - font.width(action), secondY,
-                learned ? GREEN : 0xFFAAAAAA, false);
+
+        int thirdY = y + 22;
+        String cost = Component.translatable("wudao.screen.trainer.cost",
+                offer.experience(), offer.emeralds()).getString();
+        graphics.drawString(font, cost, x, thirdY, LABEL, false);
+
+        String action;
+        int actionColor;
+        if (learned) {
+            action = Component.translatable("wudao.screen.trainer.learned").getString();
+            actionColor = GREEN;
+        } else if (!offer.unlocked()) {
+            action = Component.translatable("wudao.screen.trainer.locked", offer.requiredFavor()).getString();
+            actionColor = 0xFFFF7777;
+        } else {
+            action = Component.translatable("wudao.screen.trainer.learn").getString();
+            actionColor = 0xFFAAAAAA;
+        }
+        graphics.drawString(font, action, x + rowWidth - font.width(action), thirdY,
+                actionColor, false);
     }
 
     @Override
@@ -154,6 +175,7 @@ public final class TrainerScreen extends Screen {
         int maxOffset = Math.max(0, entries.size() - visibleRows);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
 
+        PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
         for (int row = 0; row < visibleRows; row++) {
             int index = scrollOffset + row;
             if (index >= entries.size()) {
@@ -162,7 +184,10 @@ public final class TrainerScreen extends Screen {
             int rowY = rowStart + row * ROW_HEIGHT;
             if (mouseX >= rx - 4 && mouseX <= px + panelW - 8
                     && mouseY >= rowY - 2 && mouseY <= rowY + ROW_HEIGHT - 4) {
-                PacketDistributor.sendToServer(new TrainerLearnPayload(entityId, entries.get(index).id));
+                Offer offer = entries.get(index);
+                if (offer.unlocked() && !data.getLearned().containsKey(offer.id())) {
+                    PacketDistributor.sendToServer(new TrainerLearnPayload(entityId, offer.id()));
+                }
                 return true;
             }
         }
@@ -193,13 +218,14 @@ public final class TrainerScreen extends Screen {
 
     private List<Offer> collectOffers() {
         List<Offer> entries = new ArrayList<>(offers.size());
-        for (ResourceLocation id : offers) {
-            entries.add(new Offer(id, GongfaCatalog.get(id)));
+        for (TrainerOfferPayload.Offer offer : offers) {
+            entries.add(new Offer(offer, GongfaCatalog.get(offer.id())));
         }
         entries.sort(Comparator
-                .comparingInt((Offer offer) -> offer.definition == null ? 99 : offer.definition.type().ordinal())
-                .thenComparingInt(offer -> offer.definition == null ? 99 : offer.definition.grade().ordinal())
-                .thenComparing(offer -> offer.id.toString()));
+                .comparing((Offer offer) -> !offer.unlocked())
+                .thenComparingInt(offer -> offer.definition() == null ? 99 : offer.definition().type().ordinal())
+                .thenComparingInt(offer -> offer.definition() == null ? 99 : offer.definition().grade().ordinal())
+                .thenComparing(offer -> offer.id().toString()));
         return entries;
     }
 
@@ -210,6 +236,28 @@ public final class TrainerScreen extends Screen {
         graphics.fill(x + w - 1, y, x + w, y + h, BORDER);
     }
 
-    private record Offer(ResourceLocation id, @Nullable GongfaDefinition definition) {
+    private record Offer(TrainerOfferPayload.Offer raw, @Nullable GongfaDefinition definition) {
+        private Offer {
+        }
+
+        ResourceLocation id() {
+            return raw.id();
+        }
+
+        int experience() {
+            return raw.experience();
+        }
+
+        int emeralds() {
+            return raw.emeralds();
+        }
+
+        boolean unlocked() {
+            return raw.unlocked();
+        }
+
+        int requiredFavor() {
+            return raw.requiredFavor();
+        }
     }
 }

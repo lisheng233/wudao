@@ -185,32 +185,49 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
     }
 
     @Override
+    protected int getBaseExperienceReward() {
+        return 3 + realmStage * 2;
+    }
+
+    @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean hitByPlayer) {
         super.dropCustomDeathLoot(level, source, hitByPlayer);
         RandomSource random = getRandom();
 
-        int herbCount = 1 + random.nextInt(3);
-        int speciesIndex = Math.min(HerbSpecies.count() - 1, Math.max(0, realmStage / 5));
+        int realm = realmStage;
+        int herbCount = 1 + realm / 8 + random.nextInt(1 + Math.max(1, realm / 12));
+        int speciesIndex = Math.min(HerbSpecies.count() - 1,
+                Math.max(0, realm / 5 + random.nextInt(2) - (realm < 5 ? 1 : 0)));
         HerbSpecies species = HerbSpecies.byIndex(speciesIndex);
-        int age = Math.min(4, 1 + realmStage / 8);
+        int age = Math.min(4, 1 + realm / 8 + random.nextInt(2));
         for (int i = 0; i < herbCount; i++) {
             spawnAtLocation(HerbStacks.create(species, species.yearsForAge(age)));
         }
 
-        float manualChance = npcType == NpcType.TRAINER ? 1.0F : 0.25F;
+        float manualChance = switch (npcType) {
+            case TRAINER -> 1.0F;
+            case WANDERER -> Math.min(0.65F, 0.25F + realm * 0.012F);
+            case BANDIT -> Math.min(0.50F, 0.12F + realm * 0.012F);
+        };
         if (random.nextFloat() < manualChance) {
-            ResourceLocation manualId = GongfaTable.randomWeighted(random);
+            ResourceLocation manualId = GongfaTable.randomWeightedForRealm(random, realm);
             if (manualId == null) {
                 manualId = GongfaIds.BUILTIN.get(random.nextInt(GongfaIds.BUILTIN.size()));
             }
             spawnAtLocation(ManualStacks.create(manualId));
         }
 
-        if (random.nextFloat() < 0.2F) {
+        float weaponChance = Math.min(0.55F, 0.06F + realm * 0.015F);
+        if (random.nextFloat() < weaponChance) {
             ItemStack weapon = getMainHandItem().copy();
             if (!weapon.isEmpty()) {
                 spawnAtLocation(weapon);
             }
+        }
+
+        if (npcType == NpcType.BANDIT && random.nextFloat() < 0.75F) {
+            int emeralds = 1 + realm / 10 + random.nextInt(1 + Math.max(1, realm / 15));
+            spawnAtLocation(new ItemStack(Items.EMERALD, emeralds));
         }
     }
 

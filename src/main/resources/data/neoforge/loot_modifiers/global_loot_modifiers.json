@@ -12,6 +12,11 @@
     "wudao:gongfa_end_city_treasure",
     "wudao:gongfa_nether_bridge",
     "wudao:gongfa_pillager_outpost",
-    "wudao:gongfa_shipwreck_treasure"
+    "wudao:gongfa_shipwreck_treasure",
+    "wudao:dan_fang_fishing",
+    "wudao:upgrade_templates_end_city",
+    "wudao:upgrade_templates_ancient_city",
+    "wudao:upgrade_templates_buried_treasure",
+    "wudao:upgrade_templates_shipwreck_treasure"
   ]
 }

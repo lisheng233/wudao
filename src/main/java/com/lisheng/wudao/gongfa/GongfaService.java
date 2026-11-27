@@ -24,6 +24,52 @@ import java.util.Map;
 public final class GongfaService {
     private static final double EPSILON = 1.0E-6D;
 
+    public enum ManualUseResult {
+        NONE,
+        LEARNED,
+        STUDIED
+    }
+
+    public static ManualUseResult useManual(ServerPlayer player, ResourceLocation id) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (data.getLearned().containsKey(id)) {
+            return studyManual(player, id) ? ManualUseResult.STUDIED : ManualUseResult.NONE;
+        }
+        return learn(player, id) ? ManualUseResult.LEARNED : ManualUseResult.NONE;
+    }
+
+    public static boolean studyManual(ServerPlayer player, ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null) {
+            message(player, "wudao.message.gongfa.unknown", id.toString());
+            return false;
+        }
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        GongfaProgress progress = data.getLearned().get(id);
+        if (progress == null) {
+            return false;
+        }
+
+        double amount = GongfaProficiencyConfig.manualStudyExp(definition.grade());
+        if (amount <= 0.0D) {
+            message(player, "wudao.message.gongfa.study_disabled");
+            return false;
+        }
+        double cap = definition.threshold(GongfaProficiency.MAX_INDEX);
+        if (progress.proficiency() >= GongfaProficiency.MAX_INDEX && progress.exp() + EPSILON >= cap) {
+            message(player, "wudao.message.gongfa.study_max", name(definition));
+            return false;
+        }
+
+        addExp(player, id, amount);
+        sync(player);
+        message(player, "wudao.message.gongfa.studied", name(definition),
+                WudaoNumbers.format(amount));
+        sound(player, SoundEvents.BOOK_PAGE_TURN, 0.8F, 1.1F);
+        debug("{} studied {} for {} exp", player.getName().getString(), id, amount);
+        return true;
+    }
+
     public static boolean learn(ServerPlayer player, ResourceLocation id) {
         GongfaDefinition definition = GongfaTable.get(id);
         if (definition == null) {
@@ -208,13 +254,19 @@ public final class GongfaService {
 
         ResourceLocation external = data.getEquippedExternalId();
         if (external != null && data.getLearned().containsKey(external)) {
-            addExp(player, external, gain * 2.0D);
-            trained = true;
+            GongfaDefinition definition = GongfaTable.get(external);
+            if (definition != null) {
+                addExp(player, external, gain * 2.0D * definition.expRate());
+                trained = true;
+            }
         }
         ResourceLocation selected = data.getSelectedMartialId();
         if (selected != null && data.getLearned().containsKey(selected)) {
-            addExp(player, selected, gain * 1.5D);
-            trained = true;
+            GongfaDefinition definition = GongfaTable.get(selected);
+            if (definition != null) {
+                addExp(player, selected, gain * 1.5D * definition.expRate());
+                trained = true;
+            }
         }
         if (!trained) {
             message(player, "wudao.message.training.none");

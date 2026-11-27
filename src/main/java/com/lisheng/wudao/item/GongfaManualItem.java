@@ -4,6 +4,7 @@ import com.lisheng.wudao.gongfa.GongfaBonuses;
 import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaProficiency;
+import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
 import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.init.ModComponents;
 import com.lisheng.wudao.martial.MartialData;
@@ -34,7 +35,12 @@ public class GongfaManualItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         ResourceLocation id = stack.get(ModComponents.GONGFA_ID.get());
-        return id == null ? super.getName(stack)
+        if (id == null) {
+            return super.getName(stack);
+        }
+        GongfaDefinition definition = GongfaCatalog.get(id);
+        return definition != null
+                ? Component.translatable(definition.nameKey())
                 : Component.translatable("gongfa." + id.getNamespace() + "." + id.getPath());
     }
 
@@ -54,11 +60,13 @@ public class GongfaManualItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        boolean learned = GongfaService.learn(serverPlayer, id);
-        if (learned && !serverPlayer.isCreative()) {
+        GongfaService.ManualUseResult result = GongfaService.useManual(serverPlayer, id);
+        if (result != GongfaService.ManualUseResult.NONE && !serverPlayer.isCreative()) {
             stack.shrink(1);
         }
-        return learned ? InteractionResultHolder.success(stack) : InteractionResultHolder.fail(stack);
+        return result != GongfaService.ManualUseResult.NONE
+                ? InteractionResultHolder.success(stack)
+                : InteractionResultHolder.fail(stack);
     }
 
     @Override
@@ -101,6 +109,12 @@ public class GongfaManualItem extends Item {
                             WudaoNumbers.format(martial.cooldown() / 20.0D),
                             WudaoNumbers.format(martial.range()))
                     .withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("wudao.manual.martial_tuning",
+                            WudaoNumbers.format(martial.knockback()),
+                            WudaoNumbers.format(martial.proficiencyPower() * 100.0D),
+                            WudaoNumbers.format(martial.hitExp()),
+                            WudaoNumbers.format(martial.missExp()))
+                    .withStyle(ChatFormatting.DARK_GRAY));
         } else {
             tooltip.add(Component.translatable("wudao.manual.bonus_header",
                             GongfaProficiency.RUDIMENTARY.displayName())
@@ -117,5 +131,8 @@ public class GongfaManualItem extends Item {
             }
         }
         tooltip.add(Component.translatable("wudao.manual.use").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("wudao.manual.study",
+                        WudaoNumbers.format(GongfaProficiencyConfig.manualStudyExp(definition.grade())))
+                .withStyle(ChatFormatting.DARK_AQUA));
     }
 }

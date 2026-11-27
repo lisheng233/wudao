@@ -1,29 +1,58 @@
 {
   "tiers": [
     {
-      "id": "fan_tie",
-      "skill_multiplier": 1,
-      "ranged_damage": 4.0
-    },
-    {
       "id": "jing_gang",
-      "skill_multiplier": 1.25,
-      "ranged_damage": 6.0
+      "multiplier": 1.25,
+      "arrow_velocity": 1.4,
+      "mining_speed": 6.0,
+      "attack_damage_bonus": 4.0,
+      "enchantment_value": 18,
+      "repair_item": "wudao:steel_ingot",
+      "durability": 600
     },
     {
       "id": "xuan_tie",
-      "skill_multiplier": 1.5,
-      "ranged_damage": 8.0
+      "multiplier": 1.5,
+      "arrow_velocity": 1.8,
+      "mining_speed": 7.0,
+      "attack_damage_bonus": 5.0,
+      "enchantment_value": 22,
+      "repair_item": "wudao:xuan_iron_ingot",
+      "durability": 1200
     },
     {
       "id": "han_tie",
-      "skill_multiplier": 1.75,
-      "ranged_damage": 10.0
+      "multiplier": 1.75,
+      "arrow_velocity": 2.2,
+      "mining_speed": 8.0,
+      "attack_damage_bonus": 6.0,
+      "enchantment_value": 25,
+      "repair_item": "wudao:cold_iron_ingot",
+      "durability": 1800
     },
     {
       "id": "yun_tie",
-      "skill_multiplier": 2,
-      "ranged_damage": 13.0
+      "multiplier": 2,
+      "arrow_velocity": 2.8,
+      "mining_speed": 9.0,
+      "attack_damage_bonus": 7.0,
+      "enchantment_value": 30,
+      "repair_item": "wudao:meteor_iron_ingot",
+      "durability": 2400
     }
-  ]
+  ],
+  "categories": {
+    "axe": {
+      "attack_damage": 9.0,
+      "attack_speed": -2.9
+    },
+    "sword": {
+      "attack_damage": 6.0,
+      "attack_speed": -2.4
+    }
+  },
+  "ranged_skill": {
+    "cooldown_multiplier": 2.0,
+    "min_draw_power": 0.8
+  }
 }

@@ -4,6 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class MartialBowItem extends BowItem implements MartialWeapon {
@@ -27,11 +28,32 @@ public class MartialBowItem extends BowItem implements MartialWeapon {
     }
 
     @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getEnchantmentValue() {
+        return tier.getEnchantmentValue();
+    }
+
+    @Override
+    public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
+        return tier.getRepairIngredient().test(repair);
+    }
+
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        return tier.getUses();
+    }
+
+    @Override
     protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float velocity,
                                    float inaccuracy, float angle, @Nullable LivingEntity target) {
-        super.shootProjectile(shooter, projectile, index, velocity, inaccuracy, angle, target);
+        float arrowSpeed = velocity * (float) WeaponTable.arrowVelocityMultiplier(tier);
+        super.shootProjectile(shooter, projectile, index, arrowSpeed, inaccuracy, angle, target);
         if (projectile instanceof AbstractArrow arrow) {
-            arrow.setBaseDamage(arrow.getBaseDamage() + WeaponTable.rangedDamage(tier));
+            arrow.setCritArrow(false);
         }
     }
 }

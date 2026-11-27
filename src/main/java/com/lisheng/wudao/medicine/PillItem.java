@@ -1,11 +1,10 @@
 package com.lisheng.wudao.medicine;
 
+import com.lisheng.wudao.config.WudaoConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -26,21 +25,16 @@ public class PillItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) {
-            return InteractionResultHolder.success(stack);
-        }
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return InteractionResultHolder.fail(stack);
-        }
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return Math.max(1, WudaoConfig.PILL_EAT_TICKS.get());
+    }
 
-        int quality = PillStacks.quality(stack);
-        PillEffects.apply(serverPlayer, type, quality);
-        if (!serverPlayer.isCreative()) {
-            stack.shrink(1);
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
+        if (!level.isClientSide && entity instanceof ServerPlayer player) {
+            PillEffects.apply(player, type, PillStacks.quality(stack));
         }
-        return InteractionResultHolder.consume(stack);
+        return super.finishUsingItem(stack, level, entity);
     }
 
     @Override
@@ -50,6 +44,10 @@ public class PillItem extends Item {
         tooltip.add(Component.translatable("wudao.pill.quality", quality.displayName())
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(type.descriptionKey()).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("wudao.pill.eat_time",
+                        WudaoConfig.PILL_EAT_TICKS.get() / 20.0D)
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("wudao.pill.resistance_hint").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("wudao.pill.use").withStyle(ChatFormatting.AQUA));
     }
 }

@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -46,7 +47,8 @@ public final class NpcSpawner {
         }
 
         RandomSource random = player.getRandom();
-        EntityType<? extends AbstractMartialArtistEntity> type = chooseType(level, random);
+        boolean village = hasNearbyVillage(level, player);
+        EntityType<? extends AbstractMartialArtistEntity> type = chooseType(level, random, village);
         BlockPos pos = findSpawnPos(level, player, random);
         if (pos == null) {
             return;
@@ -64,15 +66,20 @@ public final class NpcSpawner {
         level.addFreshEntity(npc);
     }
 
-    private static EntityType<? extends AbstractMartialArtistEntity> chooseType(ServerLevel level, RandomSource random) {
-        double roll = random.nextDouble();
-        if (roll < 0.55D) {
+    private static boolean hasNearbyVillage(ServerLevel level, ServerPlayer player) {
+        return !level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(64.0D),
+                villager -> villager.isAlive() && !villager.isBaby()).isEmpty();
+    }
+
+    private static EntityType<? extends AbstractMartialArtistEntity> chooseType(
+            ServerLevel level, RandomSource random, boolean village) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return ModEntities.WANDERER.get();
         }
-        if (roll < 0.70D) {
-            return ModEntities.TRAINER.get();
-        }
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        double wandererChance = village
+                ? WudaoConfig.NPC_WANDERER_VILLAGE_CHANCE.get()
+                : WudaoConfig.NPC_WANDERER_WILD_CHANCE.get();
+        if (random.nextDouble() < wandererChance) {
             return ModEntities.WANDERER.get();
         }
         return ModEntities.BANDIT.get();

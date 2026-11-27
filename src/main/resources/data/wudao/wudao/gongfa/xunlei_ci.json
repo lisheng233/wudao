@@ -8,16 +8,18 @@
     "comprehension": 1
   },
   "exp_rate": 1,
-  "proficiency_exp": [
-    0,
-    100,
-    500,
-    2000
-  ],
   "weapon": "sword",
   "effect": "strike",
   "power": 2,
   "qi_cost": 25,
   "cooldown": 100,
-  "range": 3.5
+  "range": 3.5,
+  "knockback": 0.35,
+  "proficiency_power": 0.15,
+  "hit_exp": 6,
+  "miss_exp": 2,
+  "teach_cost": {
+    "experience": 88,
+    "emeralds": 5
+  }
 }

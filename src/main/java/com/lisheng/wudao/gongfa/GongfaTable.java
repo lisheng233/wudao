@@ -1,21 +1,30 @@
 package com.lisheng.wudao.gongfa;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.config.WudaoConfigFiles;
 import com.lisheng.wudao.martial.MartialData;
 import com.lisheng.wudao.martial.MartialEffect;
 import com.lisheng.wudao.martial.MartialWeaponType;
 import com.lisheng.wudao.realm.RealmTable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.RandomSource;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -23,10 +32,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 public final class GongfaTable {
-    private static final List<Double> DEFAULT_THRESHOLDS = List.of(0.0D, 100.0D, 500.0D, 2000.0D);
+    private static final Gson GSON = new GsonBuilder()
+            .setPrettyPrinting()
+            .disableHtmlEscaping()
+            .create();
+
+    private static volatile Map<ResourceLocation, JsonElement> dataPackResources = Map.of();
     private static volatile Map<ResourceLocation, GongfaDefinition> definitions = Map.of();
+    private static volatile List<String> configIssues = List.of();
 
     public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
 
@@ -46,6 +62,10 @@ public final class GongfaTable {
         return List.copyOf(definitions.keySet());
     }
 
+    public static List<String> configIssues() {
+        return configIssues;
+    }
+
     public static List<ResourceLocation> teachable(int realmStage) {
         List<ResourceLocation> ids = new ArrayList<>();
         int clamped = RealmTable.clamp(realmStage);
@@ -58,7 +78,29 @@ public final class GongfaTable {
     }
 
     public static @Nullable ResourceLocation randomWeighted(RandomSource random) {
-        List<GongfaDefinition> definitions = all();
+        return randomWeighted(random, all());
+    }
+
+    public static @Nullable ResourceLocation randomWeightedForRealm(RandomSource random, int realmStage) {
+        int maxRealm = RealmTable.clamp(realmStage + 2);
+        int minRealm = Math.max(0, RealmTable.clamp(realmStage) - 8);
+        List<GongfaDefinition> pool = definitions.values().stream()
+                .filter(definition -> definition.requirements().realm() <= maxRealm
+                        && definition.requirements().realm() >= minRealm)
+                .toList();
+        if (pool.isEmpty()) {
+            pool = definitions.values().stream()
+                    .filter(definition -> definition.requirements().realm() <= maxRealm)
+                    .toList();
+        }
+        if (pool.isEmpty()) {
+            return randomWeighted(random);
+        }
+        return randomWeighted(random, pool);
+    }
+
+    private static @Nullable ResourceLocation randomWeighted(RandomSource random,
+                                                              List<GongfaDefinition> definitions) {
         if (definitions.isEmpty()) {
             return null;
         }
@@ -92,11 +134,22 @@ public final class GongfaTable {
     }
 
     static void load(Map<ResourceLocation, JsonElement> resources) {
+        dataPackResources = Map.copyOf(resources);
+        exportMissingDefinitions(resources);
+        rebuild();
+    }
+
+    public static List<String> reloadConfig() {
+        exportMissingDefinitions(dataPackResources);
+        return rebuild();
+    }
+
+    private static List<String> rebuild() {
         Map<ResourceLocation, GongfaDefinition> loaded =
                 new TreeMap<>(Comparator.comparing(ResourceLocation::toString));
         int failures = 0;
 
-        for (Map.Entry<ResourceLocation, JsonElement> entry : resources.entrySet()) {
+        for (Map.Entry<ResourceLocation, JsonElement> entry : dataPackResources.entrySet()) {
             JsonElement element = entry.getValue();
             if (!element.isJsonObject()) {
                 WudaoMod.LOGGER.warn("功法文件 {} 不是 JSON 对象", entry.getKey());
@@ -110,16 +163,139 @@ public final class GongfaTable {
                 loaded.put(definition.id(), definition);
             }
         }
+        int dataPackCount = loaded.size();
+
+        List<String> issues = new ArrayList<>();
+        int overrides = 0;
+        int custom = 0;
+        if (Files.notExists(WudaoConfigFiles.GONGFA_DIR)) {
+            try {
+                Files.createDirectories(WudaoConfigFiles.GONGFA_DIR);
+            } catch (IOException exception) {
+                issues.add("无法创建功法配置目录：" + exception.getMessage());
+            }
+        }
+        if (Files.isDirectory(WudaoConfigFiles.GONGFA_DIR)) {
+            List<Path> files;
+            try (Stream<Path> stream = Files.list(WudaoConfigFiles.GONGFA_DIR)) {
+                files = stream
+                        .filter(path -> path.getFileName().toString().toLowerCase().endsWith(".json"))
+                        .sorted()
+                        .toList();
+            } catch (IOException exception) {
+                files = List.of();
+                issues.add("无法读取功法配置目录：" + exception.getMessage());
+            }
+
+            for (Path file : files) {
+                JsonElement element;
+                try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                    element = JsonParser.parseReader(reader);
+                } catch (Exception exception) {
+                    WudaoMod.LOGGER.warn("读取功法配置 {} 失败", file, exception);
+                    issues.add("读取 " + file.getFileName() + " 失败：" + exception.getMessage());
+                    failures++;
+                    continue;
+                }
+                if (!element.isJsonObject()) {
+                    issues.add(file.getFileName() + " 不是 JSON 对象");
+                    failures++;
+                    continue;
+                }
+                JsonObject object = element.getAsJsonObject();
+                if (object.has("enabled") && object.get("enabled").isJsonPrimitive()
+                        && !object.get("enabled").getAsBoolean()) {
+                    continue;
+                }
+                ResourceLocation id = configId(file, object);
+                if (id == null) {
+                    issues.add(file.getFileName() + " 的 id 无效");
+                    failures++;
+                    continue;
+                }
+                GongfaDefinition definition = parse(id, object);
+                if (definition == null) {
+                    issues.add(file.getFileName() + " 解析失败");
+                    failures++;
+                    continue;
+                }
+                if (loaded.containsKey(id)) {
+                    overrides++;
+                } else {
+                    custom++;
+                }
+                loaded.put(id, definition);
+            }
+        }
 
         definitions = Collections.unmodifiableMap(loaded);
-        WudaoMod.LOGGER.info("已加载 {} 部功法（失败 {}）", loaded.size(), failures);
+        configIssues = List.copyOf(issues);
+        WudaoMod.LOGGER.info("已加载 {} 部功法（数据包 {}，配置覆盖 {}，配置新增 {}，失败 {}）",
+                loaded.size(), dataPackCount, overrides, custom, failures);
+        for (String issue : issues) {
+            WudaoMod.LOGGER.warn("功法配置：{}", issue);
+        }
+        return configIssues;
+    }
+
+    private static void exportMissingDefinitions(Map<ResourceLocation, JsonElement> resources) {
+        if (resources.isEmpty()) {
+            return;
+        }
+        try {
+            Files.createDirectories(WudaoConfigFiles.GONGFA_DIR);
+        } catch (IOException exception) {
+            WudaoMod.LOGGER.error("无法创建功法配置目录 {}", WudaoConfigFiles.GONGFA_DIR, exception);
+            return;
+        }
+        int written = 0;
+        for (Map.Entry<ResourceLocation, JsonElement> entry : resources.entrySet()) {
+            if (!entry.getValue().isJsonObject()) {
+                continue;
+            }
+            Path file = WudaoConfigFiles.GONGFA_DIR.resolve(fileName(entry.getKey()));
+            if (Files.exists(file)) {
+                continue;
+            }
+            JsonObject copy = entry.getValue().getAsJsonObject().deepCopy();
+            copy.addProperty("id", entry.getKey().toString());
+            try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                GSON.toJson(copy, writer);
+                written++;
+            } catch (IOException exception) {
+                WudaoMod.LOGGER.error("写入功法配置 {} 失败", file, exception);
+            }
+        }
+        if (written > 0) {
+            WudaoMod.LOGGER.info("已导出 {} 部内置功法到 {}", written, WudaoConfigFiles.GONGFA_DIR);
+        }
+    }
+
+    private static String fileName(ResourceLocation id) {
+        if (id.getNamespace().equals(WudaoMod.MOD_ID)) {
+            return id.getPath() + ".json";
+        }
+        return id.getNamespace() + "__" + id.getPath() + ".json";
+    }
+
+    private static @Nullable ResourceLocation configId(Path file, JsonObject object) {
+        JsonElement element = object.get("id");
+        if (element != null && element.isJsonPrimitive()) {
+            ResourceLocation declared = ResourceLocation.tryParse(element.getAsString());
+            if (declared != null) {
+                return declared;
+            }
+        }
+        String name = file.getFileName().toString();
+        String path = name.substring(0, name.length() - ".json".length());
+        return ResourceLocation.tryParse(WudaoMod.MOD_ID + ":" + path);
     }
 
     private static @Nullable GongfaDefinition parse(ResourceLocation id, JsonObject object) {
         if (object.has("id") && object.get("id").isJsonPrimitive()) {
             String declared = object.get("id").getAsString();
             if (!declared.equals(id.toString())) {
-                WudaoMod.LOGGER.warn("功法 {} 声明的 id {} 与文件 id 不一致，以文件 id 为准", id, declared);
+                WudaoMod.LOGGER.warn("功法 {} 声明的 id {} 与文件 id 不一致，以实际 id 为准", id, declared);
             }
         }
 
@@ -135,10 +311,15 @@ public final class GongfaTable {
             return null;
         }
 
-        String nameKey = getString(object, "name_key", "gongfa." + id.getNamespace() + "." + id.getPath());
-        String descriptionKey = getString(object, "description_key", nameKey + ".desc");
+        String name = getString(object, "name", "");
+        String nameKey = getString(object, "name_key",
+                name.isEmpty() ? "gongfa." + id.getNamespace() + "." + id.getPath() : name);
+        String description = getString(object, "description", "");
+        String descriptionKey = getString(object, "description_key",
+                description.isEmpty() ? nameKey + ".desc" : description);
         GongfaDefinition.GongfaRequirements requirements = parseRequirements(object.get("requirements"), id);
         double expRate = Math.max(0.0D, getDouble(object, "exp_rate", 1.0D));
+        GongfaDefinition.TeachCost teachCost = parseTeachCost(object, type, grade);
         List<Double> thresholds = parseThresholds(object, id);
         List<Map<String, Double>> bonuses = parseBonuses(object, id);
 
@@ -167,14 +348,33 @@ public final class GongfaTable {
             double qiCost = Math.max(0.0D, getDouble(object, "qi_cost", 10.0D));
             int cooldown = Math.max(0, getInt(object, "cooldown", 40));
             double range = Math.max(1.0D, getDouble(object, "range", 3.0D));
-            martial = new MartialData(weapon, power, qiCost, cooldown, range, effect);
+            double knockback = Math.max(0.0D, getDouble(object, "knockback", 0.35D));
+            double proficiencyPower = Math.max(0.0D, getDouble(object, "proficiency_power", 0.15D));
+            double hitExp = Math.max(0.0D, getDouble(object, "hit_exp", 6.0D));
+            double missExp = Math.max(0.0D, getDouble(object, "miss_exp", 2.0D));
+            martial = new MartialData(weapon, power, qiCost, cooldown, range, effect,
+                    knockback, proficiencyPower, hitExp, missExp);
         }
 
         return new GongfaDefinition(id, type, grade, nameKey, descriptionKey, requirements,
-                expRate, thresholds, bonuses, prerequisite, martial);
+                expRate, teachCost, thresholds, bonuses, prerequisite, martial);
     }
 
-    private static GongfaDefinition.GongfaRequirements parseRequirements(@Nullable JsonElement element, ResourceLocation id) {
+    private static GongfaDefinition.TeachCost parseTeachCost(JsonObject object, GongfaType type,
+                                                              GongfaGrade grade) {
+        GongfaDefinition.TeachCost defaults = GongfaDefinition.TeachCost.defaults(type, grade);
+        JsonElement element = object.get("teach_cost");
+        if (element == null || !element.isJsonObject()) {
+            return defaults;
+        }
+        JsonObject cost = element.getAsJsonObject();
+        int experience = Math.max(0, getInt(cost, "experience", defaults.experience()));
+        int emeralds = Math.max(0, getInt(cost, "emeralds", defaults.emeralds()));
+        return new GongfaDefinition.TeachCost(experience, emeralds);
+    }
+
+    private static GongfaDefinition.GongfaRequirements parseRequirements(@Nullable JsonElement element,
+                                                                          ResourceLocation id) {
         if (element == null || !element.isJsonObject()) {
             return new GongfaDefinition.GongfaRequirements(0, 0.0D);
         }
@@ -188,25 +388,33 @@ public final class GongfaTable {
         return new GongfaDefinition.GongfaRequirements(realm, comprehension);
     }
 
-    private static List<Double> parseThresholds(JsonObject object, ResourceLocation id) {
+    private static @Nullable List<Double> parseThresholds(JsonObject object, ResourceLocation id) {
         JsonElement element = object.get("proficiency_exp");
-        if (element == null || !element.isJsonArray()) {
-            return DEFAULT_THRESHOLDS;
+        if (element == null) {
+            return null;
+        }
+        if (!element.isJsonArray()) {
+            WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 必须是 4 段数组，改用类型/品阶默认值", id);
+            return null;
         }
         JsonArray array = element.getAsJsonArray();
         if (array.size() != 4) {
-            WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 必须是 4 段，使用默认值", id);
-            return DEFAULT_THRESHOLDS;
+            WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 必须是 4 段，改用类型/品阶默认值", id);
+            return null;
         }
 
         List<Double> thresholds = new ArrayList<>(4);
         for (JsonElement value : array) {
+            if (!value.isJsonPrimitive()) {
+                WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 含非数字项，改用类型/品阶默认值", id);
+                return null;
+            }
             thresholds.add(Math.max(0.0D, value.getAsDouble()));
         }
         thresholds.set(0, 0.0D);
         if (!strictlyIncreasing(thresholds)) {
-            WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 必须递增，使用默认值", id);
-            return DEFAULT_THRESHOLDS;
+            WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 必须递增，改用类型/品阶默认值", id);
+            return null;
         }
         return List.copyOf(thresholds);
     }
@@ -258,16 +466,17 @@ public final class GongfaTable {
     }
 
     public static List<String> validate() {
-        List<String> issues = new ArrayList<>();
+        List<String> issues = new ArrayList<>(GongfaProficiencyConfig.issues());
         if (definitions.isEmpty()) {
             issues.add("未加载任何功法定义");
         }
         for (GongfaDefinition definition : definitions.values()) {
             String label = "功法 " + definition.id();
-            if (definition.proficiencyExp().size() != 4) {
-                issues.add(label + " 的 proficiency_exp 不是 4 段");
-            } else if (!strictlyIncreasing(definition.proficiencyExp())) {
-                issues.add(label + " 的 proficiency_exp 未严格递增");
+            List<Double> thresholds = definition.thresholds();
+            if (thresholds.size() != 4) {
+                issues.add(label + " 的熟练度阈值不是 4 段");
+            } else if (!strictlyIncreasing(thresholds)) {
+                issues.add(label + " 的熟练度阈值未严格递增");
             }
             if (definition.expRate() < 0.0D) {
                 issues.add(label + " 的 exp_rate 不能为负");

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "wudao:meteor_iron_ore"
+  },
+  "result": {
+    "count": 1,
+    "id": "wudao:meteor_iron_ingot"
+  },
+  "experience": 1.5,
+  "cookingtime": 220
+}

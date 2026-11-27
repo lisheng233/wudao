@@ -172,8 +172,6 @@ public final class RealmAttributeTable {
     private static double[][] fallback() {
         double[][] increments = new double[KEYS.size()][RealmTable.STAGE_COUNT];
         for (int stage = 0; stage < RealmTable.STAGE_COUNT; stage++) {
-            RealmDefinition definition = RealmTable.get(stage);
-            RealmDefinition previous = stage == 0 ? null : RealmTable.get(stage - 1);
             increments[index("max_health")][stage] = stage == 0 ? 20.0D : 2.0D;
             increments[index("attack_damage")][stage] = stage == 0 ? 1.0D : 0.5D;
             increments[index("attack_speed")][stage] = stage == 0 ? 4.0D : 0.02D;
@@ -184,15 +182,11 @@ public final class RealmAttributeTable {
             increments[index("step_height")][stage] = stage == 0 ? 0.6D : 0.01D;
             increments[index("movement_speed")][stage] = stage == 0 ? 0.1D : 0.002D;
             increments[index("water_movement_efficiency")][stage] = stage == 0 ? 0.0D : 0.01D;
-            increments[index("neili_max")][stage] = definition.neiliMax()
-                    - (previous == null ? 0.0D : previous.neiliMax());
+            increments[index("neili_max")][stage] = stage == 0 ? 100.0D : 50.0D + stage * 10.0D;
             increments[index("neili_power")][stage] = stage == 0 ? 1.0D : 0.02D;
-            increments[index("neili_regen")][stage] = definition.neiliRegen()
-                    - (previous == null ? 0.0D : previous.neiliRegen());
-            increments[index("comprehension")][stage] = definition.comprehension()
-                    - (previous == null ? 0.0D : previous.comprehension());
-            increments[index("training_gain")][stage] = definition.trainingGain()
-                    - (previous == null ? 0.0D : previous.trainingGain());
+            increments[index("neili_regen")][stage] = stage == 0 ? 1.0D : 0.2D + stage * 0.05D;
+            increments[index("comprehension")][stage] = stage == 0 ? 1.0D : 0.02D;
+            increments[index("training_gain")][stage] = stage == 0 ? 1.0D : 0.01D;
         }
         double[][] loaded = new double[KEYS.size()][RealmTable.STAGE_COUNT];
         for (int i = 0; i < KEYS.size(); i++) {

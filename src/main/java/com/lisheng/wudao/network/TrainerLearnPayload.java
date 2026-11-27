@@ -1,7 +1,6 @@
 package com.lisheng.wudao.network;
 
 import com.lisheng.wudao.WudaoMod;
-import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.npc.TrainerEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -31,7 +30,7 @@ public record TrainerLearnPayload(int entityId, ResourceLocation gongfa) impleme
             context.enqueueWork(() -> {
                 if (player.level().getEntity(payload.entityId()) instanceof TrainerEntity trainer
                         && player.distanceToSqr(trainer) <= 64.0D) {
-                    GongfaService.learn(player, payload.gongfa());
+                    trainer.teach(player, payload.gongfa());
                 } else {
                     player.displayClientMessage(Component.translatable("wudao.message.trainer.too_far"), true);
                 }

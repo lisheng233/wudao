@@ -1,0 +1,146 @@
+{
+  "initial_favor": 10,
+  "attack_penalty": 2,
+  "hero_of_village_bonus": 15,
+  "min_favor_to_trade": 0,
+  "attack_negative_favor": true,
+  "discount_per_favor": 0.01,
+  "max_discount": 0.5,
+  "markup_per_negative_favor": 0.05,
+  "max_markup": 1.0,
+  "learn_favor_per_emerald": 0.5,
+  "learn_favor_per_experience": 0.01,
+  "grade_favor": {
+    "unranked": 0,
+    "third": 5,
+    "second": 15,
+    "first": 30,
+    "top": 50,
+    "divine": 70
+  },
+  "gifts": [
+    {
+      "item": "minecraft:gold_ingot",
+      "points": 1
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "points": 8
+    },
+    {
+      "item": "minecraft:emerald",
+      "points": 3
+    },
+    {
+      "item": "minecraft:diamond",
+      "points": 3
+    },
+    {
+      "item": "minecraft:gold_block",
+      "points": 8
+    },
+    {
+      "item": "minecraft:diamond_block",
+      "points": 24
+    },
+    {
+      "item": "minecraft:emerald_block",
+      "points": 24
+    },
+    {
+      "item": "minecraft:netherite_block",
+      "points": 64
+    },
+    {
+      "item": "minecraft:heart_of_the_sea",
+      "points": 32
+    },
+    {
+      "item": "minecraft:conduit",
+      "points": 36
+    },
+    {
+      "item": "minecraft:nether_star",
+      "points": 30
+    }
+  ],
+  "teaching_quotas": [
+    {
+      "min_realm": 0,
+      "quotas": {
+        "unranked": 3,
+        "third": 1,
+        "second": 0,
+        "first": 0,
+        "top": 0,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 6,
+      "quotas": {
+        "unranked": 3,
+        "third": 2,
+        "second": 1,
+        "first": 0,
+        "top": 0,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 11,
+      "quotas": {
+        "unranked": 2,
+        "third": 2,
+        "second": 2,
+        "first": 1,
+        "top": 0,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 16,
+      "quotas": {
+        "unranked": 2,
+        "third": 2,
+        "second": 2,
+        "first": 2,
+        "top": 0,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 21,
+      "quotas": {
+        "unranked": 1,
+        "third": 2,
+        "second": 2,
+        "first": 2,
+        "top": 1,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 26,
+      "quotas": {
+        "unranked": 1,
+        "third": 1,
+        "second": 2,
+        "first": 2,
+        "top": 2,
+        "divine": 0
+      }
+    },
+    {
+      "min_realm": 31,
+      "quotas": {
+        "unranked": 1,
+        "third": 1,
+        "second": 2,
+        "first": 2,
+        "top": 3,
+        "divine": 0
+      }
+    }
+  ]
+}

@@ -184,36 +184,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "wudao:xuan_iron_ingot",
-          "weight": 8,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "wudao:steel_ingot",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "name": "minecraft:iron_ingot",
           "weight": 10,
           "functions": [
@@ -275,6 +245,56 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 55
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:liaoshang_dan_fang",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:huichun_dan_fang",
+          "weight": 9
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:juqi_dan_fang",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:peiyuan_dan_fang",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:pojing_dan_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:cuigu_dan_fang",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:lianti_dan_fang",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wudao:xisui_dan_fang",
           "weight": 1
         }
       ]

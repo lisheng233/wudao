@@ -1,7 +1,0 @@
-{
-  "parent": "wudao:item/jing_gang_crossbow",
-  "textures": {
-    "layer0": "wudao:item/weapon_jing_gang_crossbow",
-    "layer1": "wudao:item/crossbow_arrow_pull"
-  }
-}

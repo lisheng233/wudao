@@ -8,7 +8,8 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public final class TrainerClient {
     public static void open(TrainerOfferPayload payload) {
-        Minecraft.getInstance().setScreen(new TrainerScreen(payload.entityId(), payload.offers()));
+        Minecraft.getInstance().setScreen(
+                new TrainerScreen(payload.entityId(), payload.favor(), payload.offers()));
     }
 
     private TrainerClient() {

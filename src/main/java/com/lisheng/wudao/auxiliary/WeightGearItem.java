@@ -4,6 +4,7 @@ import com.lisheng.wudao.config.WudaoConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import com.lisheng.wudao.weapon.MartialArmorItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
@@ -12,7 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
-public class WeightGearItem extends ArmorItem {
+public class WeightGearItem extends MartialArmorItem {
     public enum Kind {
         VEST,
         LEGGINGS
@@ -21,7 +22,7 @@ public class WeightGearItem extends ArmorItem {
     private final Kind kind;
 
     public WeightGearItem(Holder<ArmorMaterial> material, ArmorItem.Type type, Kind kind, Item.Properties properties) {
-        super(material, type, properties);
+        super(material, type, "weighted", type.getDurability(10), properties);
         this.kind = kind;
     }
 

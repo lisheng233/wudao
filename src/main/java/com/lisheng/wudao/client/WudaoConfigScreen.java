@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -324,6 +325,8 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.MEDITATION_MOVE_THRESHOLD,
                 WudaoConfig.BREAKTHROUGH_FAILURE_CULTIVATION_LOSS,
                 WudaoConfig.BREAKTHROUGH_FAILURE_COOLDOWN_TICKS,
+                WudaoConfig.BREAKTHROUGH_NEILI_RATIO,
+                WudaoConfig.BREAKTHROUGH_HEALTH_RATIO,
                 WudaoConfig.DEATH_RESET_WUDAO,
                 WudaoConfig.DEBUG_LOGGING)));
         tabs.add(new Tab("wudao.config.tab.hud", rows(
@@ -333,6 +336,12 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.HUD_OFFSET_Y,
                 WudaoConfig.HUD_SCALE,
                 WudaoConfig.HUD_OPACITY)));
+        tabs.add(new Tab("wudao.config.tab.pill", rows(
+                WudaoConfig.PILL_EAT_TICKS,
+                WudaoConfig.PILL_RESISTANCE_WINDOW_TICKS,
+                WudaoConfig.PILL_RESISTANCE_FREE_USES,
+                WudaoConfig.PILL_RESISTANCE_DECAY_PER_USE,
+                WudaoConfig.PILL_RESISTANCE_MIN_MULTIPLIER)));
         tabs.add(new Tab("wudao.config.tab.npc", rows(
                 WudaoConfig.NPC_SPAWN_ENABLED,
                 WudaoConfig.NPC_SPAWN_INTERVAL_TICKS,
@@ -434,6 +443,15 @@ public final class WudaoConfigScreen extends Screen {
         rows.add(new ActionRow(Component.translatable("wudao.config.attribute.folder"),
                 Component.translatable("wudao.config.attribute.folder"), null,
                 () -> open(WudaoConfigFiles.CONFIG_DIR)));
+        rows.add(new ActionRow(Component.translatable("wudao.config.gongfa.folder"),
+                Component.translatable("wudao.config.gongfa.open"), null,
+                () -> open(WudaoConfigFiles.GONGFA_DIR)));
+        rows.add(new ActionRow(Component.translatable("wudao.config.gongfa.thresholds"),
+                Component.translatable("wudao.config.gongfa.open"), null,
+                () -> open(WudaoConfigFiles.GONGFA_PROFICIENCY)));
+        rows.add(new ActionRow(Component.translatable("wudao.config.trainer.open"),
+                Component.translatable("wudao.config.gongfa.open"), null,
+                () -> open(WudaoConfigFiles.TRAINER_CONFIG)));
         for (String key : RealmAttributeTable.KEYS) {
             rows.add(new AttributeRow(Component.translatable("wudao.screen.attribute." + key), key));
         }
@@ -513,8 +531,19 @@ public final class WudaoConfigScreen extends Screen {
         }
 
         protected void renderTooltip(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-            if (tooltip != null) {
-                graphics.renderTooltip(font, tooltip, mouseX, mouseY);
+            if (tooltip == null) {
+                return;
+            }
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            String text = tooltip.getString().replace("\\n", "\n");
+            for (String raw : text.split("\\R", -1)) {
+                if (raw.isBlank()) {
+                    continue;
+                }
+                lines.addAll(font.split(Component.literal(raw), 250));
+            }
+            if (!lines.isEmpty()) {
+                graphics.renderTooltip(font, lines, mouseX, mouseY);
             }
         }
 

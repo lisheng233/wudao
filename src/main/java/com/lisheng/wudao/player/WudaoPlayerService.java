@@ -4,13 +4,9 @@ import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.attribute.ModAttributes;
 import com.lisheng.wudao.attribute.WudaoAttributes;
 import com.lisheng.wudao.config.WudaoConfig;
-import com.lisheng.wudao.gongfa.GongfaIds;
 import com.lisheng.wudao.gongfa.GongfaService;
-import com.lisheng.wudao.herb.HerbSpecies;
-import com.lisheng.wudao.herb.HerbStacks;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.init.ModItems;
-import com.lisheng.wudao.item.ManualStacks;
 import com.lisheng.wudao.jinqi.JinQiAbilityService;
 import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import com.lisheng.wudao.realm.RealmAchievements;
@@ -69,17 +65,7 @@ public final class WudaoPlayerService {
 
     private static void grantStarterKit(ServerPlayer player) {
         give(player, new ItemStack(ModItems.WUDAO_MANUAL.get()));
-        give(player, ManualStacks.create(GongfaIds.TUNA_JING));
-        giveHerbs(player, HerbSpecies.HUANGQI, 6);
-        giveHerbs(player, HerbSpecies.DANGGUI, 6);
-        giveHerbs(player, HerbSpecies.GOUQI, 6);
         player.displayClientMessage(Component.translatable("wudao.message.starter"), false);
-    }
-
-    private static void giveHerbs(ServerPlayer player, HerbSpecies species, int count) {
-        ItemStack herbs = HerbStacks.create(species, species.baseYears());
-        herbs.setCount(count);
-        give(player, herbs);
     }
 
     private static void give(ServerPlayer player, ItemStack stack) {
@@ -172,7 +158,7 @@ public final class WudaoPlayerService {
     public static double neiliMax(ServerPlayer player) {
         double max = WudaoAttributes.getNeiliMax(player);
         if (max <= 0.0D) {
-            max = RealmTable.get(data(player).getRealmStage()).neiliMax();
+            max = RealmAttributeTable.value("neili_max", data(player).getRealmStage());
         }
         return Math.max(1.0D, max);
     }
@@ -278,7 +264,13 @@ public final class WudaoPlayerService {
             player.displayClientMessage(Component.translatable("wudao.message.breakthrough.not_ready"), false);
             return;
         }
-        if (data.getNeili() + EPSILON < breakthrough.neiliCost()) {
+        double healthRatio = player.getHealth() / Math.max(1.0D, player.getMaxHealth());
+        if (healthRatio <= WudaoConfig.BREAKTHROUGH_HEALTH_RATIO.get()) {
+            player.displayClientMessage(Component.translatable("wudao.message.breakthrough.no_health"), false);
+            return;
+        }
+        double maxNeili = neiliMax(player);
+        if (data.getNeili() + EPSILON < maxNeili * WudaoConfig.BREAKTHROUGH_NEILI_RATIO.get()) {
             player.displayClientMessage(Component.translatable("wudao.message.breakthrough.no_neili"), false);
             return;
         }
@@ -292,7 +284,6 @@ public final class WudaoPlayerService {
         if (player.getRandom().nextDouble() < chance) {
             data.setRealmStage(stage + 1);
             data.setCultivation(Math.max(0.0D, data.getCultivation() - breakthrough.cultivation()));
-            data.setNeili(Math.max(0.0D, data.getNeili() - breakthrough.neiliCost()));
             data.setMeditating(false);
             data.setMeditationTicks(0);
 

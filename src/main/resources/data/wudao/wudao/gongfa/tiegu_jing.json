@@ -1,0 +1,38 @@
+{
+  "type": "external",
+  "grade": "third",
+  "name_key": "gongfa.wudao.tiegu_jing",
+  "description_key": "gongfa.wudao.tiegu_jing.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:duanti_jue",
+  "bonuses": [
+    {
+      "max_health": 6,
+      "armor": 1,
+      "knockback_resistance": 0.03
+    },
+    {
+      "max_health": 12,
+      "armor": 2,
+      "knockback_resistance": 0.06
+    },
+    {
+      "max_health": 20,
+      "armor": 4,
+      "knockback_resistance": 0.1
+    },
+    {
+      "max_health": 32,
+      "armor": 6,
+      "knockback_resistance": 0.15
+    }
+  ],
+  "teach_cost": {
+    "experience": 104,
+    "emeralds": 6
+  }
+}

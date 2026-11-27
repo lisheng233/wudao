@@ -8,11 +8,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class PlayerWudaoData {
-    public static final int CURRENT_DATA_VERSION = 7;
+    public static final int CURRENT_DATA_VERSION = 8;
     private static final int MAX_SYNCED_GONGFA = 4096;
 
     public record JinQiFlags(boolean shield, boolean infusion) {
@@ -20,6 +22,14 @@ public final class PlayerWudaoData {
                 Codec.BOOL.optionalFieldOf("shield", false).forGetter(JinQiFlags::shield),
                 Codec.BOOL.optionalFieldOf("infusion", false).forGetter(JinQiFlags::infusion)
         ).apply(instance, JinQiFlags::new));
+    }
+
+    public record PillState(int bathCooldown, Map<String, List<Integer>> history) {
+        public static final Codec<PillState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.optionalFieldOf("bath_cooldown", 0).forGetter(PillState::bathCooldown),
+                Codec.unboundedMap(Codec.STRING, Codec.INT.listOf())
+                        .optionalFieldOf("history", Map.of()).forGetter(PillState::history)
+        ).apply(instance, PillState::new));
     }
 
     public static final Codec<PlayerWudaoData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -40,8 +50,15 @@ public final class PlayerWudaoData {
             Codec.BOOL.optionalFieldOf("starter_granted", false).forGetter(PlayerWudaoData::isStarterGranted),
             JinQiFlags.CODEC.optionalFieldOf("jinqi", new JinQiFlags(false, false))
                     .forGetter(data -> new JinQiFlags(data.jinqiShieldActive, data.jinqiInfusionActive)),
-            Codec.INT.optionalFieldOf("bath_cooldown", 0).forGetter(PlayerWudaoData::getBathCooldown)
-    ).apply(instance, PlayerWudaoData::new));
+            PillState.CODEC.optionalFieldOf("pill_state", new PillState(0, Map.of()))
+                    .forGetter(data -> new PillState(data.bathCooldown, data.pillHistory))
+    ).apply(instance, (dataVersion, realmStage, cultivation, neili, breakthroughCooldown, meditating,
+                       meditationTicks, learned, equippedInternal, equippedExternal, breakthroughBonus,
+                       selectedMartial, martialCooldown, starterGranted, jinqiFlags, pillState) ->
+            new PlayerWudaoData(dataVersion, realmStage, cultivation, neili, breakthroughCooldown,
+                    meditating, meditationTicks, learned, equippedInternal, equippedExternal,
+                    breakthroughBonus, selectedMartial, martialCooldown, starterGranted, jinqiFlags,
+                    pillState.bathCooldown(), pillState.history())));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerWudaoData> STREAM_CODEC =
             StreamCodec.of(PlayerWudaoData::encode, PlayerWudaoData::decode);
@@ -64,6 +81,7 @@ public final class PlayerWudaoData {
     private boolean jinqiShieldActive;
     private boolean jinqiInfusionActive;
     private int bathCooldown;
+    private Map<String, List<Integer>> pillHistory = new HashMap<>();
 
     public PlayerWudaoData() {
     }
@@ -72,7 +90,7 @@ public final class PlayerWudaoData {
                             int breakthroughCooldown, boolean meditating, int meditationTicks,
                             Map<ResourceLocation, GongfaProgress> learned, String equippedInternal, String equippedExternal,
                             double breakthroughBonus, String selectedMartial, int martialCooldown, boolean starterGranted,
-                            JinQiFlags jinqiFlags, int bathCooldown) {
+                            JinQiFlags jinqiFlags, int bathCooldown, Map<String, List<Integer>> pillHistory) {
         this.dataVersion = dataVersion;
         this.realmStage = realmStage;
         this.cultivation = cultivation;
@@ -91,6 +109,8 @@ public final class PlayerWudaoData {
         this.jinqiShieldActive = jinqiFlags.shield();
         this.jinqiInfusionActive = jinqiFlags.infusion();
         this.bathCooldown = bathCooldown;
+        this.pillHistory = new HashMap<>();
+        pillHistory.forEach((key, value) -> this.pillHistory.put(key, new ArrayList<>(value)));
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, PlayerWudaoData data) {
@@ -117,6 +137,14 @@ public final class PlayerWudaoData {
         buf.writeBoolean(data.jinqiShieldActive);
         buf.writeBoolean(data.jinqiInfusionActive);
         buf.writeVarInt(data.bathCooldown);
+        buf.writeVarInt(data.pillHistory.size());
+        for (Map.Entry<String, List<Integer>> entry : data.pillHistory.entrySet()) {
+            buf.writeUtf(entry.getKey());
+            buf.writeVarInt(entry.getValue().size());
+            for (int tick : entry.getValue()) {
+                buf.writeVarInt(Math.max(0, tick));
+            }
+        }
     }
 
     private static PlayerWudaoData decode(RegistryFriendlyByteBuf buf) {
@@ -148,11 +176,22 @@ public final class PlayerWudaoData {
         boolean jinqiShieldActive = buf.readBoolean();
         boolean jinqiInfusionActive = buf.readBoolean();
         int bathCooldown = Math.max(0, buf.readVarInt());
+        int pillHistorySize = Math.max(0, Math.min(64, buf.readVarInt()));
+        Map<String, List<Integer>> pillHistory = new HashMap<>();
+        for (int i = 0; i < pillHistorySize; i++) {
+            String key = buf.readUtf();
+            int historySize = Math.max(0, Math.min(4096, buf.readVarInt()));
+            List<Integer> ticks = new ArrayList<>(historySize);
+            for (int j = 0; j < historySize; j++) {
+                ticks.add(Math.max(0, buf.readVarInt()));
+            }
+            pillHistory.put(key, ticks);
+        }
 
         PlayerWudaoData data = new PlayerWudaoData(dataVersion, realmStage, cultivation, neili,
                 breakthroughCooldown, meditating, meditationTicks, learned, equippedInternal, equippedExternal,
                 breakthroughBonus, selectedMartial, martialCooldown, starterGranted,
-                new JinQiFlags(jinqiShieldActive, jinqiInfusionActive), bathCooldown);
+                new JinQiFlags(jinqiShieldActive, jinqiInfusionActive), bathCooldown, pillHistory);
         data.setCultivationRequired(cultivationRequired);
         return data;
     }
@@ -307,6 +346,10 @@ public final class PlayerWudaoData {
 
     public void setBathCooldown(int bathCooldown) {
         this.bathCooldown = Math.max(0, bathCooldown);
+    }
+
+    public Map<String, List<Integer>> getPillHistory() {
+        return pillHistory;
     }
 
     private static @Nullable ResourceLocation parseId(String value) {

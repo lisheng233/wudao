@@ -8,6 +8,7 @@ import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.player.PlayerWudaoData;
+import com.lisheng.wudao.realm.RealmAttributeTable;
 import com.lisheng.wudao.realm.RealmIdentity;
 import com.lisheng.wudao.realm.RealmTable;
 import com.lisheng.wudao.util.WudaoNumbers;
@@ -57,7 +58,7 @@ public final class WudaoHudLayer {
 
         double neiliMax = WudaoAttributes.getNeiliMax(player);
         if (neiliMax <= 0.0D) {
-            neiliMax = RealmTable.get(stage).neiliMax();
+            neiliMax = RealmAttributeTable.value("neili_max", stage);
         }
 
         double scale = WudaoConfig.HUD_SCALE.get();

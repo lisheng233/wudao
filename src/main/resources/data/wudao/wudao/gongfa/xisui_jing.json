@@ -8,12 +8,6 @@
     "comprehension": 1.4
   },
   "exp_rate": 0.8,
-  "proficiency_exp": [
-    0,
-    500,
-    2000,
-    6500
-  ],
   "bonuses": [
     {
       "max_health": 20,
@@ -40,5 +34,9 @@
       "attack_damage": 5
     }
   ],
-  "prerequisite": "wudao:jingang_busui"
+  "prerequisite": "wudao:jingang_busui",
+  "teach_cost": {
+    "experience": 1124,
+    "emeralds": 40
+  }
 }

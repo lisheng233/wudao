@@ -25,6 +25,8 @@ public final class ModNetwork {
                 TrainerLearnPayload::handle);
         registrar.playToClient(GongfaCatalogPayload.TYPE, GongfaCatalogPayload.STREAM_CODEC,
                 GongfaCatalogPayload::handle);
+        registrar.playToClient(MedicineCatalogPayload.TYPE, MedicineCatalogPayload.STREAM_CODEC,
+                MedicineCatalogPayload::handle);
         registrar.playToClient(TrainerOfferPayload.TYPE, TrainerOfferPayload.STREAM_CODEC,
                 TrainerOfferPayload::handle);
         registrar.playToClient(OpenGuidePayload.TYPE, OpenGuidePayload.STREAM_CODEC,

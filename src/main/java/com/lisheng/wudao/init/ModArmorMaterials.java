@@ -28,6 +28,18 @@ public final class ModArmorMaterials {
             REGISTRY.register("guard", () -> create(5, 4, 1, 2, 1.0F, 0.05F, 12,
                     SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.STEEL_INGOT.get()), "guard"));
 
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> XUAN_TIE =
+            REGISTRY.register("xuan_tie", () -> create(6, 5, 2, 2, 2.0F, 0.05F, 15,
+                    SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.XUAN_IRON_INGOT.get()), "xuan_tie"));
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> COLD_TIE =
+            REGISTRY.register("cold_tie", () -> create(7, 6, 3, 3, 2.5F, 0.10F, 18,
+                    SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.COLD_IRON_INGOT.get()), "cold_tie"));
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> YUN_TIE =
+            REGISTRY.register("yun_tie", () -> create(8, 7, 3, 3, 3.0F, 0.10F, 25,
+                    SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.METEOR_IRON_INGOT.get()), "yun_tie"));
+
     private static ArmorMaterial create(int chest, int legs, int boots, int helmet, float toughness,
                                         float knockbackResistance, int enchantmentValue,
                                         net.minecraft.core.Holder<SoundEvent> equipSound,

@@ -2,7 +2,7 @@
   "parent": "wudao:root",
   "display": {
     "icon": {
-      "id": "wudao:fan_tie_sword"
+      "id": "wudao:jing_gang_sword"
     },
     "title": {
       "translate": "advancement.wudao.realm.mingjin.title"

@@ -28,6 +28,8 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue MEDITATION_MOVE_THRESHOLD;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_FAILURE_CULTIVATION_LOSS;
     public static final ModConfigSpec.IntValue BREAKTHROUGH_FAILURE_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue BREAKTHROUGH_NEILI_RATIO;
+    public static final ModConfigSpec.DoubleValue BREAKTHROUGH_HEALTH_RATIO;
     public static final ModConfigSpec.BooleanValue HUD_ENABLED;
     public static final ModConfigSpec.EnumValue<HudAnchor> HUD_ANCHOR;
     public static final ModConfigSpec.IntValue HUD_OFFSET_X;
@@ -38,6 +40,8 @@ public final class WudaoConfig {
     public static final ModConfigSpec.BooleanValue NPC_SPAWN_ENABLED;
     public static final ModConfigSpec.IntValue NPC_SPAWN_INTERVAL_TICKS;
     public static final ModConfigSpec.DoubleValue NPC_SPAWN_CHANCE;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_VILLAGE_CHANCE;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_WILD_CHANCE;
     public static final ModConfigSpec.IntValue NPC_MAX_NEARBY;
     public static final ModConfigSpec.DoubleValue NPC_ATTRIBUTE_MULTIPLIER;
     public static final ModConfigSpec.IntValue BATH_COOLDOWN_TICKS;
@@ -53,6 +57,11 @@ public final class WudaoConfig {
     public static final ModConfigSpec.IntValue BATH_EXP_BASE;
     public static final ModConfigSpec.IntValue BATH_EXP_PER_HUNDRED_YEARS;
     public static final ModConfigSpec.IntValue BATH_EXP_MAX;
+    public static final ModConfigSpec.IntValue PILL_EAT_TICKS;
+    public static final ModConfigSpec.IntValue PILL_RESISTANCE_WINDOW_TICKS;
+    public static final ModConfigSpec.IntValue PILL_RESISTANCE_FREE_USES;
+    public static final ModConfigSpec.DoubleValue PILL_RESISTANCE_DECAY_PER_USE;
+    public static final ModConfigSpec.DoubleValue PILL_RESISTANCE_MIN_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_TRAINING_GAIN;
     public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_SPEED_PENALTY;
     public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_TRAINING_GAIN;
@@ -119,6 +128,12 @@ public final class WudaoConfig {
         BREAKTHROUGH_FAILURE_COOLDOWN_TICKS = builder
                 .comment("突破失败后的冷却时间（tick）")
                 .defineInRange("failureCooldownTicks", 1200, 0, 72000);
+        BREAKTHROUGH_NEILI_RATIO = builder
+                .comment("突破所需劲气比例（当前劲气/总劲气，默认 0.9）")
+                .defineInRange("neiliRatio", 0.9D, 0.0D, 1.0D);
+        BREAKTHROUGH_HEALTH_RATIO = builder
+                .comment("突破所需最低生命比例（当前生命/最大生命，默认 0.9）")
+                .defineInRange("healthRatio", 0.9D, 0.0D, 1.0D);
         builder.pop();
 
         builder.comment("客户端显示").push("client");
@@ -158,6 +173,12 @@ public final class WudaoConfig {
         NPC_SPAWN_CHANCE = builder
                 .comment("每次检查生成的概率")
                 .defineInRange("spawnChance", 0.35D, 0.0D, 1.0D);
+        NPC_WANDERER_VILLAGE_CHANCE = builder
+                .comment("附近有村庄时刷出散修的概率（教习不参与随机刷新）")
+                .defineInRange("wandererVillageChance", 0.85D, 0.0D, 1.0D);
+        NPC_WANDERER_WILD_CHANCE = builder
+                .comment("野外随机刷出散修的概率")
+                .defineInRange("wandererWildChance", 0.20D, 0.0D, 1.0D);
         NPC_MAX_NEARBY = builder
                 .comment("玩家附近允许的 NPC 上限")
                 .defineInRange("maxNearby", 6, 0, 64);
@@ -221,6 +242,24 @@ public final class WudaoConfig {
         ADVANCED_DUMMY_MULTIPLIER = builder
                 .comment("高级练功实体相对普通木人桩的经验倍率")
                 .defineInRange("advancedDummyMultiplier", 3.0D, 1.0D, 20.0D);
+        builder.pop();
+
+        builder.comment("丹药").push("pill");
+        PILL_EAT_TICKS = builder
+                .comment("服用一颗丹药所需时间（tick，默认 20）")
+                .defineInRange("eatTicks", 20, 1, 200);
+        PILL_RESISTANCE_WINDOW_TICKS = builder
+                .comment("抗药性统计窗口（tick，默认 2400 即 2 分钟）")
+                .defineInRange("resistanceWindowTicks", 2400, 1, 168000);
+        PILL_RESISTANCE_FREE_USES = builder
+                .comment("窗口内同种丹药不衰减的服用次数")
+                .defineInRange("resistanceFreeUses", 1, 0, 100);
+        PILL_RESISTANCE_DECAY_PER_USE = builder
+                .comment("超过免费次数后每颗额外服用的效果衰减比例")
+                .defineInRange("resistanceDecayPerUse", 0.2D, 0.0D, 1.0D);
+        PILL_RESISTANCE_MIN_MULTIPLIER = builder
+                .comment("抗药性衰减后的最低效果倍率")
+                .defineInRange("resistanceMinMultiplier", 0.1D, 0.01D, 1.0D);
         builder.pop();
 
         builder.comment("劲气护体与附着。修改后执行 /wudao reload 重新应用。")

@@ -3,7 +3,10 @@ package com.lisheng.wudao.config;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
+import com.lisheng.wudao.npc.TrainerConfig;
 import com.lisheng.wudao.realm.RealmAttributeTable;
+import com.lisheng.wudao.realm.RealmTable;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.InputStream;
@@ -11,20 +14,32 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class WudaoConfigFiles {
     private static final String DEFAULT_REALM_ATTRIBUTES = "/wudao_defaults/realm_attributes.json";
+    private static final String DEFAULT_GONGFA_PROFICIENCY = "/wudao_defaults/gongfa_proficiency.json";
+    private static final String DEFAULT_TRAINER = "/wudao_defaults/trainer.json";
 
     public static final Path CONFIG_DIR = FMLPaths.CONFIGDIR.get().resolve(WudaoMod.MOD_ID);
     public static final Path REALM_ATTRIBUTES = CONFIG_DIR.resolve("realm_attributes.json");
+    public static final Path GONGFA_DIR = CONFIG_DIR.resolve("gongfa");
+    public static final Path GONGFA_PROFICIENCY = CONFIG_DIR.resolve("gongfa_proficiency.json");
+    public static final Path TRAINER_CONFIG = CONFIG_DIR.resolve("trainer.json");
     public static final Path COMMON_CONFIG = FMLPaths.CONFIGDIR.get().resolve("wudao-common.toml");
 
     public static void initialize() {
         try {
-            Files.createDirectories(CONFIG_DIR);
+            Files.createDirectories(GONGFA_DIR);
             if (Files.notExists(REALM_ATTRIBUTES)) {
-                copyDefault();
+                copyDefault(DEFAULT_REALM_ATTRIBUTES, REALM_ATTRIBUTES);
+            }
+            if (Files.notExists(GONGFA_PROFICIENCY)) {
+                copyDefault(DEFAULT_GONGFA_PROFICIENCY, GONGFA_PROFICIENCY);
+            }
+            if (Files.notExists(TRAINER_CONFIG)) {
+                copyDefault(DEFAULT_TRAINER, TRAINER_CONFIG);
             }
         } catch (Exception exception) {
             WudaoMod.LOGGER.error("无法创建武道配置目录 {}", CONFIG_DIR, exception);
@@ -32,7 +47,15 @@ public final class WudaoConfigFiles {
         }
         List<String> issues = reloadRealmAttributes();
         for (String issue : issues) {
-            WudaoMod.LOGGER.error("境界属性表：{}", issue);
+            WudaoMod.LOGGER.error("境界表：{}", issue);
+        }
+        issues = reloadGongfaProficiency();
+        for (String issue : issues) {
+            WudaoMod.LOGGER.error("功法熟练度配置：{}", issue);
+        }
+        issues = reloadTrainerConfig();
+        for (String issue : issues) {
+            WudaoMod.LOGGER.error("教习配置：{}", issue);
         }
     }
 
@@ -40,29 +63,73 @@ public final class WudaoConfigFiles {
         try {
             if (Files.notExists(REALM_ATTRIBUTES)) {
                 Files.createDirectories(CONFIG_DIR);
-                copyDefault();
+                copyDefault(DEFAULT_REALM_ATTRIBUTES, REALM_ATTRIBUTES);
             }
             if (Files.notExists(REALM_ATTRIBUTES)) {
                 return List.of("找不到 " + REALM_ATTRIBUTES);
             }
             try (Reader reader = Files.newBufferedReader(REALM_ATTRIBUTES, StandardCharsets.UTF_8)) {
                 JsonElement element = JsonParser.parseReader(reader);
-                return RealmAttributeTable.load(element);
+                List<String> issues = new ArrayList<>(RealmTable.load(element));
+                issues.addAll(RealmAttributeTable.load(element));
+                return issues;
             }
         } catch (Exception exception) {
-            WudaoMod.LOGGER.error("读取境界属性表失败", exception);
+            WudaoMod.LOGGER.error("读取境界表失败", exception);
             return List.of("读取 " + REALM_ATTRIBUTES + " 失败：" + exception.getMessage());
         }
     }
 
-    private static void copyDefault() throws Exception {
-        try (InputStream input = WudaoConfigFiles.class.getResourceAsStream(DEFAULT_REALM_ATTRIBUTES)) {
+    public static List<String> reloadGongfaProficiency() {
+        try {
+            if (Files.notExists(GONGFA_PROFICIENCY)) {
+                Files.createDirectories(CONFIG_DIR);
+                copyDefault(DEFAULT_GONGFA_PROFICIENCY, GONGFA_PROFICIENCY);
+            }
+            if (Files.notExists(GONGFA_PROFICIENCY)) {
+                GongfaProficiencyConfig.reset();
+                return List.of("找不到 " + GONGFA_PROFICIENCY);
+            }
+            try (Reader reader = Files.newBufferedReader(GONGFA_PROFICIENCY, StandardCharsets.UTF_8)) {
+                JsonElement element = JsonParser.parseReader(reader);
+                return GongfaProficiencyConfig.load(element);
+            }
+        } catch (Exception exception) {
+            WudaoMod.LOGGER.error("读取功法熟练度配置失败", exception);
+            GongfaProficiencyConfig.reset();
+            return List.of("读取 " + GONGFA_PROFICIENCY + " 失败：" + exception.getMessage());
+        }
+    }
+
+    public static List<String> reloadTrainerConfig() {
+        try {
+            if (Files.notExists(TRAINER_CONFIG)) {
+                Files.createDirectories(CONFIG_DIR);
+                copyDefault(DEFAULT_TRAINER, TRAINER_CONFIG);
+            }
+            if (Files.notExists(TRAINER_CONFIG)) {
+                TrainerConfig.reset();
+                return List.of("找不到 " + TRAINER_CONFIG);
+            }
+            try (Reader reader = Files.newBufferedReader(TRAINER_CONFIG, StandardCharsets.UTF_8)) {
+                JsonElement element = JsonParser.parseReader(reader);
+                return TrainerConfig.load(element);
+            }
+        } catch (Exception exception) {
+            WudaoMod.LOGGER.error("读取教习配置失败", exception);
+            TrainerConfig.reset();
+            return List.of("读取 " + TRAINER_CONFIG + " 失败：" + exception.getMessage());
+        }
+    }
+
+    private static void copyDefault(String resource, Path target) throws Exception {
+        try (InputStream input = WudaoConfigFiles.class.getResourceAsStream(resource)) {
             if (input == null) {
-                WudaoMod.LOGGER.error("缺少内置属性表 {}", DEFAULT_REALM_ATTRIBUTES);
+                WudaoMod.LOGGER.error("缺少内置配置 {}", resource);
                 return;
             }
-            Files.copy(input, REALM_ATTRIBUTES);
-            WudaoMod.LOGGER.info("已生成默认境界属性表 {}", REALM_ATTRIBUTES);
+            Files.copy(input, target);
+            WudaoMod.LOGGER.info("已生成默认配置 {}", target);
         }
     }
 

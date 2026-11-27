@@ -34,11 +34,11 @@ public enum WeaponCategory {
     }
 
     public float attackDamage() {
-        return attackDamage;
+        return (float) WeaponTable.categoryDamage(id, attackDamage);
     }
 
     public float attackSpeed() {
-        return attackSpeed;
+        return (float) WeaponTable.categorySpeed(id, attackSpeed);
     }
 
     public MartialWeaponType martialType() {

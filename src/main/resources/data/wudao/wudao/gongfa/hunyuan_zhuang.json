@@ -1,0 +1,39 @@
+{
+  "type": "internal",
+  "grade": "third",
+  "name_key": "gongfa.wudao.hunyuan_zhuang",
+  "description_key": "gongfa.wudao.hunyuan_zhuang.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.05
+  },
+  "exp_rate": 1.1,
+  "prerequisite": "wudao:xueqi_jue",
+  "bonuses": [
+    {
+      "max_health": 4,
+      "armor": 1
+    },
+    {
+      "max_health": 8,
+      "armor": 2,
+      "neili_max": 30
+    },
+    {
+      "max_health": 14,
+      "armor": 3,
+      "neili_max": 60,
+      "knockback_resistance": 0.08
+    },
+    {
+      "max_health": 22,
+      "armor": 5,
+      "neili_max": 100,
+      "knockback_resistance": 0.15
+    }
+  ],
+  "teach_cost": {
+    "experience": 128,
+    "emeralds": 7
+  }
+}

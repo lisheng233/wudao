@@ -8,12 +8,6 @@
     "comprehension": 1.35
   },
   "exp_rate": 1.2,
-  "proficiency_exp": [
-    0,
-    400,
-    1600,
-    5200
-  ],
   "bonuses": [
     {
       "neili_max": 150,
@@ -34,5 +28,9 @@
       "neili_regen": 3,
       "comprehension": 0.1
     }
-  ]
+  ],
+  "teach_cost": {
+    "experience": 1404,
+    "emeralds": 45
+  }
 }

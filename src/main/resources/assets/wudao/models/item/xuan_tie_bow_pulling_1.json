@@ -1,7 +1,6 @@
 {
   "parent": "wudao:item/xuan_tie_bow",
   "textures": {
-    "layer0": "wudao:item/weapon_xuan_tie_bow",
-    "layer1": "wudao:item/bow_arrow_pull_1"
+    "layer0": "wudao:item/weapon_xuan_tie_bow_pulling_1"
   }
 }

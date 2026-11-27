@@ -33,6 +33,15 @@ public final class MedicineRecipeTable {
         return recipes.get(id);
     }
 
+    public static @Nullable MedicineRecipe forOutput(Item output) {
+        for (MedicineRecipe recipe : recipes.values()) {
+            if (recipe.output() == output) {
+                return recipe;
+            }
+        }
+        return null;
+    }
+
     public static List<MedicineRecipe> all() {
         return List.copyOf(recipes.values());
     }
@@ -65,6 +74,27 @@ public final class MedicineRecipeTable {
                     assignment.minExcess(), assignment.slots(), false);
         }
         return new Match(null, 0, 0, new int[0], yearsTooLow);
+    }
+
+    public static Match match(ItemStack[] herbs, MedicineRecipe recipe) {
+        int count = 0;
+        for (ItemStack stack : herbs) {
+            if (!stack.isEmpty()) {
+                count++;
+            }
+        }
+        if (count == 0 || count != recipe.ingredients().size()) {
+            return new Match(null, 0, 0, new int[0], false);
+        }
+        Assignment assignment = assign(recipe, herbs);
+        if (assignment == null) {
+            return new Match(null, 0, 0, new int[0], false);
+        }
+        if (assignment.yearsLow()) {
+            return new Match(null, 0, 0, new int[0], true);
+        }
+        return new Match(recipe, recipe.qualityFor(assignment.minExcess()),
+                assignment.minExcess(), assignment.slots(), false);
     }
 
     private static @Nullable Assignment assign(MedicineRecipe recipe, ItemStack[] herbs) {

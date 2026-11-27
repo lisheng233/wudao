@@ -1,0 +1,132 @@
+{
+  "materials": {
+    "weighted": {
+      "chestplate": {
+        "armor": 2,
+        "toughness": 0.0,
+        "knockback_resistance": 0.0,
+        "durability": 160
+      },
+      "leggings": {
+        "armor": 2,
+        "toughness": 0.0,
+        "knockback_resistance": 0.0,
+        "durability": 150
+      },
+      "enchantment_value": 8,
+      "repair_item": "minecraft:leather"
+    },
+    "guard": {
+      "helmet": {
+        "armor": 2,
+        "toughness": 0.5,
+        "knockback_resistance": 0.05,
+        "durability": 165
+      },
+      "chestplate": {
+        "armor": 6,
+        "toughness": 0.5,
+        "knockback_resistance": 0.05,
+        "durability": 240
+      },
+      "leggings": {
+        "armor": 5,
+        "toughness": 0.5,
+        "knockback_resistance": 0.05,
+        "durability": 225
+      },
+      "boots": {
+        "armor": 2,
+        "toughness": 0.5,
+        "knockback_resistance": 0.05,
+        "durability": 195
+      },
+      "enchantment_value": 12,
+      "repair_item": "wudao:steel_ingot"
+    },
+    "xuan_tie": {
+      "helmet": {
+        "armor": 3,
+        "toughness": 1.0,
+        "knockback_resistance": 0.1,
+        "durability": 220
+      },
+      "chestplate": {
+        "armor": 7,
+        "toughness": 1.0,
+        "knockback_resistance": 0.1,
+        "durability": 320
+      },
+      "leggings": {
+        "armor": 5,
+        "toughness": 1.0,
+        "knockback_resistance": 0.1,
+        "durability": 300
+      },
+      "boots": {
+        "armor": 3,
+        "toughness": 1.0,
+        "knockback_resistance": 0.1,
+        "durability": 260
+      },
+      "enchantment_value": 15,
+      "repair_item": "wudao:xuan_iron_ingot"
+    },
+    "cold_tie": {
+      "helmet": {
+        "armor": 3,
+        "toughness": 1.5,
+        "knockback_resistance": 0.15,
+        "durability": 275
+      },
+      "chestplate": {
+        "armor": 8,
+        "toughness": 1.5,
+        "knockback_resistance": 0.15,
+        "durability": 400
+      },
+      "leggings": {
+        "armor": 6,
+        "toughness": 1.5,
+        "knockback_resistance": 0.15,
+        "durability": 375
+      },
+      "boots": {
+        "armor": 3,
+        "toughness": 1.5,
+        "knockback_resistance": 0.15,
+        "durability": 325
+      },
+      "enchantment_value": 18,
+      "repair_item": "wudao:cold_iron_ingot"
+    },
+    "yun_tie": {
+      "helmet": {
+        "armor": 4,
+        "toughness": 2.0,
+        "knockback_resistance": 0.2,
+        "durability": 330
+      },
+      "chestplate": {
+        "armor": 9,
+        "toughness": 2.0,
+        "knockback_resistance": 0.2,
+        "durability": 480
+      },
+      "leggings": {
+        "armor": 7,
+        "toughness": 2.0,
+        "knockback_resistance": 0.2,
+        "durability": 450
+      },
+      "boots": {
+        "armor": 4,
+        "toughness": 2.0,
+        "knockback_resistance": 0.2,
+        "durability": 390
+      },
+      "enchantment_value": 25,
+      "repair_item": "wudao:meteor_iron_ingot"
+    }
+  }
+}

@@ -50,9 +50,11 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
             buf.writeVarInt(definition.requirements().realm());
             buf.writeDouble(definition.requirements().comprehension());
             buf.writeDouble(definition.expRate());
+            buf.writeVarInt(definition.teachCost().experience());
+            buf.writeVarInt(definition.teachCost().emeralds());
 
-            buf.writeVarInt(definition.proficiencyExp().size());
-            for (double threshold : definition.proficiencyExp()) {
+            buf.writeVarInt(definition.thresholds().size());
+            for (double threshold : definition.thresholds()) {
                 buf.writeDouble(threshold);
             }
 
@@ -80,6 +82,10 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                 buf.writeVarInt(martial.cooldown());
                 buf.writeDouble(martial.range());
                 buf.writeUtf(martial.effect().id());
+                buf.writeDouble(martial.knockback());
+                buf.writeDouble(martial.proficiencyPower());
+                buf.writeDouble(martial.hitExp());
+                buf.writeDouble(martial.missExp());
             }
         }
     }
@@ -99,6 +105,8 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
             GongfaDefinition.GongfaRequirements requirements =
                     new GongfaDefinition.GongfaRequirements(buf.readVarInt(), buf.readDouble());
             double expRate = buf.readDouble();
+            GongfaDefinition.TeachCost teachCost =
+                    new GongfaDefinition.TeachCost(buf.readVarInt(), buf.readVarInt());
 
             int thresholdCount = readSize(buf, 16);
             List<Double> thresholds = new ArrayList<>(thresholdCount);
@@ -130,11 +138,16 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                 if (weapon == null || effect == null) {
                     throw new IllegalArgumentException("Invalid martial weapon or effect in catalog payload");
                 }
-                martial = new MartialData(weapon, power, qiCost, cooldown, range, effect);
+                double knockback = buf.readDouble();
+                double proficiencyPower = buf.readDouble();
+                double hitExp = buf.readDouble();
+                double missExp = buf.readDouble();
+                martial = new MartialData(weapon, power, qiCost, cooldown, range, effect,
+                        knockback, proficiencyPower, hitExp, missExp);
             }
 
             definitions.add(new GongfaDefinition(id, type, grade, nameKey, descriptionKey, requirements,
-                    expRate, thresholds, bonuses, prerequisite, martial));
+                    expRate, teachCost, thresholds, bonuses, prerequisite, martial));
         }
         return new GongfaCatalogPayload(definitions);
     }

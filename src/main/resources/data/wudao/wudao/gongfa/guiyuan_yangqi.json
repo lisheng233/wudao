@@ -1,0 +1,41 @@
+{
+  "type": "internal",
+  "grade": "second",
+  "name_key": "gongfa.wudao.guiyuan_yangqi",
+  "description_key": "gongfa.wudao.guiyuan_yangqi.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.15
+  },
+  "exp_rate": 1.2,
+  "prerequisite": "wudao:hunyuan_zhuang",
+  "bonuses": [
+    {
+      "max_health": 8,
+      "neili_max": 50,
+      "neili_regen": 0.2
+    },
+    {
+      "max_health": 16,
+      "neili_max": 100,
+      "neili_regen": 0.4,
+      "armor": 2
+    },
+    {
+      "max_health": 28,
+      "neili_max": 180,
+      "neili_regen": 0.7,
+      "armor": 3
+    },
+    {
+      "max_health": 45,
+      "neili_max": 300,
+      "neili_regen": 1.1,
+      "armor": 5
+    }
+  ],
+  "teach_cost": {
+    "experience": 304,
+    "emeralds": 13
+  }
+}

@@ -12,8 +12,8 @@ public final class ModMenus {
     public static final DeferredRegister<MenuType<?>> REGISTRY =
             DeferredRegister.create(Registries.MENU, WudaoMod.MOD_ID);
 
-    public static final DeferredHolder<MenuType<?>, MenuType<MedicineCauldronMenu>> MEDICINE_CAULDRON =
-            REGISTRY.register("medicine_cauldron", () -> IMenuTypeExtension.create(
+    public static final DeferredHolder<MenuType<?>, MenuType<MedicineCauldronMenu>> ALCHEMY_FURNACE =
+            REGISTRY.register("alchemy_furnace", () -> IMenuTypeExtension.create(
                     (id, inventory, buffer) -> new MedicineCauldronMenu(id, inventory, buffer)));
 
     private ModMenus() {

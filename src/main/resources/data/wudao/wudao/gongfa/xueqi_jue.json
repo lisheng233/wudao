@@ -1,0 +1,37 @@
+{
+  "type": "internal",
+  "grade": "unranked",
+  "name_key": "gongfa.wudao.xueqi_jue",
+  "description_key": "gongfa.wudao.xueqi_jue.desc",
+  "requirements": {
+    "realm": 1,
+    "comprehension": 1.0
+  },
+  "exp_rate": 1.05,
+  "bonuses": [
+    {
+      "max_health": 2,
+      "neili_max": 10
+    },
+    {
+      "max_health": 5,
+      "neili_max": 30,
+      "attack_damage": 0.5
+    },
+    {
+      "max_health": 10,
+      "neili_max": 60,
+      "attack_damage": 1.0
+    },
+    {
+      "max_health": 18,
+      "neili_max": 100,
+      "attack_damage": 1.5,
+      "neili_regen": 0.1
+    }
+  ],
+  "teach_cost": {
+    "experience": 43,
+    "emeralds": 3
+  }
+}

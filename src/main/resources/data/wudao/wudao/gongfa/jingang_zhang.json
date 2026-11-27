@@ -1,0 +1,25 @@
+{
+  "type": "martial",
+  "grade": "second",
+  "name_key": "gongfa.wudao.jingang_zhang",
+  "description_key": "gongfa.wudao.jingang_zhang.desc",
+  "requirements": {
+    "realm": 11,
+    "comprehension": 1.1
+  },
+  "exp_rate": 1.0,
+  "weapon": "unarmed",
+  "effect": "strike",
+  "power": 2.0,
+  "qi_cost": 28,
+  "cooldown": 100,
+  "range": 3.0,
+  "knockback": 0.55,
+  "proficiency_power": 0.16,
+  "hit_exp": 7,
+  "miss_exp": 2,
+  "teach_cost": {
+    "experience": 204,
+    "emeralds": 10
+  }
+}
