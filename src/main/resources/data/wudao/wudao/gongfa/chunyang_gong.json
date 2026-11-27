@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.chunyang_gong.desc",
   "requirements": {
     "realm": 11,
-    "comprehension": 1.15
+    "comprehension": 1.28
   },
   "exp_rate": 1.4,
   "bonuses": [

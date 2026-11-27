@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class PlayerWudaoData {
-    public static final int CURRENT_DATA_VERSION = 8;
+    public static final int CURRENT_DATA_VERSION = 9;
     private static final int MAX_SYNCED_GONGFA = 4096;
 
     public record JinQiFlags(boolean shield, boolean infusion) {
@@ -24,12 +24,17 @@ public final class PlayerWudaoData {
         ).apply(instance, JinQiFlags::new));
     }
 
-    public record PillState(int bathCooldown, Map<String, List<Integer>> history) {
-        public static final Codec<PillState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.INT.optionalFieldOf("bath_cooldown", 0).forGetter(PillState::bathCooldown),
+    public record AuxState(int bathCooldown, int meditationCooldown, long trainingDay,
+                           Map<String, Integer> trainingCounts, Map<String, List<Integer>> history) {
+        public static final Codec<AuxState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.optionalFieldOf("bath_cooldown", 0).forGetter(AuxState::bathCooldown),
+                Codec.INT.optionalFieldOf("meditation_cooldown", 0).forGetter(AuxState::meditationCooldown),
+                Codec.LONG.optionalFieldOf("training_day", 0L).forGetter(AuxState::trainingDay),
+                Codec.unboundedMap(Codec.STRING, Codec.INT)
+                        .optionalFieldOf("training_counts", Map.of()).forGetter(AuxState::trainingCounts),
                 Codec.unboundedMap(Codec.STRING, Codec.INT.listOf())
-                        .optionalFieldOf("history", Map.of()).forGetter(PillState::history)
-        ).apply(instance, PillState::new));
+                        .optionalFieldOf("history", Map.of()).forGetter(AuxState::history)
+        ).apply(instance, AuxState::new));
     }
 
     public static final Codec<PlayerWudaoData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -50,15 +55,17 @@ public final class PlayerWudaoData {
             Codec.BOOL.optionalFieldOf("starter_granted", false).forGetter(PlayerWudaoData::isStarterGranted),
             JinQiFlags.CODEC.optionalFieldOf("jinqi", new JinQiFlags(false, false))
                     .forGetter(data -> new JinQiFlags(data.jinqiShieldActive, data.jinqiInfusionActive)),
-            PillState.CODEC.optionalFieldOf("pill_state", new PillState(0, Map.of()))
-                    .forGetter(data -> new PillState(data.bathCooldown, data.pillHistory))
+            AuxState.CODEC.optionalFieldOf("pill_state",
+                            new AuxState(0, 0, 0L, Map.of(), Map.of()))
+                    .forGetter(data -> new AuxState(data.bathCooldown, data.meditationCooldown,
+                            data.trainingDay, data.trainingCounts, data.pillHistory))
     ).apply(instance, (dataVersion, realmStage, cultivation, neili, breakthroughCooldown, meditating,
                        meditationTicks, learned, equippedInternal, equippedExternal, breakthroughBonus,
-                       selectedMartial, martialCooldown, starterGranted, jinqiFlags, pillState) ->
+                       selectedMartial, martialCooldown, starterGranted, jinqiFlags, auxState) ->
             new PlayerWudaoData(dataVersion, realmStage, cultivation, neili, breakthroughCooldown,
                     meditating, meditationTicks, learned, equippedInternal, equippedExternal,
                     breakthroughBonus, selectedMartial, martialCooldown, starterGranted, jinqiFlags,
-                    pillState.bathCooldown(), pillState.history())));
+                    auxState)));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerWudaoData> STREAM_CODEC =
             StreamCodec.of(PlayerWudaoData::encode, PlayerWudaoData::decode);
@@ -81,6 +88,9 @@ public final class PlayerWudaoData {
     private boolean jinqiShieldActive;
     private boolean jinqiInfusionActive;
     private int bathCooldown;
+    private int meditationCooldown;
+    private long trainingDay;
+    private Map<String, Integer> trainingCounts = new HashMap<>();
     private Map<String, List<Integer>> pillHistory = new HashMap<>();
 
     public PlayerWudaoData() {
@@ -90,7 +100,7 @@ public final class PlayerWudaoData {
                             int breakthroughCooldown, boolean meditating, int meditationTicks,
                             Map<ResourceLocation, GongfaProgress> learned, String equippedInternal, String equippedExternal,
                             double breakthroughBonus, String selectedMartial, int martialCooldown, boolean starterGranted,
-                            JinQiFlags jinqiFlags, int bathCooldown, Map<String, List<Integer>> pillHistory) {
+                            JinQiFlags jinqiFlags, AuxState auxState) {
         this.dataVersion = dataVersion;
         this.realmStage = realmStage;
         this.cultivation = cultivation;
@@ -108,9 +118,12 @@ public final class PlayerWudaoData {
         this.starterGranted = starterGranted;
         this.jinqiShieldActive = jinqiFlags.shield();
         this.jinqiInfusionActive = jinqiFlags.infusion();
-        this.bathCooldown = bathCooldown;
+        this.bathCooldown = Math.max(0, auxState.bathCooldown());
+        this.meditationCooldown = Math.max(0, auxState.meditationCooldown());
+        this.trainingDay = auxState.trainingDay();
+        this.trainingCounts = new HashMap<>(auxState.trainingCounts());
         this.pillHistory = new HashMap<>();
-        pillHistory.forEach((key, value) -> this.pillHistory.put(key, new ArrayList<>(value)));
+        auxState.history().forEach((key, value) -> this.pillHistory.put(key, new ArrayList<>(value)));
     }
 
     private static void encode(RegistryFriendlyByteBuf buf, PlayerWudaoData data) {
@@ -137,6 +150,13 @@ public final class PlayerWudaoData {
         buf.writeBoolean(data.jinqiShieldActive);
         buf.writeBoolean(data.jinqiInfusionActive);
         buf.writeVarInt(data.bathCooldown);
+        buf.writeVarInt(data.meditationCooldown);
+        buf.writeLong(data.trainingDay);
+        buf.writeVarInt(data.trainingCounts.size());
+        for (Map.Entry<String, Integer> entry : data.trainingCounts.entrySet()) {
+            buf.writeUtf(entry.getKey());
+            buf.writeVarInt(Math.max(0, entry.getValue()));
+        }
         buf.writeVarInt(data.pillHistory.size());
         for (Map.Entry<String, List<Integer>> entry : data.pillHistory.entrySet()) {
             buf.writeUtf(entry.getKey());
@@ -176,6 +196,13 @@ public final class PlayerWudaoData {
         boolean jinqiShieldActive = buf.readBoolean();
         boolean jinqiInfusionActive = buf.readBoolean();
         int bathCooldown = Math.max(0, buf.readVarInt());
+        int meditationCooldown = Math.max(0, buf.readVarInt());
+        long trainingDay = buf.readLong();
+        int trainingCountsSize = Math.max(0, Math.min(64, buf.readVarInt()));
+        Map<String, Integer> trainingCounts = new HashMap<>();
+        for (int i = 0; i < trainingCountsSize; i++) {
+            trainingCounts.put(buf.readUtf(), Math.max(0, buf.readVarInt()));
+        }
         int pillHistorySize = Math.max(0, Math.min(64, buf.readVarInt()));
         Map<String, List<Integer>> pillHistory = new HashMap<>();
         for (int i = 0; i < pillHistorySize; i++) {
@@ -191,7 +218,8 @@ public final class PlayerWudaoData {
         PlayerWudaoData data = new PlayerWudaoData(dataVersion, realmStage, cultivation, neili,
                 breakthroughCooldown, meditating, meditationTicks, learned, equippedInternal, equippedExternal,
                 breakthroughBonus, selectedMartial, martialCooldown, starterGranted,
-                new JinQiFlags(jinqiShieldActive, jinqiInfusionActive), bathCooldown, pillHistory);
+                new JinQiFlags(jinqiShieldActive, jinqiInfusionActive),
+                new AuxState(bathCooldown, meditationCooldown, trainingDay, trainingCounts, pillHistory));
         data.setCultivationRequired(cultivationRequired);
         return data;
     }
@@ -350,6 +378,38 @@ public final class PlayerWudaoData {
 
     public Map<String, List<Integer>> getPillHistory() {
         return pillHistory;
+    }
+
+    public int getMeditationCooldown() {
+        return meditationCooldown;
+    }
+
+    public void setMeditationCooldown(int meditationCooldown) {
+        this.meditationCooldown = Math.max(0, meditationCooldown);
+    }
+
+    public long getTrainingDay() {
+        return trainingDay;
+    }
+
+    public void setTrainingDay(long trainingDay) {
+        this.trainingDay = trainingDay;
+    }
+
+    public Map<String, Integer> getTrainingCounts() {
+        return trainingCounts;
+    }
+
+    public int getTrainingCount(String key) {
+        return trainingCounts.getOrDefault(key, 0);
+    }
+
+    public void setTrainingCount(String key, int count) {
+        trainingCounts.put(key, Math.max(0, count));
+    }
+
+    public void incrementTrainingCount(String key) {
+        trainingCounts.merge(key, 1, Integer::sum);
     }
 
     private static @Nullable ResourceLocation parseId(String value) {

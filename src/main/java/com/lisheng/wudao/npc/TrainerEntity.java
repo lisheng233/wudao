@@ -2,9 +2,14 @@ package com.lisheng.wudao.npc;
 
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaGrade;
+import com.lisheng.wudao.gongfa.GongfaProficiency;
+import com.lisheng.wudao.gongfa.GongfaProgress;
 import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.gongfa.GongfaTable;
+import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.network.TrainerOfferPayload;
+import com.lisheng.wudao.player.PlayerWudaoData;
+import com.lisheng.wudao.player.WudaoPlayerService;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -34,12 +39,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class TrainerEntity extends AbstractMartialArtistEntity {
     private static final String TAG_FAVORS = "WudaoTrainerFavor";
+    private static final int MIN_FAVOR = -100;
+    private static final int MAX_FAVOR = 100;
     private static final String TAG_TEACHING = "WudaoTrainerTeaching";
 
     private final Map<UUID, Integer> favors = new HashMap<>();
@@ -86,7 +95,7 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
     }
 
     public int baseFavor(Player player) {
-        return favors.getOrDefault(player.getUUID(), TrainerConfig.initialFavor());
+        return clampFavor(favors.getOrDefault(player.getUUID(), TrainerConfig.initialFavor()));
     }
 
     public int favor(Player player) {
@@ -94,7 +103,7 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
         if (player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) {
             favor += TrainerConfig.heroBonus();
         }
-        return favor;
+        return clampFavor(favor);
     }
 
     private boolean shouldAttackPlayer(Player player) {
@@ -108,12 +117,16 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
         if (delta == 0) {
             return baseFavor(player);
         }
-        int updated = Math.max(-10000, Math.min(10000, baseFavor(player) + delta));
+        int updated = clampFavor(baseFavor(player) + delta);
         favors.put(player.getUUID(), updated);
         if (getTarget() == player && favor(player) >= 0) {
             setTarget(null);
         }
         return updated;
+    }
+
+    private static int clampFavor(int favor) {
+        return Math.max(MIN_FAVOR, Math.min(MAX_FAVOR, favor));
     }
 
     private boolean tryGift(ServerPlayer player) {
@@ -134,18 +147,35 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
     private void sendOffers(ServerPlayer player) {
         ensureTeachingPool();
         int favor = favor(player);
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        Set<ResourceLocation> ids = new LinkedHashSet<>(teachingPool);
+        ids.addAll(data.getLearned().keySet());
         List<TrainerOfferPayload.Offer> offers = new ArrayList<>();
-        for (ResourceLocation id : teachingPool) {
+        for (ResourceLocation id : ids) {
             GongfaDefinition definition = GongfaTable.get(id);
             if (definition == null) {
                 continue;
             }
             GongfaDefinition.TeachCost cost = TrainerConfig.discountedCost(definition.teachCost(), favor);
+            GongfaDefinition.TeachCost consult = TrainerConfig.consultCost(definition, favor);
             int requiredFavor = TrainerConfig.requiredFavor(definition.grade());
             boolean unlocked = favor >= requiredFavor;
-            offers.add(new TrainerOfferPayload.Offer(id, cost.experience(), cost.emeralds(), unlocked, requiredFavor));
+            boolean consultAvailable = data.getLearned().containsKey(id)
+                    && consultAvailable(player, data, id);
+            offers.add(new TrainerOfferPayload.Offer(id, cost.experience(), cost.emeralds(),
+                    unlocked, requiredFavor, consult.experience(), consult.emeralds(),
+                    consultAvailable));
         }
         PacketDistributor.sendToPlayer(player, new TrainerOfferPayload(getId(), favor, offers));
+    }
+
+    private static boolean consultAvailable(ServerPlayer player, PlayerWudaoData data,
+                                            ResourceLocation id) {
+        long day = player.level().getGameTime() / 24000L;
+        if (data.getTrainingDay() != day) {
+            return true;
+        }
+        return data.getTrainingCount("consult:" + id) < TrainerConfig.consultDailyLimit();
     }
 
     private void ensureTeachingPool() {
@@ -225,6 +255,76 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
             player.displayClientMessage(Component.translatable("wudao.message.trainer.favor_gain",
                     gained, updatedFavor), false);
         }
+        sendOffers(player);
+        return true;
+    }
+
+    public boolean consult(ServerPlayer player, ResourceLocation id) {
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null) {
+            player.displayClientMessage(Component.translatable("wudao.message.gongfa.unknown",
+                    id.toString()), true);
+            return false;
+        }
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        GongfaProgress progress = data.getLearned().get(id);
+        if (progress == null) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.not_learned",
+                    Component.translatable(definition.nameKey())), true);
+            return false;
+        }
+
+        int favor = favor(player);
+        int required = TrainerConfig.requiredFavor(definition.grade());
+        if (favor < required) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.favor_locked",
+                    required, favor), true);
+            sendOffers(player);
+            return false;
+        }
+
+        long day = player.level().getGameTime() / 24000L;
+        if (data.getTrainingDay() != day) {
+            data.setTrainingDay(day);
+            data.getTrainingCounts().clear();
+        }
+        String key = "consult:" + id;
+        if (data.getTrainingCount(key) >= TrainerConfig.consultDailyLimit()) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.consult_limit"), true);
+            return false;
+        }
+
+        double cap = definition.threshold(GongfaProficiency.MAX_INDEX);
+        if (progress.proficiency() >= GongfaProficiency.MAX_INDEX
+                && progress.exp() + 1.0E-6D >= cap) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.consult_max",
+                    Component.translatable(definition.nameKey())), true);
+            return false;
+        }
+
+        GongfaDefinition.TeachCost cost = TrainerConfig.consultCost(definition, favor);
+        if (!canAfford(player, cost)) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.no_funds",
+                    cost.experience(), cost.emeralds()), true);
+            return false;
+        }
+        double exp = TrainerConfig.consultExp(definition.grade());
+        if (exp <= 0.0D) {
+            player.displayClientMessage(Component.translatable("wudao.message.trainer.consult_disabled"), true);
+            return false;
+        }
+
+        GongfaService.addExp(player, id, exp);
+        if (cost.experience() > 0) {
+            player.giveExperiencePoints(-cost.experience());
+        }
+        consumeEmeralds(player, cost.emeralds());
+        data.setTrainingDay(day);
+        data.incrementTrainingCount(key);
+        player.syncData(ModAttachments.PLAYER_DATA);
+        player.displayClientMessage(Component.translatable("wudao.message.trainer.consulted",
+                Component.translatable(definition.nameKey()),
+                com.lisheng.wudao.util.WudaoNumbers.format(exp)), false);
         sendOffers(player);
         return true;
     }

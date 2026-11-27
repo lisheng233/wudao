@@ -2,8 +2,7 @@
   "tiers": [
     {
       "id": "jing_gang",
-      "multiplier": 1.25,
-      "arrow_velocity": 1.4,
+      "arrow_velocity": 1.5,
       "mining_speed": 6.0,
       "attack_damage_bonus": 4.0,
       "enchantment_value": 18,
@@ -12,7 +11,6 @@
     },
     {
       "id": "xuan_tie",
-      "multiplier": 1.5,
       "arrow_velocity": 1.8,
       "mining_speed": 7.0,
       "attack_damage_bonus": 5.0,
@@ -22,8 +20,7 @@
     },
     {
       "id": "han_tie",
-      "multiplier": 1.75,
-      "arrow_velocity": 2.2,
+      "arrow_velocity": 2.5,
       "mining_speed": 8.0,
       "attack_damage_bonus": 6.0,
       "enchantment_value": 25,
@@ -32,8 +29,7 @@
     },
     {
       "id": "yun_tie",
-      "multiplier": 2,
-      "arrow_velocity": 2.8,
+      "arrow_velocity": 3.2,
       "mining_speed": 9.0,
       "attack_damage_bonus": 7.0,
       "enchantment_value": 30,

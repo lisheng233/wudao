@@ -13,6 +13,7 @@ import com.lisheng.wudao.weapon.MartialWeapon;
 import com.lisheng.wudao.weapon.WeaponCategory;
 import com.lisheng.wudao.weapon.WeaponTable;
 import com.lisheng.wudao.weapon.WeaponTier;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,9 +113,8 @@ public final class MartialSkillService {
         }
 
         WeaponTier tier = weaponTier(weapon);
-        double tierMultiplier = tier == null ? 1.0D : WeaponTable.multiplier(tier);
         double proficiencyMultiplier = 1.0D + progress.proficiency() * skill.proficiencyPower();
-        double stateMultiplier = skill.power() * proficiencyMultiplier * tierMultiplier
+        double stateMultiplier = skill.power() * proficiencyMultiplier
                 * Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
         double attackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double damage = ranged
@@ -146,11 +146,62 @@ public final class MartialSkillService {
                 }
             }
         }
+        if (!weapon.isEmpty()) {
+            weapon.hurtAndBreak(1, player.serverLevel(), player, item -> {
+            });
+        }
 
         GongfaService.addExp(player, skillId, hit ? skill.hitExp() : skill.missExp());
         player.swing(InteractionHand.MAIN_HAND, true);
         player.displayClientMessage(Component.translatable("wudao.message.martial.cast",
                 name(definition)), true);
+        return true;
+    }
+
+    public static boolean trainAtDummy(ServerPlayer player, double gainMultiplier) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        ResourceLocation skillId = data.getSelectedMartialId();
+        if (skillId == null) {
+            message(player, "wudao.message.training.no_martial");
+            return false;
+        }
+        GongfaDefinition definition = GongfaTable.get(skillId);
+        if (definition == null || definition.type() != GongfaType.MARTIAL || definition.martial() == null) {
+            message(player, "wudao.message.martial.unknown");
+            return false;
+        }
+        GongfaProgress progress = data.getLearned().get(skillId);
+        if (progress == null) {
+            message(player, "wudao.message.martial.not_learned", name(definition));
+            return false;
+        }
+        if (data.getMartialCooldown() > 0) {
+            int seconds = (int) Math.ceil(data.getMartialCooldown() / 20.0D);
+            message(player, "wudao.message.martial.cooldown", seconds);
+            return false;
+        }
+
+        MartialData skill = definition.martial();
+        ItemStack weapon = player.getMainHandItem();
+        WeaponCategory category = weaponCategory(weapon);
+        if (!matches(skill.weapon(), category, weapon)) {
+            message(player, "wudao.message.martial.weapon", skill.weapon().displayName());
+            return false;
+        }
+        if (data.getNeili() + EPSILON < skill.qiCost()) {
+            message(player, "wudao.message.martial.no_neili", skill.qiCost());
+            return false;
+        }
+
+        data.setNeili(Math.max(0.0D, data.getNeili() - skill.qiCost()));
+        data.setMartialCooldown(Math.max(1, skill.cooldown()));
+        double amount = Math.max(0.0D, gainMultiplier)
+                * Math.max(0.1D, WudaoAttributes.getTrainingGain(player))
+                * definition.expRate() * 1.5D;
+        GongfaService.addExp(player, skillId, amount);
+        player.syncData(ModAttachments.PLAYER_DATA);
+        message(player, "wudao.message.training.martial", name(definition),
+                WudaoNumbers.format(amount));
         return true;
     }
 

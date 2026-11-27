@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.fuhu_quan.desc",
   "requirements": {
     "realm": 6,
-    "comprehension": 1.0
+    "comprehension": 1.05
   },
   "exp_rate": 1.0,
   "weapon": "unarmed",

@@ -10,17 +10,16 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.util.function.Supplier;
 
 public enum WeaponTier implements Tier {
-    JING_GANG("jing_gang", 600, 6.0F, 4.0F, 18, 1.25D),
-    XUAN_TIE("xuan_tie", 1200, 7.0F, 6.0F, 22, 1.50D),
-    HAN_TIE("han_tie", 1800, 8.0F, 8.0F, 25, 1.75D),
-    YUN_TIE("yun_tie", 2400, 9.0F, 10.0F, 30, 2.00D);
+    JING_GANG("jing_gang", 600, 6.0F, 4.0F, 18),
+    XUAN_TIE("xuan_tie", 1200, 7.0F, 6.0F, 22),
+    HAN_TIE("han_tie", 1800, 8.0F, 8.0F, 25),
+    YUN_TIE("yun_tie", 2400, 9.0F, 10.0F, 30);
 
     private final String id;
     private final int uses;
     private final float speed;
     private final float attackDamageBonus;
     private final int enchantmentValue;
-    private final double multiplier;
     private final Supplier<Ingredient> repairIngredient = () -> Ingredient.of(switch (this) {
         case JING_GANG -> ModItems.STEEL_INGOT.get();
         case XUAN_TIE -> ModItems.XUAN_IRON_INGOT.get();
@@ -28,23 +27,18 @@ public enum WeaponTier implements Tier {
         case YUN_TIE -> ModItems.METEOR_IRON_INGOT.get();
     });
 
-    WeaponTier(String id, int uses, float speed, float attackDamageBonus, int enchantmentValue,
-               double multiplier) {
+    WeaponTier(String id, int uses, float speed, float attackDamageBonus, int enchantmentValue) {
         this.id = id;
         this.uses = uses;
         this.speed = speed;
         this.attackDamageBonus = attackDamageBonus;
         this.enchantmentValue = enchantmentValue;
-        this.multiplier = multiplier;
     }
 
     public String id() {
         return id;
     }
 
-    public double multiplier() {
-        return multiplier;
-    }
 
     public Component displayName() {
         return Component.translatable("wudao.weapon.tier." + id);

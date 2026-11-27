@@ -44,6 +44,9 @@ public record TrainerOfferPayload(int entityId, int favor, List<Offer> offers) i
             buf.writeVarInt(offer.emeralds());
             buf.writeBoolean(offer.unlocked());
             buf.writeVarInt(offer.requiredFavor());
+            buf.writeVarInt(offer.consultExperience());
+            buf.writeVarInt(offer.consultEmeralds());
+            buf.writeBoolean(offer.consultAvailable());
         }
     }
 
@@ -61,11 +64,17 @@ public record TrainerOfferPayload(int entityId, int favor, List<Offer> offers) i
             int emeralds = buf.readVarInt();
             boolean unlocked = buf.readBoolean();
             int requiredFavor = buf.readVarInt();
-            offers.add(new Offer(id, experience, emeralds, unlocked, requiredFavor));
+            int consultExperience = buf.readVarInt();
+            int consultEmeralds = buf.readVarInt();
+            boolean consultAvailable = buf.readBoolean();
+            offers.add(new Offer(id, experience, emeralds, unlocked, requiredFavor,
+                    consultExperience, consultEmeralds, consultAvailable));
         }
         return new TrainerOfferPayload(entityId, favor, offers);
     }
 
-    public record Offer(ResourceLocation id, int experience, int emeralds, boolean unlocked, int requiredFavor) {
+    public record Offer(ResourceLocation id, int experience, int emeralds, boolean unlocked,
+                        int requiredFavor, int consultExperience, int consultEmeralds,
+                        boolean consultAvailable) {
     }
 }

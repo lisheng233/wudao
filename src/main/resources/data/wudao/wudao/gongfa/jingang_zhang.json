@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.jingang_zhang.desc",
   "requirements": {
     "realm": 11,
-    "comprehension": 1.1
+    "comprehension": 1.2
   },
   "exp_rate": 1.0,
   "weapon": "unarmed",

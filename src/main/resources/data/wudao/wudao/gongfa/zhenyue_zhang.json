@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.zhenyue_zhang.desc",
   "requirements": {
     "realm": 16,
-    "comprehension": 1.2
+    "comprehension": 1.45
   },
   "exp_rate": 1.0,
   "weapon": "unarmed",

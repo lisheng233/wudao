@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.tongpi_tiegu.desc",
   "requirements": {
     "realm": 11,
-    "comprehension": 1.15
+    "comprehension": 1.22
   },
   "exp_rate": 0.9,
   "prerequisite": "wudao:tiegu_jing",

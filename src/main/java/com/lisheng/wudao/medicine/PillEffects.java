@@ -1,10 +1,12 @@
 package com.lisheng.wudao.medicine;
 
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.lisheng.wudao.player.WudaoPlayerService;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,8 +32,15 @@ public final class PillEffects {
                 data.setNeili(Math.min(max, data.getNeili()
                         + max * (0.15D + q * 0.1D) * multiplier));
             }
-            case PEIYUAN -> WudaoPlayerService.addCultivation(player,
-                    (50.0D + q * 50.0D) * multiplier);
+            case PEIYUAN -> {
+                double cultivation = (50.0D + q * 50.0D) * multiplier;
+                WudaoPlayerService.addCultivation(player, cultivation);
+                ResourceLocation internal = data.getEquippedInternalId();
+                if (internal != null && data.getLearned().containsKey(internal)) {
+                    GongfaService.addExp(player, internal,
+                            cultivation * WudaoConfig.PILL_CULTIVATION_INTERNAL_RATIO.get());
+                }
+            }
             case POJING -> data.setBreakthroughBonus(Math.max(data.getBreakthroughBonus(),
                     (0.03D + q * 0.04D) * multiplier));
             case CUIGU -> {

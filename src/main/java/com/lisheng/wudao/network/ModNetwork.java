@@ -23,6 +23,8 @@ public final class ModNetwork {
                 CastMartialSkillPayload::handle);
         registrar.playToServer(TrainerLearnPayload.TYPE, TrainerLearnPayload.STREAM_CODEC,
                 TrainerLearnPayload::handle);
+        registrar.playToServer(TrainerConsultPayload.TYPE, TrainerConsultPayload.STREAM_CODEC,
+                TrainerConsultPayload::handle);
         registrar.playToClient(GongfaCatalogPayload.TYPE, GongfaCatalogPayload.STREAM_CODEC,
                 GongfaCatalogPayload::handle);
         registrar.playToClient(MedicineCatalogPayload.TYPE, MedicineCatalogPayload.STREAM_CODEC,

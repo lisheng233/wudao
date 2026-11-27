@@ -38,6 +38,7 @@ public final class WudaoClientEvents {
         while (WudaoKeyMappings.CHARACTER.consumeClick()) {
             minecraft.setScreen(new WudaoCharacterScreen());
         }
+        JinQiClientEffects.tick(minecraft.player);
     }
 
     private WudaoClientEvents() {

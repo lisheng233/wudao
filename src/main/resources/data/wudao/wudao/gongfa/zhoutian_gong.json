@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.zhoutian_gong.desc",
   "requirements": {
     "realm": 26,
-    "comprehension": 1.35
+    "comprehension": 1.9
   },
   "exp_rate": 1.2,
   "bonuses": [

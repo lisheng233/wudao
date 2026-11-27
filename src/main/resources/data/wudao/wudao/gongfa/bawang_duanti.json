@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.bawang_duanti.desc",
   "requirements": {
     "realm": 31,
-    "comprehension": 1.45
+    "comprehension": 2.0
   },
   "exp_rate": 0.7,
   "prerequisite": "wudao:xisui_jing",

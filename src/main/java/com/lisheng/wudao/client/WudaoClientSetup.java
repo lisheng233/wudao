@@ -8,6 +8,8 @@ import com.lisheng.wudao.npc.BanditEntity;
 import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.npc.WandererEntity;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -63,6 +65,16 @@ public final class WudaoClientSetup {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ALCHEMY_FURNACE.get(), MedicineCauldronScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
+        for (PlayerSkin.Model skin : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skin);
+            if (renderer != null) {
+                renderer.addLayer(new JinQiOverlayLayer(renderer));
+            }
+        }
     }
 
     @SubscribeEvent

@@ -10,6 +10,9 @@
   "max_markup": 1.0,
   "learn_favor_per_emerald": 0.5,
   "learn_favor_per_experience": 0.01,
+  "consult_cost_multiplier": 0.35,
+  "consult_exp_multiplier": 2.0,
+  "consult_daily_limit": 1,
   "grade_favor": {
     "unranked": 0,
     "third": 5,

@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.taiji_tui.desc",
   "requirements": {
     "realm": 11,
-    "comprehension": 1.1
+    "comprehension": 1.2
   },
   "exp_rate": 1,
   "weapon": "unarmed",

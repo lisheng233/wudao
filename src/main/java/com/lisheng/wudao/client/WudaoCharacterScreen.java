@@ -2,12 +2,15 @@ package com.lisheng.wudao.client;
 
 import com.lisheng.wudao.attribute.WudaoAttributes;
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.gongfa.BreakthroughChance;
+import com.lisheng.wudao.gongfa.GongfaBonuses;
 import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaProgress;
 import com.lisheng.wudao.gongfa.GongfaProficiency;
 import com.lisheng.wudao.gongfa.GongfaType;
 import com.lisheng.wudao.init.ModAttachments;
+import com.lisheng.wudao.martial.MartialData;
 import com.lisheng.wudao.network.BreakthroughPayload;
 import com.lisheng.wudao.network.GongfaEquipPayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
@@ -21,6 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -184,10 +188,12 @@ public final class WudaoCharacterScreen extends Screen {
             label = Component.translatable("wudao.screen.character.breakthrough.no_neili").getString();
             color = INK_SOFT;
         } else {
-            double chance = definition.breakthrough() == null ? 0.0D : Math.min(0.99D, Math.max(0.01D,
-                    definition.breakthrough().chance()
-                            + Math.max(0.0D, WudaoAttributes.getComprehension(player) - 1.0D) * 0.02D
-                            + data.getBreakthroughBonus()));
+            ResourceLocation internalId = data.getEquippedInternalId();
+            GongfaDefinition internal = internalId == null ? null : GongfaCatalog.get(internalId);
+            GongfaProgress progress = internalId == null ? null : data.getLearned().get(internalId);
+            double chance = BreakthroughChance.compute(definition.breakthrough().chance(),
+                    WudaoAttributes.getComprehension(player), internal,
+                    progress == null ? 0 : progress.proficiency(), data.getBreakthroughBonus());
             label = Component.translatable("wudao.screen.character.breakthrough.ready",
                     Math.round(chance * 100.0D)).getString();
             color = GREEN;
@@ -222,6 +228,7 @@ public final class WudaoCharacterScreen extends Screen {
         int maxOffset = Math.max(0, entries.size() - visibleRows);
         scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
 
+        LearnedEntry hoveredEntry = null;
         for (int row = 0; row < visibleRows; row++) {
             int index = scrollOffset + row;
             if (index >= entries.size()) {
@@ -232,6 +239,7 @@ public final class WudaoCharacterScreen extends Screen {
                     && mouseY >= rowY - 2 && mouseY <= rowY + ROW_HEIGHT - 4;
             if (hover) {
                 graphics.fill(rx - 4, rowY - 2, px + panelW - 8, rowY + ROW_HEIGHT - 4, 0x338B5A1E);
+                hoveredEntry = entries.get(index);
             }
             renderEntry(graphics, entries.get(index), rx, rowY, rowWidth);
         }
@@ -240,6 +248,68 @@ public final class WudaoCharacterScreen extends Screen {
             graphics.drawString(font, Component.translatable("wudao.screen.character.scroll").getString(),
                     rx, py + panelH - 26, INK_SOFT, false);
         }
+        if (hoveredEntry != null) {
+            renderEntryTooltip(graphics, hoveredEntry, mouseX, mouseY);
+        }
+    }
+
+    private void renderEntryTooltip(GuiGraphics graphics, LearnedEntry entry, int mouseX, int mouseY) {
+        GongfaDefinition definition = entry.definition;
+        if (definition == null) {
+            return;
+        }
+        List<Component> lines = new ArrayList<>();
+        GongfaProficiency proficiency = GongfaProficiency.byIndex(entry.progress.proficiency());
+        lines.add(Component.translatable("wudao.tooltip.gongfa.header",
+                Component.translatable(definition.nameKey()),
+                definition.grade().displayName(), proficiency.displayName()));
+
+        MartialData martial = definition.martial();
+        if (martial != null) {
+            lines.add(Component.translatable("wudao.tooltip.martial.power",
+                    WudaoNumbers.format(martial.power())));
+            lines.add(Component.translatable("wudao.tooltip.martial.qi_cost",
+                    WudaoNumbers.format(martial.qiCost())));
+            lines.add(Component.translatable("wudao.tooltip.martial.cooldown",
+                    WudaoNumbers.format(martial.cooldown() / 20.0D)));
+            lines.add(Component.translatable("wudao.tooltip.martial.range",
+                    WudaoNumbers.format(martial.range())));
+            lines.add(Component.translatable("wudao.tooltip.martial.knockback",
+                    WudaoNumbers.format(martial.knockback())));
+            double current = 1.0D + entry.progress.proficiency() * martial.proficiencyPower();
+            lines.add(Component.translatable("wudao.tooltip.martial.current_multiplier",
+                    WudaoNumbers.format(current * 100.0D)));
+        } else {
+            lines.add(Component.translatable("wudao.tooltip.gongfa.current_bonus",
+                    proficiency.displayName()));
+            Map<String, Double> bonuses = definition.bonusFor(entry.progress.proficiency());
+            if (bonuses.isEmpty()) {
+                lines.add(Component.translatable("wudao.tooltip.gongfa.no_bonus"));
+            } else {
+                for (Map.Entry<String, Double> bonus : bonuses.entrySet()) {
+                    var attribute = GongfaBonuses.attribute(bonus.getKey());
+                    if (attribute == null) {
+                        continue;
+                    }
+                    lines.add(Component.literal("  ")
+                            .append(Component.translatable(attribute.value().getDescriptionId()))
+                            .append(Component.literal(" +" + WudaoNumbers.format(bonus.getValue()))));
+                }
+            }
+        }
+
+        if (entry.equipped) {
+            lines.add(Component.translatable("wudao.tooltip.gongfa.equipped"));
+        }
+        if (entry.selected) {
+            lines.add(Component.translatable("wudao.tooltip.gongfa.selected"));
+        }
+
+        List<FormattedCharSequence> wrapped = new ArrayList<>();
+        for (Component line : lines) {
+            wrapped.addAll(font.split(line, 240));
+        }
+        graphics.renderTooltip(font, wrapped, mouseX, mouseY);
     }
 
     private void renderEntry(GuiGraphics graphics, LearnedEntry entry, int x, int y, int rowWidth) {

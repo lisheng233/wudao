@@ -3,6 +3,7 @@ package com.lisheng.wudao.client;
 import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.init.ModAttachments;
+import com.lisheng.wudao.network.TrainerConsultPayload;
 import com.lisheng.wudao.network.TrainerLearnPayload;
 import com.lisheng.wudao.network.TrainerOfferPayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
@@ -132,15 +133,27 @@ public final class TrainerScreen extends Screen {
         }
 
         int thirdY = y + 22;
-        String cost = Component.translatable("wudao.screen.trainer.cost",
-                offer.experience(), offer.emeralds()).getString();
+        String cost = (learned
+                ? Component.translatable("wudao.screen.trainer.consult_cost",
+                offer.consultExperience(), offer.consultEmeralds())
+                : Component.translatable("wudao.screen.trainer.cost",
+                offer.experience(), offer.emeralds())).getString();
         graphics.drawString(font, cost, x, thirdY, LABEL, false);
 
         String action;
         int actionColor;
         if (learned) {
-            action = Component.translatable("wudao.screen.trainer.learned").getString();
-            actionColor = GREEN;
+            if (!offer.unlocked()) {
+                action = Component.translatable("wudao.screen.trainer.locked",
+                        offer.requiredFavor()).getString();
+                actionColor = 0xFFFF7777;
+            } else if (!offer.consultAvailable()) {
+                action = Component.translatable("wudao.screen.trainer.consult_used").getString();
+                actionColor = LOCKED;
+            } else {
+                action = Component.translatable("wudao.screen.trainer.consult").getString();
+                actionColor = GOLD;
+            }
         } else if (!offer.unlocked()) {
             action = Component.translatable("wudao.screen.trainer.locked", offer.requiredFavor()).getString();
             actionColor = 0xFFFF7777;
@@ -185,8 +198,13 @@ public final class TrainerScreen extends Screen {
             if (mouseX >= rx - 4 && mouseX <= px + panelW - 8
                     && mouseY >= rowY - 2 && mouseY <= rowY + ROW_HEIGHT - 4) {
                 Offer offer = entries.get(index);
-                if (offer.unlocked() && !data.getLearned().containsKey(offer.id())) {
-                    PacketDistributor.sendToServer(new TrainerLearnPayload(entityId, offer.id()));
+                boolean learned = data.getLearned().containsKey(offer.id());
+                if (offer.unlocked()) {
+                    if (learned && offer.consultAvailable()) {
+                        PacketDistributor.sendToServer(new TrainerConsultPayload(entityId, offer.id()));
+                    } else if (!learned) {
+                        PacketDistributor.sendToServer(new TrainerLearnPayload(entityId, offer.id()));
+                    }
                 }
                 return true;
             }
@@ -258,6 +276,18 @@ public final class TrainerScreen extends Screen {
 
         int requiredFavor() {
             return raw.requiredFavor();
+        }
+
+        int consultExperience() {
+            return raw.consultExperience();
+        }
+
+        int consultEmeralds() {
+            return raw.consultEmeralds();
+        }
+
+        boolean consultAvailable() {
+            return raw.consultAvailable();
         }
     }
 }

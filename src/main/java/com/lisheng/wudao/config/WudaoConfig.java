@@ -26,6 +26,11 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue MEDITATION_NEILI_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue CANCEL_MEDITATION_ON_MOVE;
     public static final ModConfigSpec.DoubleValue MEDITATION_MOVE_THRESHOLD;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MEDITATION_MAX_SECONDS;
+    public static final ModConfigSpec.IntValue MEDITATION_SEDIMENTATION_TICKS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> MEDITATION_INTERNAL_GRADE_MULTIPLIERS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> MEDITATION_INTERNAL_PROFICIENCY_MULTIPLIERS;
+    public static final ModConfigSpec.DoubleValue MEDITATION_INTERNAL_EXP_PER_SECOND;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_FAILURE_CULTIVATION_LOSS;
     public static final ModConfigSpec.IntValue BREAKTHROUGH_FAILURE_COOLDOWN_TICKS;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_NEILI_RATIO;
@@ -62,6 +67,12 @@ public final class WudaoConfig {
     public static final ModConfigSpec.IntValue PILL_RESISTANCE_FREE_USES;
     public static final ModConfigSpec.DoubleValue PILL_RESISTANCE_DECAY_PER_USE;
     public static final ModConfigSpec.DoubleValue PILL_RESISTANCE_MIN_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue PILL_CULTIVATION_INTERNAL_RATIO;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> TRAINING_DURABILITY;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> TRAINING_DAILY_LIMITS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> TRAINING_REGEN_TICKS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> TRAINING_REPAIR_AMOUNTS;
+    public static final ModConfigSpec.IntValue TRAINING_DURABILITY_LOSS;
     public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_TRAINING_GAIN;
     public static final ModConfigSpec.DoubleValue WEIGHTED_VEST_SPEED_PENALTY;
     public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_TRAINING_GAIN;
@@ -106,19 +117,39 @@ public final class WudaoConfig {
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
-        builder.comment("打坐与修炼").push("cultivation");
+        builder.comment("打坐与运功").push("cultivation");
         MEDITATION_CULTIVATION_PER_SECOND = builder
-                .comment("打坐时每秒获得的修为，最终再乘悟性与练功效率")
+                .comment("运功每秒获得的修为，最终再乘悟性、练功效率、内功品质与熟练度")
                 .defineInRange("meditationCultivationPerSecond", 5.0D, 0.0D, 100000.0D);
         MEDITATION_NEILI_MULTIPLIER = builder
-                .comment("打坐时的回灵倍率")
+                .comment("运功时的回灵倍率")
                 .defineInRange("meditationNeiliMultiplier", 3.0D, 1.0D, 100.0D);
         CANCEL_MEDITATION_ON_MOVE = builder
-                .comment("移动时是否中断打坐")
+                .comment("移动时是否中断运功")
                 .define("cancelMeditationOnMove", true);
         MEDITATION_MOVE_THRESHOLD = builder
-                .comment("判定为移动的最小距离（格）")
-                .defineInRange("meditationMoveThreshold", 0.05D, 0.001D, 1.0D);
+                .comment("运功允许的最大每 tick 位移（格，默认 0.01）")
+                .defineInRange("meditationMoveThreshold", 0.01D, 0.001D, 1.0D);
+        MEDITATION_MAX_SECONDS = builder
+                .comment("单次运功最长秒数，按内功熟练度 0~3 取对应值")
+                .defineList("maxSecondsByProficiency", List.of(120, 180, 240, 300),
+                        value -> value instanceof Integer seconds && seconds > 0);
+        MEDITATION_SEDIMENTATION_TICKS = builder
+                .comment("完整运功结束后的沉淀期（tick，默认 24000 即 1 游戏日）")
+                .defineInRange("sedimentationTicks", 24000, 0, 168000);
+        MEDITATION_INTERNAL_GRADE_MULTIPLIERS = builder
+                .comment("内功品阶对运功修为速率的倍率，按未入流~神话排列")
+                .defineList("internalGradeMultipliers",
+                        List.of(1.0D, 1.15D, 1.30D, 1.50D, 1.75D, 2.0D),
+                        value -> value instanceof Double multiplier && multiplier >= 0.0D);
+        MEDITATION_INTERNAL_PROFICIENCY_MULTIPLIERS = builder
+                .comment("内功熟练度对运功修为速率的倍率，按 0~3 排列")
+                .defineList("internalProficiencyMultipliers",
+                        List.of(1.0D, 1.15D, 1.30D, 1.50D),
+                        value -> value instanceof Double multiplier && multiplier >= 0.0D);
+        MEDITATION_INTERNAL_EXP_PER_SECOND = builder
+                .comment("运功每秒给予当前内功的熟练经验，再乘悟性与练功效率")
+                .defineInRange("internalExpPerSecond", 5.0D, 0.0D, 100000.0D);
         builder.pop();
 
         builder.comment("突破").push("breakthrough");
@@ -242,6 +273,25 @@ public final class WudaoConfig {
         ADVANCED_DUMMY_MULTIPLIER = builder
                 .comment("高级练功实体相对普通木人桩的经验倍率")
                 .defineInRange("advancedDummyMultiplier", 3.0D, 1.0D, 20.0D);
+        TRAINING_DURABILITY = builder
+                .comment("练功设施耐久上限，按木人桩/沙袋/高级练功桩排列")
+                .defineList("trainingDurability", List.of(80, 100, 500),
+                        value -> value instanceof Integer amount && amount > 0);
+        TRAINING_DAILY_LIMITS = builder
+                .comment("每个游戏日每名玩家的提升次数上限，按木人桩/沙袋/高级练功桩排列")
+                .defineList("trainingDailyLimits", List.of(30, 20, 50),
+                        value -> value instanceof Integer amount && amount >= 0);
+        TRAINING_REGEN_TICKS = builder
+                .comment("练功设施自然恢复 1 点耐久的间隔（tick），按木人桩/沙袋/高级练功桩排列")
+                .defineList("trainingRegenTicks", List.of(100, 100, 20),
+                        value -> value instanceof Integer ticks && ticks > 0);
+        TRAINING_REPAIR_AMOUNTS = builder
+                .comment("右键修复一次恢复的耐久，按木人桩/沙袋/高级练功桩排列")
+                .defineList("trainingRepairAmounts", List.of(20, 20, 50),
+                        value -> value instanceof Integer amount && amount > 0);
+        TRAINING_DURABILITY_LOSS = builder
+                .comment("每次成功练功消耗的设施耐久")
+                .defineInRange("trainingDurabilityLoss", 1, 1, 1000);
         builder.pop();
 
         builder.comment("丹药").push("pill");
@@ -260,6 +310,9 @@ public final class WudaoConfig {
         PILL_RESISTANCE_MIN_MULTIPLIER = builder
                 .comment("抗药性衰减后的最低效果倍率")
                 .defineInRange("resistanceMinMultiplier", 0.1D, 0.01D, 1.0D);
+        PILL_CULTIVATION_INTERNAL_RATIO = builder
+                .comment("培元丹增加修为时，按此比例同时增加当前内功熟练经验")
+                .defineInRange("cultivationInternalExpRatio", 0.6D, 0.0D, 100.0D);
         builder.pop();
 
         builder.comment("劲气护体与附着。修改后执行 /wudao reload 重新应用。")
@@ -271,16 +324,16 @@ public final class WudaoConfig {
                 .defineInRange("unlockStage", 11, 0, 35);
         JINQI_SHIELD_BASE_ABSORPTION = builder
                 .comment("每击基础抵消伤害")
-                .defineInRange("baseAbsorption", 4.0D, 0.0D, 10000.0D);
+                .defineInRange("baseAbsorption", 10.0D, 0.0D, 10000.0D);
         JINQI_SHIELD_ABSORPTION_PER_POWER = builder
                 .comment("每点劲气强度增加的抵消伤害")
-                .defineInRange("absorptionPerPower", 12.0D, 0.0D, 10000.0D);
+                .defineInRange("absorptionPerPower", 30.0D, 0.0D, 10000.0D);
         JINQI_SHIELD_QI_COST_PER_DAMAGE = builder
                 .comment("抵消 1 点伤害消耗的劲气（会按劲气强度折算）")
-                .defineInRange("qiCostPerDamage", 4.0D, 0.001D, 1000.0D);
+                .defineInRange("qiCostPerDamage", 5.0D, 0.001D, 1000.0D);
         JINQI_SHIELD_FULL_EFFECT_POWER = builder
                 .comment("护体击退抗性与着火减免达到满值的劲气强度")
-                .defineInRange("fullEffectPower", 1.30D, 1.01D, 10.0D);
+                .defineInRange("fullEffectPower", 2.00D, 1.01D, 10.0D);
         JINQI_SHIELD_KNOCKBACK_RESISTANCE_AT_FULL = builder
                 .comment("满效时的击退抗性")
                 .defineInRange("knockbackResistanceAtFull", 1.0D, 0.0D, 1.0D);
@@ -306,28 +359,28 @@ public final class WudaoConfig {
                 .defineInRange("unlockStage", 6, 0, 35);
         JINQI_INFUSION_DRAIN_FLAT_PER_SECOND = builder
                 .comment("每秒固定消耗劲气")
-                .defineInRange("drainFlatPerSecond", 0.5D, 0.0D, 100000.0D);
+                .defineInRange("drainFlatPerSecond", 1.0D, 0.0D, 100000.0D);
         JINQI_INFUSION_DRAIN_PERCENT_PER_SECOND = builder
                 .comment("每秒按劲气上限消耗的百分比")
-                .defineInRange("drainPercentPerSecond", 0.2D, 0.0D, 100.0D);
+                .defineInRange("drainPercentPerSecond", 0.35D, 0.0D, 100.0D);
         JINQI_INFUSION_BREAK_SPEED_PER_POWER = builder
                 .comment("每点劲气强度增加的挖掘速度倍率")
-                .defineInRange("breakSpeedPerPower", 2.0D, 0.0D, 100.0D);
+                .defineInRange("breakSpeedPerPower", 2.5D, 0.0D, 100.0D);
         JINQI_INFUSION_JUMP_STRENGTH_PER_POWER = builder
                 .comment("每点劲气强度增加的跳跃强度")
                 .defineInRange("jumpStrengthPerPower", 0.15D, 0.0D, 10.0D);
         JINQI_INFUSION_ATTACK_BASE_DAMAGE = builder
                 .comment("附着攻击的基础附伤")
-                .defineInRange("attackBaseDamage", 1.5D, 0.0D, 10000.0D);
+                .defineInRange("attackBaseDamage", 3.0D, 0.0D, 10000.0D);
         JINQI_INFUSION_ATTACK_DAMAGE_PER_POWER = builder
                 .comment("每点劲气强度增加的附伤")
-                .defineInRange("attackDamagePerPower", 12.0D, 0.0D, 10000.0D);
+                .defineInRange("attackDamagePerPower", 20.0D, 0.0D, 10000.0D);
         JINQI_INFUSION_ATTACK_QI_COST_BASE = builder
                 .comment("每次附着攻击的基础耗气")
-                .defineInRange("attackQiCostBase", 2.0D, 0.0D, 100000.0D);
+                .defineInRange("attackQiCostBase", 3.0D, 0.0D, 100000.0D);
         JINQI_INFUSION_ATTACK_QI_COST_PER_DAMAGE = builder
                 .comment("每点附伤额外消耗的劲气")
-                .defineInRange("attackQiCostPerDamage", 1.5D, 0.0D, 1000.0D);
+                .defineInRange("attackQiCostPerDamage", 2.0D, 0.0D, 1000.0D);
         JINQI_INFUSION_ARMOR_PENETRATION_PER_POWER = builder
                 .comment("每点劲气强度增加的破甲比例")
                 .defineInRange("armorPenetrationPerPower", 0.9D, 0.0D, 10.0D);
@@ -342,13 +395,13 @@ public final class WudaoConfig {
                 .defineInRange("blockReachBase", 0.5D, 0.0D, 100.0D);
         JINQI_INFUSION_BLOCK_REACH_PER_POWER = builder
                 .comment("每点劲气强度增加的方块触及")
-                .defineInRange("blockReachPerPower", 1.2D, 0.0D, 100.0D);
+                .defineInRange("blockReachPerPower", 0.8D, 0.0D, 100.0D);
         JINQI_INFUSION_ENTITY_REACH_BASE = builder
                 .comment("实体触及基础加成")
                 .defineInRange("entityReachBase", 0.35D, 0.0D, 100.0D);
         JINQI_INFUSION_ENTITY_REACH_PER_POWER = builder
                 .comment("每点劲气强度增加的实体触及")
-                .defineInRange("entityReachPerPower", 0.8D, 0.0D, 100.0D);
+                .defineInRange("entityReachPerPower", 0.6D, 0.0D, 100.0D);
         builder.pop();
 
         builder.comment("辟谷：抱丹后以劲气补饱食度，内罡后补饱和度").push("sustenance");

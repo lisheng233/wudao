@@ -1,0 +1,78 @@
+package com.lisheng.wudao.client;
+
+import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.attribute.WudaoAttributes;
+import com.lisheng.wudao.init.ModAttachments;
+import com.lisheng.wudao.player.PlayerWudaoData;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+
+public final class JinQiOverlayLayer
+        extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/effect/jinqi_overlay.png");
+
+    public JinQiOverlayLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+        super(parent);
+    }
+
+    @Override
+    public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
+                       AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
+                       float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (player.isInvisible()) {
+            return;
+        }
+        PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
+        if (data.getNeili() <= 0.0D) {
+            return;
+        }
+        PlayerModel<AbstractClientPlayer> model = getParentModel();
+        double power = Math.max(1.0D, WudaoAttributes.getNeiliPower(player));
+
+        if (data.isJinQiShieldActive()) {
+            float alpha = (float) Math.min(0.30D, 0.08D + (power - 1.0D) * 0.06D);
+            VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
+            int color = ((int) (alpha * 255.0F) << 24) | 0x66E0FF;
+            poseStack.pushPose();
+            poseStack.scale(1.02F, 1.02F, 1.02F);
+            renderPart(model.head, poseStack, consumer, packedLight, color);
+            renderPart(model.body, poseStack, consumer, packedLight, color);
+            renderPart(model.rightArm, poseStack, consumer, packedLight, color);
+            renderPart(model.leftArm, poseStack, consumer, packedLight, color);
+            renderPart(model.rightLeg, poseStack, consumer, packedLight, color);
+            renderPart(model.leftLeg, poseStack, consumer, packedLight, color);
+            poseStack.popPose();
+        }
+
+        if (data.isJinQiInfusionActive()) {
+            float alpha = (float) Math.min(0.50D, 0.18D + (power - 1.0D) * 0.08D);
+            VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
+            int color = ((int) (alpha * 255.0F) << 24) | 0xBA68C8;
+            poseStack.pushPose();
+            poseStack.scale(1.045F, 1.045F, 1.045F);
+            renderPart(model.rightArm, poseStack, consumer, packedLight, color);
+            renderPart(model.leftArm, poseStack, consumer, packedLight, color);
+            renderPart(model.rightSleeve, poseStack, consumer, packedLight, color);
+            renderPart(model.leftSleeve, poseStack, consumer, packedLight, color);
+            poseStack.popPose();
+        }
+    }
+
+    private static void renderPart(ModelPart part, PoseStack poseStack, VertexConsumer consumer,
+                                   int packedLight, int color) {
+        if (!part.visible) {
+            return;
+        }
+        part.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, color);
+    }
+}

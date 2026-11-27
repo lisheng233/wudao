@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.liuxing_gangyue.desc",
   "requirements": {
     "realm": 16,
-    "comprehension": 1.2
+    "comprehension": 1.45
   },
   "exp_rate": 1,
   "weapon": "ranged",

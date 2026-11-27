@@ -323,6 +323,11 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.MEDITATION_NEILI_MULTIPLIER,
                 WudaoConfig.CANCEL_MEDITATION_ON_MOVE,
                 WudaoConfig.MEDITATION_MOVE_THRESHOLD,
+                WudaoConfig.MEDITATION_MAX_SECONDS,
+                WudaoConfig.MEDITATION_SEDIMENTATION_TICKS,
+                WudaoConfig.MEDITATION_INTERNAL_GRADE_MULTIPLIERS,
+                WudaoConfig.MEDITATION_INTERNAL_PROFICIENCY_MULTIPLIERS,
+                WudaoConfig.MEDITATION_INTERNAL_EXP_PER_SECOND,
                 WudaoConfig.BREAKTHROUGH_FAILURE_CULTIVATION_LOSS,
                 WudaoConfig.BREAKTHROUGH_FAILURE_COOLDOWN_TICKS,
                 WudaoConfig.BREAKTHROUGH_NEILI_RATIO,
@@ -341,7 +346,8 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.PILL_RESISTANCE_WINDOW_TICKS,
                 WudaoConfig.PILL_RESISTANCE_FREE_USES,
                 WudaoConfig.PILL_RESISTANCE_DECAY_PER_USE,
-                WudaoConfig.PILL_RESISTANCE_MIN_MULTIPLIER)));
+                WudaoConfig.PILL_RESISTANCE_MIN_MULTIPLIER,
+                WudaoConfig.PILL_CULTIVATION_INTERNAL_RATIO)));
         tabs.add(new Tab("wudao.config.tab.npc", rows(
                 WudaoConfig.NPC_SPAWN_ENABLED,
                 WudaoConfig.NPC_SPAWN_INTERVAL_TICKS,
@@ -365,7 +371,12 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.WEIGHTED_VEST_SPEED_PENALTY,
                 WudaoConfig.WEIGHTED_LEGGINGS_TRAINING_GAIN,
                 WudaoConfig.WEIGHTED_LEGGINGS_SPEED_PENALTY,
-                WudaoConfig.ADVANCED_DUMMY_MULTIPLIER)));
+                WudaoConfig.ADVANCED_DUMMY_MULTIPLIER,
+                WudaoConfig.TRAINING_DURABILITY,
+                WudaoConfig.TRAINING_DAILY_LIMITS,
+                WudaoConfig.TRAINING_REGEN_TICKS,
+                WudaoConfig.TRAINING_REPAIR_AMOUNTS,
+                WudaoConfig.TRAINING_DURABILITY_LOSS)));
         tabs.add(new Tab("wudao.config.tab.jinqi", rows(
                 WudaoConfig.JINQI_SHIELD_UNLOCK_STAGE,
                 WudaoConfig.JINQI_SHIELD_BASE_ABSORPTION,

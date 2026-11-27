@@ -229,7 +229,7 @@ public final class GongfaService {
         return levels;
     }
 
-    public static void onMeditateTick(ServerPlayer player) {
+    public static void onMeditateSecond(ServerPlayer player) {
         PlayerWudaoData data = WudaoPlayerService.data(player);
         ResourceLocation id = data.getEquippedInternalId();
         if (id == null) {
@@ -239,39 +239,12 @@ public final class GongfaService {
         if (definition == null || definition.type() != GongfaType.INTERNAL) {
             return;
         }
-        double amount = definition.expRate() / 20.0D
+        double amount = WudaoConfig.MEDITATION_INTERNAL_EXP_PER_SECOND.get() * definition.expRate()
                 * WudaoAttributes.getComprehension(player)
                 * WudaoAttributes.getTrainingGain(player);
         if (amount > 0.0D) {
             addExp(player, id, amount);
         }
-    }
-
-    public static boolean onTrainingHit(ServerPlayer player, float amount) {
-        PlayerWudaoData data = WudaoPlayerService.data(player);
-        boolean trained = false;
-        double gain = amount * WudaoAttributes.getTrainingGain(player);
-
-        ResourceLocation external = data.getEquippedExternalId();
-        if (external != null && data.getLearned().containsKey(external)) {
-            GongfaDefinition definition = GongfaTable.get(external);
-            if (definition != null) {
-                addExp(player, external, gain * 2.0D * definition.expRate());
-                trained = true;
-            }
-        }
-        ResourceLocation selected = data.getSelectedMartialId();
-        if (selected != null && data.getLearned().containsKey(selected)) {
-            GongfaDefinition definition = GongfaTable.get(selected);
-            if (definition != null) {
-                addExp(player, selected, gain * 1.5D * definition.expRate());
-                trained = true;
-            }
-        }
-        if (!trained) {
-            message(player, "wudao.message.training.none");
-        }
-        return trained;
     }
 
     public static boolean onBath(ServerPlayer player, double amount) {

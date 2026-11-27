@@ -4,7 +4,11 @@ import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.attribute.ModAttributes;
 import com.lisheng.wudao.attribute.WudaoAttributes;
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.gongfa.BreakthroughChance;
+import com.lisheng.wudao.gongfa.GongfaDefinition;
+import com.lisheng.wudao.gongfa.GongfaProgress;
 import com.lisheng.wudao.gongfa.GongfaService;
+import com.lisheng.wudao.gongfa.GongfaTable;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.init.ModItems;
 import com.lisheng.wudao.jinqi.JinQiAbilityService;
@@ -23,6 +27,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 public final class WudaoPlayerService {
     private static final double EPSILON = 1.0E-6D;
@@ -169,6 +175,12 @@ public final class WudaoPlayerService {
             stopMeditation(player, data, false);
             return;
         }
+        if (data.getMeditationCooldown() > 0) {
+            int seconds = (int) Math.ceil(data.getMeditationCooldown() / 20.0D);
+            player.displayClientMessage(Component.translatable(
+                    "wudao.message.meditation.sedimentation", seconds), true);
+            return;
+        }
         if (!player.isPassenger()) {
             player.displayClientMessage(Component.translatable("wudao.message.meditation.must_sit"), true);
             return;
@@ -199,6 +211,9 @@ public final class WudaoPlayerService {
         if (data.getBathCooldown() > 0) {
             data.setBathCooldown(data.getBathCooldown() - 1);
         }
+        if (data.getMeditationCooldown() > 0) {
+            data.setMeditationCooldown(data.getMeditationCooldown() - 1);
+        }
 
         RealmDefinition definition = RealmTable.get(data.getRealmStage());
         data.setCultivationRequired(definition.breakthroughCultivation());
@@ -208,12 +223,8 @@ public final class WudaoPlayerService {
         if (data.isMeditating()) {
             regen *= WudaoConfig.MEDITATION_NEILI_MULTIPLIER.get();
         }
-        if (!data.isJinQiInfusionActive()) {
-            if (data.getNeili() < max) {
-                data.setNeili(Math.min(max, data.getNeili() + regen));
-            } else if (data.getNeili() > max) {
-                data.setNeili(max);
-            }
+        if (data.getNeili() < max) {
+            data.setNeili(Math.min(max, data.getNeili() + regen));
         } else if (data.getNeili() > max) {
             data.setNeili(max);
         }
@@ -224,14 +235,31 @@ public final class WudaoPlayerService {
                 stopMeditation(player, data, true);
             } else {
                 data.setMeditationTicks(data.getMeditationTicks() + 1);
+                ResourceLocation internalId = data.getEquippedInternalId();
+                GongfaDefinition internal = internalId == null ? null : GongfaTable.get(internalId);
+                GongfaProgress progress = internalId == null ? null : data.getLearned().get(internalId);
+                int proficiency = progress == null ? 0 : progress.proficiency();
+                double gradeMultiplier = internal == null ? 1.0D
+                        : listDouble(WudaoConfig.MEDITATION_INTERNAL_GRADE_MULTIPLIERS.get(),
+                        internal.grade().ordinal(), 1.0D);
+                double proficiencyMultiplier = listDouble(
+                        WudaoConfig.MEDITATION_INTERNAL_PROFICIENCY_MULTIPLIERS.get(),
+                        proficiency, 1.0D);
+
                 double required = definition.breakthroughCultivation();
                 if (required > 0.0D) {
                     double gain = WudaoConfig.MEDITATION_CULTIVATION_PER_SECOND.get() / 20.0D
                             * WudaoAttributes.getComprehension(player)
-                            * WudaoAttributes.getTrainingGain(player);
+                            * WudaoAttributes.getTrainingGain(player)
+                            * gradeMultiplier * proficiencyMultiplier;
                     data.setCultivation(Math.min(required, data.getCultivation() + gain));
                 }
-                GongfaService.onMeditateTick(player);
+                if (data.getMeditationTicks() % 20 == 0) {
+                    GongfaService.onMeditateSecond(player);
+                }
+                if (data.getMeditationTicks() >= meditationMaxTicks(proficiency)) {
+                    completeMeditation(player, data);
+                }
                 if (player.tickCount % 10 == 0 && player.level() instanceof ServerLevel level) {
                     level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0D, player.getZ(),
                             2, 0.35D, 0.4D, 0.35D, 0.01D);
@@ -275,10 +303,13 @@ public final class WudaoPlayerService {
             return;
         }
 
-        double chance = Math.min(0.99D, Math.max(0.01D,
-                breakthrough.chance()
-                        + Math.max(0.0D, WudaoAttributes.getComprehension(player) - 1.0D) * 0.02D
-                        + data.getBreakthroughBonus()));
+        ResourceLocation internalId = data.getEquippedInternalId();
+        GongfaDefinition internal = internalId == null ? null : GongfaTable.get(internalId);
+        GongfaProgress internalProgress = internalId == null ? null : data.getLearned().get(internalId);
+        int internalProficiency = internalProgress == null ? 0 : internalProgress.proficiency();
+        double chance = BreakthroughChance.compute(breakthrough.chance(),
+                WudaoAttributes.getComprehension(player), internal, internalProficiency,
+                data.getBreakthroughBonus());
         data.setBreakthroughBonus(0.0D);
 
         if (player.getRandom().nextDouble() < chance) {
@@ -363,6 +394,36 @@ public final class WudaoPlayerService {
                 ? "wudao.message.meditation.interrupted"
                 : "wudao.message.meditation.stop"), true);
         sync(player);
+    }
+
+    private static void completeMeditation(ServerPlayer player, PlayerWudaoData data) {
+        data.setMeditating(false);
+        data.setMeditationTicks(0);
+        data.setMeditationCooldown(WudaoConfig.MEDITATION_SEDIMENTATION_TICKS.get());
+        player.displayClientMessage(Component.translatable("wudao.message.meditation.complete",
+                (int) Math.ceil(WudaoConfig.MEDITATION_SEDIMENTATION_TICKS.get() / 20.0D)), false);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
+        sync(player);
+    }
+
+    private static int meditationMaxTicks(int proficiency) {
+        List<? extends Integer> values = WudaoConfig.MEDITATION_MAX_SECONDS.get();
+        if (values.isEmpty()) {
+            return 120 * 20;
+        }
+        int index = Math.max(0, Math.min(values.size() - 1, proficiency));
+        int seconds = values.get(index);
+        return Math.max(20, seconds * 20);
+    }
+
+    private static double listDouble(List<? extends Double> values, int index, double fallback) {
+        if (values.isEmpty()) {
+            return fallback;
+        }
+        int clamped = Math.max(0, Math.min(values.size() - 1, index));
+        Double value = values.get(clamped);
+        return value == null ? fallback : Math.max(0.0D, value);
     }
 
     private static void capCultivation(PlayerWudaoData data) {

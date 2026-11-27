@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.longxiang_zhenyu.desc",
   "requirements": {
     "realm": 31,
-    "comprehension": 1.45
+    "comprehension": 2.1
   },
   "exp_rate": 1.0,
   "prerequisite": "wudao:jingang_busui",

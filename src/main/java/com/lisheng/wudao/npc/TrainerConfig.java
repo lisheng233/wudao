@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaGrade;
+import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -49,6 +50,9 @@ public final class TrainerConfig {
     private static volatile double maxMarkup = 1.0D;
     private static volatile double learnFavorPerEmerald = 0.5D;
     private static volatile double learnFavorPerExperience = 0.01D;
+    private static volatile double consultCostMultiplier = 0.35D;
+    private static volatile double consultExpMultiplier = 2.0D;
+    private static volatile int consultDailyLimit = 1;
     private static volatile Map<GongfaGrade, Integer> gradeFavor = DEFAULT_GRADE_FAVOR;
     private static volatile List<Gift> gifts = DEFAULT_GIFTS;
     private static volatile List<TeachingQuota> teachingQuotas = DEFAULT_TEACHING_QUOTAS;
@@ -81,6 +85,29 @@ public final class TrainerConfig {
 
     public static int requiredFavor(GongfaGrade grade) {
         return Math.max(minFavorToTrade, gradeFavor(grade));
+    }
+
+    public static double consultCostMultiplier() {
+        return consultCostMultiplier;
+    }
+
+    public static double consultExpMultiplier() {
+        return consultExpMultiplier;
+    }
+
+    public static int consultDailyLimit() {
+        return consultDailyLimit;
+    }
+
+    public static GongfaDefinition.TeachCost consultCost(GongfaDefinition definition, int favor) {
+        double multiplier = Math.max(0.0D, consultCostMultiplier) * priceMultiplier(favor);
+        return new GongfaDefinition.TeachCost(
+                (int) Math.ceil(definition.teachCost().experience() * multiplier),
+                (int) Math.ceil(definition.teachCost().emeralds() * multiplier));
+    }
+
+    public static double consultExp(GongfaGrade grade) {
+        return GongfaProficiencyConfig.manualStudyExp(grade) * Math.max(0.0D, consultExpMultiplier);
     }
 
     public static int quotaFor(int realmStage, GongfaGrade grade) {
@@ -156,6 +183,9 @@ public final class TrainerConfig {
         maxMarkup = 1.0D;
         learnFavorPerEmerald = 0.5D;
         learnFavorPerExperience = 0.01D;
+        consultCostMultiplier = 0.35D;
+        consultExpMultiplier = 2.0D;
+        consultDailyLimit = 1;
         gradeFavor = DEFAULT_GRADE_FAVOR;
         gifts = DEFAULT_GIFTS;
         teachingQuotas = DEFAULT_TEACHING_QUOTAS;
@@ -181,6 +211,9 @@ public final class TrainerConfig {
         maxMarkup = Math.max(0.0D, getDouble(object, "max_markup", 1.0D));
         learnFavorPerEmerald = Math.max(0.0D, getDouble(object, "learn_favor_per_emerald", 0.5D));
         learnFavorPerExperience = Math.max(0.0D, getDouble(object, "learn_favor_per_experience", 0.01D));
+        consultCostMultiplier = Math.max(0.0D, getDouble(object, "consult_cost_multiplier", 0.35D));
+        consultExpMultiplier = Math.max(0.0D, getDouble(object, "consult_exp_multiplier", 2.0D));
+        consultDailyLimit = Math.max(0, getInt(object, "consult_daily_limit", 1));
 
         Map<GongfaGrade, Integer> loadedGradeFavor = new EnumMap<>(GongfaGrade.class);
         loadedGradeFavor.putAll(DEFAULT_GRADE_FAVOR);

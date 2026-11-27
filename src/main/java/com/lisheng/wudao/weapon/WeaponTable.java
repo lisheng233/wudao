@@ -21,7 +21,6 @@ public final class WeaponTable {
     public static final double VANILLA_ARROW_BASE_DAMAGE = 2.0D;
     public static final double VANILLA_BOW_FULL_DRAW_SPEED = 3.0D;
 
-    private static volatile Map<String, Double> multipliers = Map.of();
     private static volatile Map<String, Double> arrowVelocityMultipliers = Map.of();
     private static volatile Map<String, Double> durability = Map.of();
     private static volatile Map<String, Double> miningSpeed = Map.of();
@@ -34,11 +33,6 @@ public final class WeaponTable {
     private static volatile double rangedMinDrawPower = 0.9D;
 
     public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
-
-    public static double multiplier(WeaponTier tier) {
-        Double value = multipliers.get(tier.id());
-        return value != null ? value : tier.multiplier();
-    }
 
     public static double arrowVelocityMultiplier(WeaponTier tier) {
         Double value = arrowVelocityMultipliers.get(tier.id());
@@ -103,7 +97,6 @@ public final class WeaponTable {
 
     static void load(Map<ResourceLocation, JsonElement> resources) {
         JsonElement element = resources.get(WudaoMod.id("weapons"));
-        Map<String, Double> loadedMultipliers = new HashMap<>();
         Map<String, Double> loadedSpeeds = new HashMap<>();
         Map<String, Double> loadedDurability = new HashMap<>();
         Map<String, Double> loadedMiningSpeed = new HashMap<>();
@@ -130,7 +123,6 @@ public final class WeaponTable {
                     }
                     String id = idElement.getAsString();
                     put(object, "durability", id, loadedDurability);
-                    put(object, "multiplier", id, loadedMultipliers);
                     put(object, "arrow_velocity", id, loadedSpeeds);
                     put(object, "mining_speed", id, loadedMiningSpeed);
                     put(object, "attack_damage_bonus", id, loadedAttackBonus);
@@ -164,7 +156,6 @@ public final class WeaponTable {
             }
         }
 
-        multipliers = Map.copyOf(loadedMultipliers);
         arrowVelocityMultipliers = Map.copyOf(loadedSpeeds);
         durability = Map.copyOf(loadedDurability);
         miningSpeed = Map.copyOf(loadedMiningSpeed);
@@ -175,8 +166,8 @@ public final class WeaponTable {
         repairItems = Map.copyOf(loadedRepairItems);
         rangedCooldownMultiplier = loadedRangedCooldown;
         rangedMinDrawPower = loadedRangedDraw;
-        WudaoMod.LOGGER.info("已加载 {} 档兵器倍率、{} 档弓弩射速倍率与 {} 项修复材料",
-                loadedMultipliers.size(), loadedSpeeds.size(), loadedRepairItems.size());
+        WudaoMod.LOGGER.info("已加载 {} 档弓弩射速倍率与 {} 项修复材料",
+                loadedSpeeds.size(), loadedRepairItems.size());
     }
 
     private static void put(JsonObject object, String key, String id, Map<String, Double> target) {

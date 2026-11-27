@@ -13,9 +13,15 @@ import java.util.Map;
 public final class GongfaProficiencyConfig {
     private static final double DEFAULT_MANUAL_STUDY_BASE = 20.0D;
     private static final List<Double> FALLBACK = List.of(0.0D, 100.0D, 500.0D, 2000.0D);
+    private static final List<Double> DEFAULT_BREAKTHROUGH_GRADE =
+            List.of(0.0D, 0.02D, 0.04D, 0.07D, 0.10D, 0.14D);
+    private static final List<Double> DEFAULT_BREAKTHROUGH_PROFICIENCY =
+            List.of(0.0D, 0.03D, 0.06D, 0.10D);
     private static final Map<GongfaType, Map<GongfaGrade, List<Double>>> DEFAULTS = defaults();
     private static volatile Map<GongfaType, Map<GongfaGrade, List<Double>>> thresholds = DEFAULTS;
     private static volatile double manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
+    private static volatile List<Double> breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
+    private static volatile List<Double> breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
     private static volatile List<String> issues = List.of();
 
     public static List<Double> thresholds(GongfaType type, GongfaGrade grade) {
@@ -31,6 +37,23 @@ public final class GongfaProficiencyConfig {
         return manualStudyBase * (grade.ordinal() + 1);
     }
 
+    public static double breakthroughGradeBonus(GongfaGrade grade) {
+        return valueAt(breakthroughGrade, grade.ordinal(), 0.0D);
+    }
+
+    public static double breakthroughProficiencyBonus(int proficiency) {
+        return valueAt(breakthroughProficiency, proficiency, 0.0D);
+    }
+
+    private static double valueAt(List<Double> values, int index, double fallback) {
+        if (values.isEmpty()) {
+            return fallback;
+        }
+        int clamped = Math.max(0, Math.min(values.size() - 1, index));
+        Double value = values.get(clamped);
+        return value == null ? fallback : Math.max(0.0D, value);
+    }
+
     public static List<String> issues() {
         return issues;
     }
@@ -38,6 +61,8 @@ public final class GongfaProficiencyConfig {
     public static void reset() {
         thresholds = DEFAULTS;
         manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
+        breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
+        breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
         issues = List.of();
     }
 
@@ -46,6 +71,8 @@ public final class GongfaProficiencyConfig {
         if (element == null || !element.isJsonObject()) {
             thresholds = DEFAULTS;
             manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
+            breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
+            breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
             issues = List.of("熟练度阈值配置必须是 JSON 对象");
             return issues;
         }
@@ -60,6 +87,16 @@ public final class GongfaProficiencyConfig {
             } else {
                 problems.add("manual_study_base 必须是数字，已使用默认值");
             }
+        }
+        List<Double> loadedGradeBonus = DEFAULT_BREAKTHROUGH_GRADE;
+        List<Double> loadedProficiencyBonus = DEFAULT_BREAKTHROUGH_PROFICIENCY;
+        JsonElement breakthroughElement = root.get("breakthrough_bonus");
+        if (breakthroughElement != null && breakthroughElement.isJsonObject()) {
+            JsonObject breakthrough = breakthroughElement.getAsJsonObject();
+            loadedGradeBonus = parseBonusList(breakthrough.get("grade"), 6,
+                    "breakthrough_bonus.grade", problems, DEFAULT_BREAKTHROUGH_GRADE);
+            loadedProficiencyBonus = parseBonusList(breakthrough.get("proficiency"), 4,
+                    "breakthrough_bonus.proficiency", problems, DEFAULT_BREAKTHROUGH_PROFICIENCY);
         }
         for (GongfaType type : GongfaType.values()) {
             JsonElement typeElement = root.get(type.id());
@@ -83,6 +120,8 @@ public final class GongfaProficiencyConfig {
         }
         thresholds = freeze(loaded);
         manualStudyBase = loadedStudyBase;
+        breakthroughGrade = loadedGradeBonus;
+        breakthroughProficiency = loadedProficiencyBonus;
         issues = List.copyOf(problems);
         if (!issues.isEmpty()) {
             for (String issue : issues) {
@@ -128,6 +167,26 @@ public final class GongfaProficiencyConfig {
             }
         }
         return true;
+    }
+
+    private static List<Double> parseBonusList(JsonElement element, int length, String key,
+                                               List<String> problems, List<Double> fallback) {
+        if (element == null || !element.isJsonArray()) {
+            return fallback;
+        }
+        List<Double> values = new ArrayList<>(length);
+        for (JsonElement value : element.getAsJsonArray()) {
+            if (!value.isJsonPrimitive()) {
+                problems.add(key + " 含非数字项，已使用默认值");
+                return fallback;
+            }
+            values.add(Math.max(0.0D, value.getAsDouble()));
+        }
+        if (values.size() != length) {
+            problems.add(key + " 必须是 " + length + " 段，已使用默认值");
+            return fallback;
+        }
+        return List.copyOf(values);
     }
 
     private static Map<GongfaType, Map<GongfaGrade, List<Double>>> empty() {

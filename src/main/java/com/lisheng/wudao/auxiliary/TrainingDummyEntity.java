@@ -1,6 +1,9 @@
 package com.lisheng.wudao.auxiliary;
 
-import com.lisheng.wudao.gongfa.GongfaService;
+import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.martial.MartialSkillService;
+import com.lisheng.wudao.player.PlayerWudaoData;
+import com.lisheng.wudao.player.WudaoPlayerService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +20,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -32,15 +37,18 @@ public class TrainingDummyEntity extends Entity {
     private static final String TAG_VARIANT = "WudaoTrainingVariant";
     private static final String TAG_ANCHOR = "WudaoTrainingAnchor";
     private static final String TAG_STRUCTURE_DUMMY = "WudaoStructureDummy";
+    private static final String TAG_DURABILITY = "WudaoTrainingDurability";
 
     private final Map<UUID, Integer> lastHits = new HashMap<>();
     private BlockPos anchor = BlockPos.ZERO;
     private boolean frameAnchored;
     private boolean structureDummy;
+    private int durability;
 
     public TrainingDummyEntity(EntityType<? extends TrainingDummyEntity> type, Level level) {
         super(type, level);
         setNoGravity(true);
+        durability = getVariant().maxDurability();
     }
 
     @Override
@@ -73,10 +81,30 @@ public class TrainingDummyEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && tickCount % 20 == 0 && frameAnchored && !structureDummy
+        if (level().isClientSide) {
+            return;
+        }
+        if (tickCount % 20 == 0 && frameAnchored && !structureDummy
                 && !TrainingStructure.isComplete(level(), anchor, getVariant())) {
             discard();
+            return;
         }
+        int maxDurability = getVariant().maxDurability();
+        if (durability < maxDurability && tickCount % getVariant().regenTicks() == 0) {
+            durability++;
+        }
+    }
+
+    public int getDurability() {
+        return durability;
+    }
+
+    public int maxDurability() {
+        return getVariant().maxDurability();
+    }
+
+    public void resetDurability() {
+        durability = maxDurability();
     }
 
     @Override
@@ -109,7 +137,41 @@ public class TrainingDummyEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        TrainingStructure.Variant variant = getVariant();
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.isEmpty() && !variant.isRepairItem(stack)) {
+            return InteractionResult.PASS;
+        }
+        if (level().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(player instanceof ServerPlayer server)) {
+            return InteractionResult.PASS;
+        }
+        if (stack.isEmpty()) {
+            server.displayClientMessage(Component.translatable("wudao.message.training.durability",
+                    durability, variant.maxDurability()), true);
+            return InteractionResult.SUCCESS;
+        }
+        int max = variant.maxDurability();
+        if (durability >= max) {
+            server.displayClientMessage(Component.translatable("wudao.message.training.repair_full"), true);
+            return InteractionResult.SUCCESS;
+        }
+
+        int repaired = Math.min(variant.repairAmount(), max - durability);
+        durability += repaired;
+        if (!server.isCreative()) {
+            stack.shrink(1);
+        }
+        server.displayClientMessage(Component.translatable("wudao.message.training.repaired",
+                repaired, durability, max), true);
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                    getX(), getY() + 1.0D, getZ(), 8, 0.3D, 0.4D, 0.3D, 0.02D);
+        }
+        level().playSound(null, blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -121,6 +183,10 @@ public class TrainingDummyEntity extends Entity {
         if (level().isClientSide || player.distanceToSqr(this) > 64.0D) {
             return;
         }
+        if (durability <= 0) {
+            breakDummy(player);
+            return;
+        }
         int now = player.tickCount;
         int last = lastHits.getOrDefault(player.getUUID(), -100);
         if (now - last < 5) {
@@ -129,7 +195,32 @@ public class TrainingDummyEntity extends Entity {
         lastHits.put(player.getUUID(), now);
 
         TrainingStructure.Variant variant = getVariant();
-        GongfaService.onTrainingHit(player, variant.multiplier());
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        long day = level().getGameTime() / 24000L;
+        if (data.getTrainingDay() != day) {
+            data.setTrainingDay(day);
+            data.getTrainingCounts().clear();
+        }
+        int used = data.getTrainingCount(variant.id());
+        if (used >= variant.dailyLimit()) {
+            player.displayClientMessage(Component.translatable("wudao.message.training.daily_limit",
+                    variant.dailyLimit()), true);
+            return;
+        }
+
+        if (!MartialSkillService.trainAtDummy(player, variant.multiplier())) {
+            return;
+        }
+
+        data.incrementTrainingCount(variant.id());
+        data.setTrainingDay(day);
+        player.syncData(com.lisheng.wudao.init.ModAttachments.PLAYER_DATA);
+        durability = Math.max(0, durability - WudaoConfig.TRAINING_DURABILITY_LOSS.get());
+        if (durability <= 0) {
+            breakDummy(player);
+            return;
+        }
+
         if (level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
                     variant == TrainingStructure.Variant.ADVANCED
@@ -143,9 +234,21 @@ public class TrainingDummyEntity extends Entity {
                 variant == TrainingStructure.Variant.ADVANCED ? 1.4F : 1.0F);
     }
 
+    private void breakDummy(ServerPlayer player) {
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.POOF,
+                    getX(), getY() + 0.8D, getZ(), 16, 0.35D, 0.45D, 0.35D, 0.02D);
+        }
+        level().playSound(null, blockPosition(), SoundEvents.ITEM_BREAK,
+                SoundSource.BLOCKS, 0.9F, 0.8F);
+        player.displayClientMessage(Component.translatable("wudao.message.training.broken"), true);
+        discard();
+    }
+
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt(TAG_VARIANT, getVariant().ordinal());
+        tag.putInt(TAG_DURABILITY, durability);
         if (frameAnchored) {
             tag.putLong(TAG_ANCHOR, anchor.asLong());
         }
@@ -158,6 +261,9 @@ public class TrainingDummyEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         setVariant(TrainingStructure.Variant.byIndex(tag.getInt(TAG_VARIANT)));
         structureDummy = tag.getBoolean(TAG_STRUCTURE_DUMMY);
+        durability = tag.contains(TAG_DURABILITY)
+                ? Math.max(1, Math.min(maxDurability(), tag.getInt(TAG_DURABILITY)))
+                : maxDurability();
         if (tag.contains(TAG_ANCHOR) && !structureDummy && tag.getLong(TAG_ANCHOR) != 0L) {
             setAnchor(BlockPos.of(tag.getLong(TAG_ANCHOR)));
         }

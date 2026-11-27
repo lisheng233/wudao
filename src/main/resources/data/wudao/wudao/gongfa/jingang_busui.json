@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.jingang_busui.desc",
   "requirements": {
     "realm": 16,
-    "comprehension": 1.2
+    "comprehension": 1.22
   },
   "prerequisite": "wudao:duanti_jue",
   "exp_rate": 0.8,

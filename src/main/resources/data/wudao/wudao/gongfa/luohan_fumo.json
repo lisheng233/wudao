@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.luohan_fumo.desc",
   "requirements": {
     "realm": 21,
-    "comprehension": 1.3
+    "comprehension": 1.58
   },
   "exp_rate": 1.0,
   "prerequisite": "wudao:jingang_busui",

@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.liuyun_jian.desc",
   "requirements": {
     "realm": 1,
-    "comprehension": 1
+    "comprehension": 1.0
   },
   "exp_rate": 1,
   "weapon": "sword",

@@ -5,7 +5,7 @@
   "description_key": "gongfa.wudao.xisui_jing.desc",
   "requirements": {
     "realm": 31,
-    "comprehension": 1.4
+    "comprehension": 1.95
   },
   "exp_rate": 0.8,
   "bonuses": [
