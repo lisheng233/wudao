@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "first",
   "name_key": "gongfa.wudao.luohan_fumo",
+  "school": "body",
   "description_key": "gongfa.wudao.luohan_fumo.desc",
   "requirements": {
     "realm": 21,

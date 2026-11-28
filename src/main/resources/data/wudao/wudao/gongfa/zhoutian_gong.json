@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "top",
   "name_key": "gongfa.wudao.zhoutian_gong",
+  "school": "qi",
   "description_key": "gongfa.wudao.zhoutian_gong.desc",
   "requirements": {
     "realm": 26,

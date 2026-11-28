@@ -3,6 +3,7 @@ package com.lisheng.wudao.client;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.network.BreakthroughPayload;
 import com.lisheng.wudao.network.CastMartialSkillPayload;
+import com.lisheng.wudao.network.PlayerBlockPayload;
 import com.lisheng.wudao.network.ToggleJinQiAbilityPayload;
 import com.lisheng.wudao.network.ToggleMeditationPayload;
 import net.minecraft.client.Minecraft;
@@ -14,10 +15,26 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID, value = Dist.CLIENT)
 public final class WudaoClientEvents {
+    private static boolean blocking;
+    private static int blockSyncTicks;
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null) {
+        if (minecraft.player == null) {
+            blocking = false;
+            blockSyncTicks = 0;
+            return;
+        }
+        boolean wantBlock = minecraft.screen == null
+                && !minecraft.player.isSpectator()
+                && WudaoKeyMappings.BLOCK.isDown();
+        blockSyncTicks = wantBlock ? blockSyncTicks + 1 : 0;
+        if (wantBlock != blocking || (wantBlock && blockSyncTicks % 20 == 0)) {
+            blocking = wantBlock;
+            PacketDistributor.sendToServer(new PlayerBlockPayload(blocking));
+        }
+        if (minecraft.screen != null) {
             return;
         }
         while (WudaoKeyMappings.MEDITATE.consumeClick()) {

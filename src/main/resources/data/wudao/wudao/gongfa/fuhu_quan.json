@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.fuhu_quan",
+  "school": "fist",
   "description_key": "gongfa.wudao.fuhu_quan.desc",
   "requirements": {
     "realm": 6,

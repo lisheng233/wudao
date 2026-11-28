@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.sao_tui",
+  "school": "fist",
   "description_key": "gongfa.wudao.sao_tui.desc",
   "requirements": {
     "realm": 1,

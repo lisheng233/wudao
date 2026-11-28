@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "third",
   "name_key": "gongfa.wudao.tiebu_shan",
+  "school": "body",
   "description_key": "gongfa.wudao.tiebu_shan.desc",
   "requirements": {
     "realm": 6,

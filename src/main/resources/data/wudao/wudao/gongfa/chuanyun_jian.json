@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.chuanyun_jian",
+  "school": "bow",
   "description_key": "gongfa.wudao.chuanyun_jian.desc",
   "requirements": {
     "realm": 1,

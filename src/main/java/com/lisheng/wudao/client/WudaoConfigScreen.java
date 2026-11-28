@@ -348,6 +348,11 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.PILL_RESISTANCE_DECAY_PER_USE,
                 WudaoConfig.PILL_RESISTANCE_MIN_MULTIPLIER,
                 WudaoConfig.PILL_CULTIVATION_INTERNAL_RATIO)));
+        tabs.add(new Tab("wudao.config.tab.combat", rows(
+                WudaoConfig.BLOCK_DAMAGE_MULTIPLIER,
+                WudaoConfig.BLOCK_HUNGER_COST,
+                WudaoConfig.BLOCK_FRONT_DOT,
+                WudaoConfig.BLOCK_DAMAGE_TYPES)));
         tabs.add(new Tab("wudao.config.tab.npc", rows(
                 WudaoConfig.NPC_SPAWN_ENABLED,
                 WudaoConfig.NPC_SPAWN_INTERVAL_TICKS,
@@ -411,7 +416,18 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.JINQI_SUSTENANCE_SATURATION_PER_INTERVAL,
                 WudaoConfig.JINQI_SUSTENANCE_QI_COST_PER_FOOD,
                 WudaoConfig.JINQI_SUSTENANCE_QI_COST_PER_SATURATION,
-                WudaoConfig.JINQI_FLIGHT_UNLOCK_STAGE)));
+                WudaoConfig.JINQI_FLIGHT_UNLOCK_STAGE,
+                WudaoConfig.JINQI_FLIGHT_SPEED_MULTIPLIER)));
+        tabs.add(new Tab("wudao.config.tab.innate", rows(
+                WudaoConfig.INNATE_BREATH_UNLOCK_STAGE,
+                WudaoConfig.INNATE_BREATH_AIR_RATIO,
+                WudaoConfig.INNATE_BREATH_INTERVAL_TICKS,
+                WudaoConfig.INNATE_BREATH_AIR_PER_INTERVAL,
+                WudaoConfig.INNATE_BREATH_QI_COST,
+                WudaoConfig.INNATE_COLD_UNLOCK_STAGE,
+                WudaoConfig.INNATE_LAVA_CACTUS_UNLOCK_STAGE,
+                WudaoConfig.INNATE_POWDER_SNOW_UNLOCK_STAGE,
+                WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE)));
         tabs.add(new Tab("wudao.config.tab.attributes", attributeRows()));
         return List.copyOf(tabs);
     }
@@ -463,6 +479,12 @@ public final class WudaoConfigScreen extends Screen {
         rows.add(new ActionRow(Component.translatable("wudao.config.trainer.open"),
                 Component.translatable("wudao.config.gongfa.open"), null,
                 () -> open(WudaoConfigFiles.TRAINER_CONFIG)));
+        rows.add(new ActionRow(Component.translatable("wudao.config.schools.open"),
+                Component.translatable("wudao.config.gongfa.open"), null,
+                () -> open(WudaoConfigFiles.SCHOOLS_CONFIG)));
+        rows.add(new ActionRow(Component.translatable("wudao.config.bosses.open"),
+                Component.translatable("wudao.config.gongfa.open"), null,
+                () -> open(WudaoConfigFiles.BOSSES_CONFIG)));
         for (String key : RealmAttributeTable.KEYS) {
             rows.add(new AttributeRow(Component.translatable("wudao.screen.attribute." + key), key));
         }

@@ -1,0 +1,41 @@
+{
+  "type": "internal",
+  "grade": "second",
+  "school": "bow",
+  "name_key": "gongfa.wudao.lingxi_jue",
+  "description_key": "gongfa.wudao.lingxi_jue.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.45
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:guixi_gong",
+  "bonuses": [
+    {
+      "neili_max": 80,
+      "neili_regen": 0.4,
+      "comprehension": 0.02
+    },
+    {
+      "neili_max": 180,
+      "neili_regen": 0.9,
+      "comprehension": 0.04
+    },
+    {
+      "neili_max": 320,
+      "neili_regen": 1.5,
+      "comprehension": 0.06,
+      "training_gain": 0.03
+    },
+    {
+      "neili_max": 520,
+      "neili_regen": 2.2,
+      "comprehension": 0.1,
+      "training_gain": 0.05
+    }
+  ],
+  "teach_cost": {
+    "experience": 300,
+    "emeralds": 12
+  }
+}

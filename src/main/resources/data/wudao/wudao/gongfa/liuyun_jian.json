@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.liuyun_jian",
+  "school": "sword",
   "description_key": "gongfa.wudao.liuyun_jian.desc",
   "requirements": {
     "realm": 1,

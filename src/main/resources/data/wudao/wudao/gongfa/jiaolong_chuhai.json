@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.jiaolong_chuhai",
+  "school": "body",
   "description_key": "gongfa.wudao.jiaolong_chuhai.desc",
   "requirements": {
     "realm": 6,

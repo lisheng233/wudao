@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.pojia_jian",
+  "school": "bow",
   "description_key": "gongfa.wudao.pojia_jian.desc",
   "requirements": {
     "realm": 11,

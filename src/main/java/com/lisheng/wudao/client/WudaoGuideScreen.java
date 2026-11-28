@@ -42,7 +42,13 @@ public final class WudaoGuideScreen extends Screen {
                     "wudao.guide.page.8.body3", "wudao.guide.page.8.body4")),
             new Page("wudao.guide.page.9.title", List.of(
                     "wudao.guide.page.9.body1", "wudao.guide.page.9.body2",
-                    "wudao.guide.page.9.body3", "wudao.guide.page.9.body4"))
+                    "wudao.guide.page.9.body3", "wudao.guide.page.9.body4")),
+            new Page("wudao.guide.page.10.title", List.of(
+                    "wudao.guide.page.10.body1", "wudao.guide.page.10.body2",
+                    "wudao.guide.page.10.body3", "wudao.guide.page.10.body4")),
+            new Page("wudao.guide.page.11.title", List.of(
+                    "wudao.guide.page.11.body1", "wudao.guide.page.11.body2",
+                    "wudao.guide.page.11.body3"))
     );
 
     private int page;

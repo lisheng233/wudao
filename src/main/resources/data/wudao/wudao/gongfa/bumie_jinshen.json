@@ -1,0 +1,44 @@
+{
+  "type": "external",
+  "grade": "divine",
+  "school": "body",
+  "name_key": "gongfa.wudao.bumie_jinshen",
+  "description_key": "gongfa.wudao.bumie_jinshen.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 2.3
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:bawang_duanti",
+  "bonuses": [
+    {
+      "max_health": 30,
+      "armor": 4,
+      "armor_toughness": 2,
+      "knockback_resistance": 0.05
+    },
+    {
+      "max_health": 60,
+      "armor": 8,
+      "armor_toughness": 4,
+      "knockback_resistance": 0.1
+    },
+    {
+      "max_health": 100,
+      "armor": 14,
+      "armor_toughness": 8,
+      "knockback_resistance": 0.18
+    },
+    {
+      "max_health": 170,
+      "armor": 22,
+      "armor_toughness": 14,
+      "knockback_resistance": 0.3,
+      "attack_damage": 4
+    }
+  ],
+  "teach_cost": {
+    "experience": 2200,
+    "emeralds": 66
+  }
+}

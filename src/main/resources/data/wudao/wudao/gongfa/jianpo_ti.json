@@ -1,0 +1,39 @@
+{
+  "type": "external",
+  "grade": "second",
+  "school": "sword",
+  "name_key": "gongfa.wudao.jianpo_ti",
+  "description_key": "gongfa.wudao.jianpo_ti.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.35
+  },
+  "exp_rate": 0.9,
+  "prerequisite": "wudao:tongpi_tiegu",
+  "bonuses": [
+    {
+      "max_health": 8,
+      "armor": 2,
+      "attack_damage": 1
+    },
+    {
+      "max_health": 18,
+      "armor": 4,
+      "attack_damage": 2
+    },
+    {
+      "max_health": 30,
+      "armor": 7,
+      "attack_damage": 3
+    },
+    {
+      "max_health": 50,
+      "armor": 11,
+      "attack_damage": 5
+    }
+  ],
+  "teach_cost": {
+    "experience": 264,
+    "emeralds": 12
+  }
+}

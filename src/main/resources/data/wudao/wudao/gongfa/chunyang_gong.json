@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "second",
   "name_key": "gongfa.wudao.chunyang_gong",
+  "school": "qi",
   "description_key": "gongfa.wudao.chunyang_gong.desc",
   "requirements": {
     "realm": 11,

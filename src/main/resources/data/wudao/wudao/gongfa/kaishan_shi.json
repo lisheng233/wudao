@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.kaishan_shi",
+  "school": "body",
   "description_key": "gongfa.wudao.kaishan_shi.desc",
   "requirements": {
     "realm": 1,

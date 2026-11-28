@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "bosses": [
+    {
+      "id": "xuanming_laozu",
+      "name_key": "wudao.boss.xuanming_laozu",
+      "realm_stage": 35,
+      "attribute_multiplier": 2.0,
+      "health_regen_per_second": 1.0,
+      "skill_damage_multiplier": 0.8,
+      "projectile_speed": 2.5,
+      "skills": [
+        {
+          "id": "wudao:beng_quan",
+          "cooldown": 60
+        },
+        {
+          "id": "wudao:zhenyue_zhang",
+          "cooldown": 110
+        },
+        {
+          "id": "wudao:wanjian_guizong",
+          "cooldown": 140
+        },
+        {
+          "id": "wudao:liuxing_gangyue",
+          "cooldown": 90
+        },
+        {
+          "id": "wudao:jintian_sheri",
+          "cooldown": 180
+        }
+      ],
+      "loot_gongfa": [
+        "wudao:taiyi_wuji_jing",
+        "wudao:bumie_jinshen",
+        "wudao:hundun_yijian",
+        "wudao:jintian_sheri"
+      ],
+      "loot_emeralds": 24
+    }
+  ]
+}

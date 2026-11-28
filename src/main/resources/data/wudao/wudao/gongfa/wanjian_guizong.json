@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "top",
   "name_key": "gongfa.wudao.wanjian_guizong",
+  "school": "sword",
   "description_key": "gongfa.wudao.wanjian_guizong.desc",
   "requirements": {
     "realm": 26,

@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "third",
   "name_key": "gongfa.wudao.hunyuan_zhuang",
+  "school": "body",
   "description_key": "gongfa.wudao.hunyuan_zhuang.desc",
   "requirements": {
     "realm": 6,

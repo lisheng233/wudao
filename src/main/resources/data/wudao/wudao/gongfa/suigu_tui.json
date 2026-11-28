@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.suigu_tui",
+  "school": "fist",
   "description_key": "gongfa.wudao.suigu_tui.desc",
   "requirements": {
     "realm": 6,

@@ -16,6 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -24,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public final class JinQiAbilityService {
@@ -103,6 +107,7 @@ public final class JinQiAbilityService {
 
     public static void tick(ServerPlayer player, PlayerWudaoData data) {
         updateShieldModifiers(player, data);
+        tickInnate(player, data);
         tickSustenance(player, data);
         if (!data.isJinQiInfusionActive()) {
             updateInfusionModifiers(player, data);
@@ -126,6 +131,64 @@ public final class JinQiAbilityService {
 
         data.setNeili(Math.max(0.0D, data.getNeili() - cost));
         updateInfusionModifiers(player, data);
+    }
+
+    public static void tickInnatePre(ServerPlayer player) {
+        int stage = WudaoPlayerService.data(player).getRealmStage();
+        JinQiAbilityTable.Settings settings = JinQiAbilityTable.settings();
+        if (stage >= settings.innate().powderSnowUnlockStage()) {
+            player.setIsInPowderSnow(false);
+        }
+        if (stage >= settings.innate().coldUnlockStage()) {
+            player.setTicksFrozen(0);
+        }
+    }
+
+    private static void tickInnate(ServerPlayer player, PlayerWudaoData data) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        int stage = data.getRealmStage();
+        JinQiAbilityTable.Settings settings = JinQiAbilityTable.settings();
+        JinQiAbilityTable.Innate innate = settings.innate();
+        JinQiAbilityTable.Breath breath = settings.breath();
+
+        if (stage >= innate.powderSnowUnlockStage()) {
+            player.setIsInPowderSnow(false);
+        }
+        if (stage >= innate.coldUnlockStage()) {
+            player.setTicksFrozen(0);
+        }
+        if (stage >= breath.unlockStage()
+                && player.getAirSupply() < player.getMaxAirSupply() * breath.triggerAirRatio()
+                && player.tickCount % breath.intervalTicks() == 0
+                && data.getNeili() + EPSILON >= breath.qiCost()) {
+            data.setNeili(Math.max(0.0D, data.getNeili() - breath.qiCost()));
+            player.setAirSupply(Math.min(player.getMaxAirSupply(),
+                    player.getAirSupply() + breath.airPerInterval()));
+            sync(player);
+        }
+        if (stage >= innate.nightVisionUnlockStage() && player.tickCount % 200 == 0) {
+            MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+            if (current == null || current.getDuration() < 100) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0,
+                        true, false, false));
+            }
+        }
+    }
+
+    public static void cancelInnateImmuneDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        int stage = WudaoPlayerService.data(player).getRealmStage();
+        if (stage < JinQiAbilityTable.settings().innate().lavaCactusUnlockStage()) {
+            return;
+        }
+        if (event.getSource().is(DamageTypes.HOT_FLOOR)
+                || event.getSource().is(DamageTypes.CACTUS)) {
+            event.setCanceled(true);
+        }
     }
 
     public static void applyBreakSpeed(PlayerEvent.BreakSpeed event) {
@@ -246,7 +309,8 @@ public final class JinQiAbilityService {
 
     public static void applyFlight(ServerPlayer player) {
         int stage = WudaoPlayerService.data(player).getRealmStage();
-        boolean unlocked = stage >= JinQiAbilityTable.settings().flight().unlockStage();
+        JinQiAbilityTable.Flight flight = JinQiAbilityTable.settings().flight();
+        boolean unlocked = stage >= flight.unlockStage();
         boolean mayFly = unlocked || player.isCreative() || player.isSpectator();
         boolean changed = false;
         if (player.getAbilities().mayfly != mayFly) {
@@ -255,6 +319,18 @@ public final class JinQiAbilityService {
         }
         if (!mayFly && player.getAbilities().flying) {
             player.getAbilities().flying = false;
+            changed = true;
+        }
+        float targetSpeed;
+        if (unlocked) {
+            targetSpeed = (float) (player.getAbilities().getWalkingSpeed() * flight.speedMultiplier());
+        } else if (!player.isCreative() && !player.isSpectator()) {
+            targetSpeed = 0.05F;
+        } else {
+            targetSpeed = player.getAbilities().getFlyingSpeed();
+        }
+        if (Math.abs(player.getAbilities().getFlyingSpeed() - targetSpeed) > 1.0E-4F) {
+            player.getAbilities().setFlyingSpeed(targetSpeed);
             changed = true;
         }
         if (changed) {

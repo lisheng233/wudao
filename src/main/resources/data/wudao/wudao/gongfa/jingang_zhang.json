@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.jingang_zhang",
+  "school": "fist",
   "description_key": "gongfa.wudao.jingang_zhang.desc",
   "requirements": {
     "realm": 11,

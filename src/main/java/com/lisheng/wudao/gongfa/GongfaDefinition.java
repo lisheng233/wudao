@@ -13,19 +13,23 @@ public record GongfaDefinition(
         GongfaGrade grade,
         String nameKey,
         String descriptionKey,
+        String school,
         GongfaRequirements requirements,
         double expRate,
         TeachCost teachCost,
         @Nullable List<Double> proficiencyExp,
         List<Map<String, Double>> bonuses,
+        List<Double> comprehensionRequirements,
         @Nullable ResourceLocation prerequisite,
         @Nullable MartialData martial
 ) {
     public GongfaDefinition {
+        school = school == null ? "" : school.trim();
         if (proficiencyExp != null) {
             proficiencyExp = List.copyOf(proficiencyExp);
         }
         bonuses = bonuses.stream().map(Map::copyOf).toList();
+        comprehensionRequirements = List.copyOf(comprehensionRequirements);
     }
 
     public record GongfaRequirements(int realm, double comprehension) {
@@ -106,5 +110,13 @@ public record GongfaDefinition(
             return Map.of();
         }
         return bonuses.get(proficiency);
+    }
+
+    public double comprehensionForLevel(int level) {
+        if (comprehensionRequirements.isEmpty()) {
+            return requirements.comprehension();
+        }
+        int index = Math.max(0, Math.min(comprehensionRequirements.size() - 1, level));
+        return comprehensionRequirements.get(index);
     }
 }

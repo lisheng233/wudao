@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.hengsao_qianjun",
+  "school": "body",
   "description_key": "gongfa.wudao.hengsao_qianjun.desc",
   "requirements": {
     "realm": 6,

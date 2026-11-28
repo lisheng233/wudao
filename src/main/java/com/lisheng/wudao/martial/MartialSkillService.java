@@ -274,7 +274,7 @@ public final class MartialSkillService {
     private static boolean projectile(ServerPlayer player, double damage, ItemStack weapon,
                                       ItemStack ammo, float drawPower) {
         WeaponTier tier = weaponTier(weapon);
-        double speed = Math.max(0.1D, WeaponTable.rangedShotSpeed(tier, drawPower));
+        double speed = WeaponTable.capArrowSpeed(WeaponTable.rangedShotSpeed(tier, drawPower));
         Arrow arrow = new Arrow(player.level(), player, ammo.copyWithCount(1), weapon.copy());
         arrow.setBaseDamage(damage / speed);
         arrow.setCritArrow(false);

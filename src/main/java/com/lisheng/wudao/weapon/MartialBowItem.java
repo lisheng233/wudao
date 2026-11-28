@@ -50,9 +50,12 @@ public class MartialBowItem extends BowItem implements MartialWeapon {
     @Override
     protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float velocity,
                                    float inaccuracy, float angle, @Nullable LivingEntity target) {
-        float arrowSpeed = velocity * (float) WeaponTable.arrowVelocityMultiplier(tier);
-        super.shootProjectile(shooter, projectile, index, arrowSpeed, inaccuracy, angle, target);
+        double intendedSpeed = velocity * WeaponTable.arrowVelocityMultiplier(tier);
+        double cappedSpeed = WeaponTable.capArrowSpeed(intendedSpeed);
+        super.shootProjectile(shooter, projectile, index, (float) cappedSpeed, inaccuracy, angle, target);
         if (projectile instanceof AbstractArrow arrow) {
+            arrow.setBaseDamage(WeaponTable.VANILLA_ARROW_BASE_DAMAGE
+                    * intendedSpeed / cappedSpeed);
             arrow.setCritArrow(false);
         }
     }

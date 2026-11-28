@@ -25,13 +25,24 @@ public final class MartialIds {
     public static final ResourceLocation JIAOLONG_CHUHAI = WudaoMod.id("jiaolong_chuhai");
     public static final ResourceLocation BENGSHAN_CHUI = WudaoMod.id("bengshan_chui");
 
+    private static final ResourceLocation FUHU_QUAN = WudaoMod.id("fuhu_quan");
+    private static final ResourceLocation SUIGU_TUI = WudaoMod.id("suigu_tui");
+    private static final ResourceLocation TIESHAN_KAO = WudaoMod.id("tieshan_kao");
+    private static final ResourceLocation JINGANG_ZHANG = WudaoMod.id("jingang_zhang");
+    private static final ResourceLocation ZHENYUE_ZHANG = WudaoMod.id("zhenyue_zhang");
+    private static final ResourceLocation HUNDUN_YIJIAN = WudaoMod.id("hundun_yijian");
+    private static final ResourceLocation JINTIAN_SHERI = WudaoMod.id("jintian_sheri");
+    private static final ResourceLocation LONGXIANG_BANRUO_ZHANG =
+            WudaoMod.id("longxiang_banruo_zhang");
+
     public static final List<ResourceLocation> BUILTIN = List.of(
-            BENG_QUAN, SAO_TUI, CUN_JIN, TAIJI_TUI,
+            BENG_QUAN, SAO_TUI, CUN_JIN, TAIJI_TUI, FUHU_QUAN, SUIGU_TUI,
+            TIESHAN_KAO, JINGANG_ZHANG, ZHENYUE_ZHANG,
             KAISHAN_SHI, HENGSAO_QIANJUN, XUANFENG_ZHAN, PISHAN_FU,
             LIUYUN_JIAN, XUNLEI_CI, ZHUIFENG_JIAN, WANJIAN_GUIZONG,
             CHUANYUN_JIAN, LIANZHU_JIAN, POJIA_JIAN, LIUXING_GANGYUE,
-            JIAOLONG_CHUHAI, BENGSHAN_CHUI
-    );
+            JIAOLONG_CHUHAI, BENGSHAN_CHUI, HUNDUN_YIJIAN, JINTIAN_SHERI,
+            LONGXIANG_BANRUO_ZHANG);
 
     private MartialIds() {
     }

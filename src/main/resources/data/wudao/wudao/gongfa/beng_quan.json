@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.beng_quan",
+  "school": "fist",
   "description_key": "gongfa.wudao.beng_quan.desc",
   "requirements": {
     "realm": 1,

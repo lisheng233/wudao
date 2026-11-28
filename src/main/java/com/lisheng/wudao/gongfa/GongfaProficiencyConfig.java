@@ -17,11 +17,21 @@ public final class GongfaProficiencyConfig {
             List.of(0.0D, 0.02D, 0.04D, 0.07D, 0.10D, 0.14D);
     private static final List<Double> DEFAULT_BREAKTHROUGH_PROFICIENCY =
             List.of(0.0D, 0.03D, 0.06D, 0.10D);
+    private static final List<Double> DEFAULT_COMPREHENSION_INTERNAL =
+            List.of(0.0D, 0.06D, 0.14D, 0.25D);
+    private static final List<Double> DEFAULT_COMPREHENSION_MARTIAL =
+            List.of(0.0D, 0.05D, 0.12D, 0.22D);
+    private static final double DEFAULT_LEARNING_PER_COMPREHENSION = 10.0D;
+    private static final double DEFAULT_LEARNING_OFFSET = -8.0D;
     private static final Map<GongfaType, Map<GongfaGrade, List<Double>>> DEFAULTS = defaults();
     private static volatile Map<GongfaType, Map<GongfaGrade, List<Double>>> thresholds = DEFAULTS;
     private static volatile double manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
     private static volatile List<Double> breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
     private static volatile List<Double> breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
+    private static volatile List<Double> comprehensionInternal = DEFAULT_COMPREHENSION_INTERNAL;
+    private static volatile List<Double> comprehensionMartial = DEFAULT_COMPREHENSION_MARTIAL;
+    private static volatile double learningPerComprehension = DEFAULT_LEARNING_PER_COMPREHENSION;
+    private static volatile double learningOffset = DEFAULT_LEARNING_OFFSET;
     private static volatile List<String> issues = List.of();
 
     public static List<Double> thresholds(GongfaType type, GongfaGrade grade) {
@@ -45,6 +55,34 @@ public final class GongfaProficiencyConfig {
         return valueAt(breakthroughProficiency, proficiency, 0.0D);
     }
 
+    public static double proficiencyComprehensionBonus(GongfaType type, int targetLevel) {
+        if (type == GongfaType.EXTERNAL) {
+            return 0.0D;
+        }
+        List<Double> values = type == GongfaType.INTERNAL ? comprehensionInternal : comprehensionMartial;
+        return valueAt(values, targetLevel, 0.0D);
+    }
+
+    public static List<Double> comprehensionRequirements(GongfaType type, double base) {
+        if (type == GongfaType.EXTERNAL) {
+            return List.of(0.0D, 0.0D, 0.0D, 0.0D);
+        }
+        List<Double> values = type == GongfaType.INTERNAL ? comprehensionInternal : comprehensionMartial;
+        List<Double> result = new ArrayList<>(4);
+        for (int i = 0; i < 4; i++) {
+            result.add(Math.max(0.0D, base + valueAt(values, i, 0.0D)));
+        }
+        return List.copyOf(result);
+    }
+
+    public static int learningLimit(double comprehension) {
+        double value = comprehension * learningPerComprehension + learningOffset;
+        if (!Double.isFinite(value) || value <= 0.0D) {
+            return 0;
+        }
+        return (int) Math.floor(value);
+    }
+
     private static double valueAt(List<Double> values, int index, double fallback) {
         if (values.isEmpty()) {
             return fallback;
@@ -63,6 +101,10 @@ public final class GongfaProficiencyConfig {
         manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
         breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
         breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
+        comprehensionInternal = DEFAULT_COMPREHENSION_INTERNAL;
+        comprehensionMartial = DEFAULT_COMPREHENSION_MARTIAL;
+        learningPerComprehension = DEFAULT_LEARNING_PER_COMPREHENSION;
+        learningOffset = DEFAULT_LEARNING_OFFSET;
         issues = List.of();
     }
 
@@ -73,6 +115,10 @@ public final class GongfaProficiencyConfig {
             manualStudyBase = DEFAULT_MANUAL_STUDY_BASE;
             breakthroughGrade = DEFAULT_BREAKTHROUGH_GRADE;
             breakthroughProficiency = DEFAULT_BREAKTHROUGH_PROFICIENCY;
+            comprehensionInternal = DEFAULT_COMPREHENSION_INTERNAL;
+            comprehensionMartial = DEFAULT_COMPREHENSION_MARTIAL;
+            learningPerComprehension = DEFAULT_LEARNING_PER_COMPREHENSION;
+            learningOffset = DEFAULT_LEARNING_OFFSET;
             issues = List.of("熟练度阈值配置必须是 JSON 对象");
             return issues;
         }
@@ -98,6 +144,36 @@ public final class GongfaProficiencyConfig {
             loadedProficiencyBonus = parseBonusList(breakthrough.get("proficiency"), 4,
                     "breakthrough_bonus.proficiency", problems, DEFAULT_BREAKTHROUGH_PROFICIENCY);
         }
+
+        List<Double> loadedComprehensionInternal = DEFAULT_COMPREHENSION_INTERNAL;
+        List<Double> loadedComprehensionMartial = DEFAULT_COMPREHENSION_MARTIAL;
+        JsonElement comprehensionElement = root.get("proficiency_comprehension");
+        if (comprehensionElement != null && comprehensionElement.isJsonObject()) {
+            JsonObject comprehension = comprehensionElement.getAsJsonObject();
+            loadedComprehensionInternal = parseBonusList(comprehension.get("internal"), 4,
+                    "proficiency_comprehension.internal", problems, DEFAULT_COMPREHENSION_INTERNAL);
+            loadedComprehensionMartial = parseBonusList(comprehension.get("martial"), 4,
+                    "proficiency_comprehension.martial", problems, DEFAULT_COMPREHENSION_MARTIAL);
+        }
+
+        double loadedLearningPer = DEFAULT_LEARNING_PER_COMPREHENSION;
+        double loadedLearningOffset = DEFAULT_LEARNING_OFFSET;
+        JsonElement learningElement = root.get("learning_limit");
+        if (learningElement != null && learningElement.isJsonObject()) {
+            JsonObject learning = learningElement.getAsJsonObject();
+            JsonElement per = learning.get("per_comprehension");
+            if (per != null && per.isJsonPrimitive()) {
+                loadedLearningPer = Math.max(0.0D, per.getAsDouble());
+            } else {
+                problems.add("learning_limit.per_comprehension 必须是数字，已使用默认值");
+            }
+            JsonElement offset = learning.get("offset");
+            if (offset != null && offset.isJsonPrimitive()) {
+                loadedLearningOffset = offset.getAsDouble();
+            } else {
+                problems.add("learning_limit.offset 必须是数字，已使用默认值");
+            }
+        }
         for (GongfaType type : GongfaType.values()) {
             JsonElement typeElement = root.get(type.id());
             Map<GongfaGrade, List<Double>> typeDefaults = DEFAULTS.get(type);
@@ -122,6 +198,10 @@ public final class GongfaProficiencyConfig {
         manualStudyBase = loadedStudyBase;
         breakthroughGrade = loadedGradeBonus;
         breakthroughProficiency = loadedProficiencyBonus;
+        comprehensionInternal = loadedComprehensionInternal;
+        comprehensionMartial = loadedComprehensionMartial;
+        learningPerComprehension = loadedLearningPer;
+        learningOffset = loadedLearningOffset;
         issues = List.copyOf(problems);
         if (!issues.isEmpty()) {
             for (String issue : issues) {

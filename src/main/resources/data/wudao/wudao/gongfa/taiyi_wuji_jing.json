@@ -1,0 +1,45 @@
+{
+  "type": "internal",
+  "grade": "divine",
+  "school": "qi",
+  "name_key": "gongfa.wudao.taiyi_wuji_jing",
+  "description_key": "gongfa.wudao.taiyi_wuji_jing.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 2.35
+  },
+  "exp_rate": 1.2,
+  "prerequisite": "wudao:taixu_zhenjing",
+  "bonuses": [
+    {
+      "neili_max": 200,
+      "neili_regen": 1.0,
+      "neili_power": 0.05,
+      "comprehension": 0.03
+    },
+    {
+      "neili_max": 500,
+      "neili_regen": 2.5,
+      "neili_power": 0.12,
+      "comprehension": 0.06
+    },
+    {
+      "neili_max": 900,
+      "neili_regen": 4.0,
+      "neili_power": 0.2,
+      "comprehension": 0.1,
+      "training_gain": 0.05
+    },
+    {
+      "neili_max": 1500,
+      "neili_regen": 6.0,
+      "neili_power": 0.32,
+      "comprehension": 0.16,
+      "training_gain": 0.1
+    }
+  ],
+  "teach_cost": {
+    "experience": 2400,
+    "emeralds": 72
+  }
+}

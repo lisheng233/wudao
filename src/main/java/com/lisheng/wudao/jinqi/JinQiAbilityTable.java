@@ -35,10 +35,19 @@ public final class JinQiAbilityTable {
                              double qiCostPerFood, double qiCostPerSaturation) {
     }
 
-    public record Flight(int unlockStage) {
+    public record Flight(int unlockStage, double speedMultiplier) {
     }
 
-    public record Settings(Shield shield, Infusion infusion, Sustenance sustenance, Flight flight) {
+    public record Breath(int unlockStage, double triggerAirRatio, int intervalTicks,
+                         int airPerInterval, double qiCost) {
+    }
+
+    public record Innate(int coldUnlockStage, int lavaCactusUnlockStage,
+                         int powderSnowUnlockStage, int nightVisionUnlockStage) {
+    }
+
+    public record Settings(Shield shield, Infusion infusion, Sustenance sustenance,
+                           Flight flight, Breath breath, Innate innate) {
     }
 
     private static volatile List<? extends String> excludedSource = List.of();
@@ -81,7 +90,19 @@ public final class JinQiAbilityTable {
                         WudaoConfig.JINQI_SUSTENANCE_SATURATION_PER_INTERVAL.get(),
                         WudaoConfig.JINQI_SUSTENANCE_QI_COST_PER_FOOD.get(),
                         WudaoConfig.JINQI_SUSTENANCE_QI_COST_PER_SATURATION.get()),
-                new Flight(WudaoConfig.JINQI_FLIGHT_UNLOCK_STAGE.get()));
+                new Flight(WudaoConfig.JINQI_FLIGHT_UNLOCK_STAGE.get(),
+                        WudaoConfig.JINQI_FLIGHT_SPEED_MULTIPLIER.get()),
+                new Breath(
+                        WudaoConfig.INNATE_BREATH_UNLOCK_STAGE.get(),
+                        WudaoConfig.INNATE_BREATH_AIR_RATIO.get(),
+                        WudaoConfig.INNATE_BREATH_INTERVAL_TICKS.get(),
+                        WudaoConfig.INNATE_BREATH_AIR_PER_INTERVAL.get(),
+                        WudaoConfig.INNATE_BREATH_QI_COST.get()),
+                new Innate(
+                        WudaoConfig.INNATE_COLD_UNLOCK_STAGE.get(),
+                        WudaoConfig.INNATE_LAVA_CACTUS_UNLOCK_STAGE.get(),
+                        WudaoConfig.INNATE_POWDER_SNOW_UNLOCK_STAGE.get(),
+                        WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE.get()));
     }
 
     public static boolean isExcluded(DamageSource source) {
@@ -100,6 +121,8 @@ public final class JinQiAbilityTable {
         Infusion infusion = snapshot.infusion();
         Sustenance sustenance = snapshot.sustenance();
         Flight flight = snapshot.flight();
+        Breath breath = snapshot.breath();
+        Innate innate = snapshot.innate();
 
         checkStage(issues, "劲气护体", shield.unlockStage());
         checkStage(issues, "劲气附着", infusion.unlockStage());
@@ -107,6 +130,12 @@ public final class JinQiAbilityTable {
         checkStage(issues, "辟谷", sustenance.foodUnlockStage());
         checkStage(issues, "补充饱和度", sustenance.saturationUnlockStage());
         checkStage(issues, "飞行", flight.unlockStage());
+        checkStage(issues, "以气补氧", breath.unlockStage());
+        checkStage(issues, "极寒免疫", innate.coldUnlockStage());
+        checkStage(issues, "岩浆/仙人掌免疫", innate.lavaCactusUnlockStage());
+        checkStage(issues, "踏雪无痕", innate.powderSnowUnlockStage());
+        checkStage(issues, "夜视", innate.nightVisionUnlockStage());
+        checkNonNegative(issues, "飞行速度倍率", flight.speedMultiplier());
         checkNonNegative(issues, "劲气护体基础抵消", shield.baseAbsorption());
         checkNonNegative(issues, "劲气护体强度系数", shield.absorptionPerPower());
         checkNonNegative(issues, "劲气护体耗气", shield.qiCostPerDamage());
@@ -128,6 +157,14 @@ public final class JinQiAbilityTable {
         if (sustenance.intervalTicks() <= 0) {
             issues.add("辟谷间隔必须大于 0");
         }
+        if (breath.triggerAirRatio() <= 0.0D || breath.triggerAirRatio() > 1.0D) {
+            issues.add("以气补氧触发比例必须在 0~1 之间");
+        }
+        if (breath.intervalTicks() <= 0) {
+            issues.add("以气补氧间隔必须大于 0");
+        }
+        checkNonNegative(issues, "以气补氧量", breath.airPerInterval());
+        checkNonNegative(issues, "以气补氧耗气", breath.qiCost());
         checkNonNegative(issues, "劲气附着耗气", infusion.drainFlatPerSecond());
         checkNonNegative(issues, "劲气附着百分比耗气", infusion.drainPercentPerSecond());
         checkNonNegative(issues, "劲气附着挖掘", infusion.breakSpeedPerPower());

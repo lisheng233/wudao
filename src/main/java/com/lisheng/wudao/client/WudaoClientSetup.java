@@ -5,6 +5,7 @@ import com.lisheng.wudao.init.ModEntities;
 import com.lisheng.wudao.init.ModItems;
 import com.lisheng.wudao.init.ModMenus;
 import com.lisheng.wudao.npc.BanditEntity;
+import com.lisheng.wudao.npc.BossEntity;
 import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.npc.WandererEntity;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -33,6 +34,8 @@ public final class WudaoClientSetup {
             ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/entity/npc/trainer.png");
     private static final ResourceLocation BANDIT =
             ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/entity/npc/bandit.png");
+    private static final ResourceLocation BOSS =
+            ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/entity/npc/boss_xuanming.png");
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
@@ -85,6 +88,8 @@ public final class WudaoClientSetup {
                 context -> new MartialArtistRenderer<TrainerEntity>(context, TRAINER));
         event.registerEntityRenderer(ModEntities.BANDIT.get(),
                 context -> new MartialArtistRenderer<BanditEntity>(context, BANDIT));
+        event.registerEntityRenderer(ModEntities.BOSS.get(),
+                context -> new BossRenderer(context, BOSS));
         event.registerEntityRenderer(ModEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
     }
 

@@ -1,7 +1,6 @@
 package com.lisheng.wudao.gongfa;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -20,7 +19,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,11 +33,6 @@ import java.util.TreeMap;
 import java.util.stream.Stream;
 
 public final class GongfaTable {
-    private static final Gson GSON = new GsonBuilder()
-            .setPrettyPrinting()
-            .disableHtmlEscaping()
-            .create();
-
     private static volatile Map<ResourceLocation, JsonElement> dataPackResources = Map.of();
     private static volatile Map<ResourceLocation, GongfaDefinition> definitions = Map.of();
     private static volatile List<String> configIssues = List.of();
@@ -135,12 +128,10 @@ public final class GongfaTable {
 
     static void load(Map<ResourceLocation, JsonElement> resources) {
         dataPackResources = Map.copyOf(resources);
-        exportMissingDefinitions(resources);
         rebuild();
     }
 
     public static List<String> reloadConfig() {
-        exportMissingDefinitions(dataPackResources);
         return rebuild();
     }
 
@@ -168,6 +159,7 @@ public final class GongfaTable {
         List<String> issues = new ArrayList<>();
         int overrides = 0;
         int custom = 0;
+        int ignoredBuiltins = 0;
         if (Files.notExists(WudaoConfigFiles.GONGFA_DIR)) {
             try {
                 Files.createDirectories(WudaoConfigFiles.GONGFA_DIR);
@@ -220,6 +212,10 @@ public final class GongfaTable {
                     continue;
                 }
                 if (loaded.containsKey(id)) {
+                    if (!getBoolean(object, "override", false)) {
+                        ignoredBuiltins++;
+                        continue;
+                    }
                     overrides++;
                 } else {
                     custom++;
@@ -230,52 +226,16 @@ public final class GongfaTable {
 
         definitions = Collections.unmodifiableMap(loaded);
         configIssues = List.copyOf(issues);
-        WudaoMod.LOGGER.info("已加载 {} 部功法（数据包 {}，配置覆盖 {}，配置新增 {}，失败 {}）",
-                loaded.size(), dataPackCount, overrides, custom, failures);
+        WudaoMod.LOGGER.info("已加载 {} 部功法（数据包 {}，配置覆盖 {}，配置新增 {}，忽略内置副本 {}，失败 {}）",
+                loaded.size(), dataPackCount, overrides, custom, ignoredBuiltins, failures);
+        if (ignoredBuiltins > 0) {
+            WudaoMod.LOGGER.warn("配置目录中的 {} 个内置功法副本已忽略：内置定义以数据包为唯一来源；"
+                    + "如需覆盖，请在对应 JSON 中加入 \"override\": true", ignoredBuiltins);
+        }
         for (String issue : issues) {
             WudaoMod.LOGGER.warn("功法配置：{}", issue);
         }
         return configIssues;
-    }
-
-    private static void exportMissingDefinitions(Map<ResourceLocation, JsonElement> resources) {
-        if (resources.isEmpty()) {
-            return;
-        }
-        try {
-            Files.createDirectories(WudaoConfigFiles.GONGFA_DIR);
-        } catch (IOException exception) {
-            WudaoMod.LOGGER.error("无法创建功法配置目录 {}", WudaoConfigFiles.GONGFA_DIR, exception);
-            return;
-        }
-        int written = 0;
-        for (Map.Entry<ResourceLocation, JsonElement> entry : resources.entrySet()) {
-            if (!entry.getValue().isJsonObject()) {
-                continue;
-            }
-            Path file = WudaoConfigFiles.GONGFA_DIR.resolve(fileName(entry.getKey()));
-            if (Files.exists(file)) {
-                continue;
-            }
-            JsonObject copy = entry.getValue().getAsJsonObject().deepCopy();
-            copy.addProperty("id", entry.getKey().toString());
-            try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                GSON.toJson(copy, writer);
-                written++;
-            } catch (IOException exception) {
-                WudaoMod.LOGGER.error("写入功法配置 {} 失败", file, exception);
-            }
-        }
-        if (written > 0) {
-            WudaoMod.LOGGER.info("已导出 {} 部内置功法到 {}", written, WudaoConfigFiles.GONGFA_DIR);
-        }
-    }
-
-    private static String fileName(ResourceLocation id) {
-        if (id.getNamespace().equals(WudaoMod.MOD_ID)) {
-            return id.getPath() + ".json";
-        }
-        return id.getNamespace() + "__" + id.getPath() + ".json";
     }
 
     private static @Nullable ResourceLocation configId(Path file, JsonObject object) {
@@ -317,11 +277,15 @@ public final class GongfaTable {
         String description = getString(object, "description", "");
         String descriptionKey = getString(object, "description_key",
                 description.isEmpty() ? nameKey + ".desc" : description);
+        String school = getString(object, "school", "");
         GongfaDefinition.GongfaRequirements requirements = parseRequirements(object.get("requirements"), id);
         double expRate = Math.max(0.0D, getDouble(object, "exp_rate", 1.0D));
         GongfaDefinition.TeachCost teachCost = parseTeachCost(object, type, grade);
         List<Double> thresholds = parseThresholds(object, id);
         List<Map<String, Double>> bonuses = parseBonuses(object, id);
+        List<Double> comprehensionRequirements =
+                GongfaProficiencyConfig.comprehensionRequirements(type,
+                        requirements.comprehension());
 
         ResourceLocation prerequisite = null;
         JsonElement prerequisiteElement = object.get("prerequisite");
@@ -356,8 +320,9 @@ public final class GongfaTable {
                     knockback, proficiencyPower, hitExp, missExp);
         }
 
-        return new GongfaDefinition(id, type, grade, nameKey, descriptionKey, requirements,
-                expRate, teachCost, thresholds, bonuses, prerequisite, martial);
+        return new GongfaDefinition(id, type, grade, nameKey, descriptionKey, school,
+                requirements, expRate, teachCost, thresholds, bonuses, comprehensionRequirements,
+                prerequisite, martial);
     }
 
     private static GongfaDefinition.TeachCost parseTeachCost(JsonObject object, GongfaType type,
@@ -523,6 +488,11 @@ public final class GongfaTable {
     private static String getString(JsonObject object, String key, String fallback) {
         JsonElement element = object.get(key);
         return element != null && element.isJsonPrimitive() ? element.getAsString() : fallback;
+    }
+
+    private static boolean getBoolean(JsonObject object, String key, boolean fallback) {
+        JsonElement element = object.get(key);
+        return element != null && element.isJsonPrimitive() ? element.getAsBoolean() : fallback;
     }
 
     private static final class Listener extends SimpleJsonResourceReloadListener {

@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "top",
   "name_key": "gongfa.wudao.xisui_jing",
+  "school": "body",
   "description_key": "gongfa.wudao.xisui_jing.desc",
   "requirements": {
     "realm": 31,

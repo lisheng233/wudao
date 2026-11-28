@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.zhuifeng_jian",
+  "school": "sword",
   "description_key": "gongfa.wudao.zhuifeng_jian.desc",
   "requirements": {
     "realm": 11,

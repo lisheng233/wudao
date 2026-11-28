@@ -4,6 +4,7 @@ import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.auxiliary.TrainingDummyEntity;
 import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
 import com.lisheng.wudao.npc.BanditEntity;
+import com.lisheng.wudao.npc.BossEntity;
 import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.npc.WandererEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,6 +45,14 @@ public final class ModEntities {
                     .updateInterval(3)
                     .build("bandit"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BossEntity>> BOSS =
+            REGISTRY.register("boss", () -> EntityType.Builder
+                    .of(BossEntity::new, MobCategory.MONSTER)
+                    .sized(0.75F, 2.1F)
+                    .clientTrackingRange(12)
+                    .updateInterval(3)
+                    .build("boss"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummyEntity>> TRAINING_DUMMY =
             REGISTRY.register("training_dummy", () -> EntityType.Builder
                     .of(TrainingDummyEntity::new, MobCategory.MISC)
@@ -57,6 +66,7 @@ public final class ModEntities {
         event.put(WANDERER.get(), AbstractMartialArtistEntity.createAttributes().build());
         event.put(TRAINER.get(), AbstractMartialArtistEntity.createAttributes().build());
         event.put(BANDIT.get(), AbstractMartialArtistEntity.createAttributes().build());
+        event.put(BOSS.get(), AbstractMartialArtistEntity.createAttributes().build());
     }
 
     private ModEntities() {

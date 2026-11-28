@@ -88,6 +88,11 @@ public class GongfaManualItem extends Item {
         tooltip.add(Component.translatable("wudao.manual.type_grade",
                         definition.type().displayName(), definition.grade().displayName())
                 .withStyle(ChatFormatting.GRAY));
+        if (!definition.school().isBlank()) {
+            tooltip.add(Component.translatable("wudao.manual.school",
+                            Component.translatable("wudao.school." + definition.school()))
+                    .withStyle(ChatFormatting.DARK_AQUA));
+        }
         tooltip.add(Component.translatable("wudao.manual.requirements",
                         RealmTable.identity(definition.requirements().realm()).displayName(),
                         WudaoNumbers.format(definition.requirements().comprehension()))

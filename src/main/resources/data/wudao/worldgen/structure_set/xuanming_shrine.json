@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 160,
+    "separation": 64,
+    "salt": 20261128
+  },
+  "structures": [
+    {
+      "structure": "wudao:xuanming_shrine",
+      "weight": 1
+    }
+  ]
+}

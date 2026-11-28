@@ -21,6 +21,7 @@ public final class RealmAttributeTable {
     public static final List<String> KEYS = List.of(
             "max_health", "attack_damage", "attack_speed", "armor", "armor_toughness",
             "knockback_resistance", "oxygen_bonus", "step_height", "movement_speed",
+            "jump_strength",
             "water_movement_efficiency", "neili_max", "neili_power", "neili_regen",
             "comprehension", "training_gain");
 
@@ -37,6 +38,7 @@ public final class RealmAttributeTable {
         attributes.put("oxygen_bonus", Attributes.OXYGEN_BONUS);
         attributes.put("step_height", Attributes.STEP_HEIGHT);
         attributes.put("movement_speed", Attributes.MOVEMENT_SPEED);
+        attributes.put("jump_strength", Attributes.JUMP_STRENGTH);
         attributes.put("water_movement_efficiency", Attributes.WATER_MOVEMENT_EFFICIENCY);
         attributes.put("neili_max", ModAttributes.NEILI_MAX);
         attributes.put("neili_power", ModAttributes.NEILI_POWER);
@@ -72,6 +74,11 @@ public final class RealmAttributeTable {
     }
 
     public static void applyToNpc(LivingEntity entity, int stage, double multiplier) {
+        applyToNpc(entity, stage, multiplier, true);
+    }
+
+    public static void applyToNpc(LivingEntity entity, int stage, double multiplier,
+                                  boolean scaleMovementSpeed) {
         double[][] snapshot = cumulative;
         int clamped = RealmTable.clamp(stage);
         for (int i = 0; i < KEYS.size(); i++) {
@@ -81,7 +88,8 @@ public final class RealmAttributeTable {
                 continue;
             }
             double value = snapshot[i][clamped];
-            if (!"attack_speed".equals(key)) {
+            if (!"attack_speed".equals(key)
+                    && (!"movement_speed".equals(key) || scaleMovementSpeed)) {
                 value *= multiplier;
             }
             instance.setBaseValue(value);
@@ -141,8 +149,10 @@ public final class RealmAttributeTable {
                 continue;
             }
             for (int i = 0; i < KEYS.size(); i++) {
+                String key = KEYS.get(i);
+                double fallback = "jump_strength".equals(key) && stage == 0 ? 0.42D : 0.0D;
                 increments[i][stage] = Math.max(0.0D,
-                        getDouble(attributes, KEYS.get(i), 0.0D));
+                        getDouble(attributes, key, fallback));
             }
             seen[stage] = true;
         }
@@ -181,6 +191,7 @@ public final class RealmAttributeTable {
             increments[index("oxygen_bonus")][stage] = stage == 0 ? 0.0D : 2.0D;
             increments[index("step_height")][stage] = stage == 0 ? 0.6D : 0.01D;
             increments[index("movement_speed")][stage] = stage == 0 ? 0.1D : 0.002D;
+            increments[index("jump_strength")][stage] = stage == 0 ? 0.42D : 0.002D;
             increments[index("water_movement_efficiency")][stage] = stage == 0 ? 0.0D : 0.01D;
             increments[index("neili_max")][stage] = stage == 0 ? 100.0D : 50.0D + stage * 10.0D;
             increments[index("neili_power")][stage] = stage == 0 ? 1.0D : 0.02D;

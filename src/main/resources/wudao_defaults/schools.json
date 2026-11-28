@@ -1,0 +1,70 @@
+{
+  "schools": [
+    {
+      "id": "body",
+      "name_key": "wudao.school.body",
+      "two": {
+        "max_health": 8,
+        "armor": 2
+      },
+      "three": {
+        "max_health": 18,
+        "armor": 5,
+        "armor_toughness": 2,
+        "attack_damage": 2
+      }
+    },
+    {
+      "id": "qi",
+      "name_key": "wudao.school.qi",
+      "two": {
+        "neili_max": 120,
+        "neili_regen": 1.0
+      },
+      "three": {
+        "neili_max": 300,
+        "neili_regen": 2.5,
+        "neili_power": 0.08,
+        "comprehension": 0.03
+      }
+    },
+    {
+      "id": "sword",
+      "name_key": "wudao.school.sword",
+      "two": {
+        "attack_damage": 2
+      },
+      "three": {
+        "attack_damage": 5,
+        "attack_speed": 0.1,
+        "knockback_resistance": 0.05
+      }
+    },
+    {
+      "id": "bow",
+      "name_key": "wudao.school.bow",
+      "two": {
+        "attack_damage": 1,
+        "comprehension": 0.02
+      },
+      "three": {
+        "attack_damage": 3,
+        "comprehension": 0.05,
+        "attack_speed": 0.08
+      }
+    },
+    {
+      "id": "fist",
+      "name_key": "wudao.school.fist",
+      "two": {
+        "max_health": 5,
+        "attack_damage": 1
+      },
+      "three": {
+        "max_health": 12,
+        "attack_damage": 3,
+        "attack_speed": 0.12
+      }
+    }
+  ]
+}

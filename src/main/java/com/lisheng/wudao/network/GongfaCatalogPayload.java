@@ -47,6 +47,7 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
             buf.writeUtf(definition.grade().id());
             buf.writeUtf(definition.nameKey());
             buf.writeUtf(definition.descriptionKey());
+            buf.writeUtf(definition.school());
             buf.writeVarInt(definition.requirements().realm());
             buf.writeDouble(definition.requirements().comprehension());
             buf.writeDouble(definition.expRate());
@@ -65,6 +66,11 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                     buf.writeUtf(bonus.getKey());
                     buf.writeDouble(bonus.getValue());
                 }
+            }
+
+            buf.writeVarInt(definition.comprehensionRequirements().size());
+            for (double requirement : definition.comprehensionRequirements()) {
+                buf.writeDouble(requirement);
             }
 
             ResourceLocation prerequisite = definition.prerequisite();
@@ -102,6 +108,7 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
             }
             String nameKey = buf.readUtf();
             String descriptionKey = buf.readUtf();
+            String school = buf.readUtf();
             GongfaDefinition.GongfaRequirements requirements =
                     new GongfaDefinition.GongfaRequirements(buf.readVarInt(), buf.readDouble());
             double expRate = buf.readDouble();
@@ -125,6 +132,12 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                 bonuses.add(Map.copyOf(levelBonuses));
             }
 
+            int comprehensionCount = readSize(buf, 16);
+            List<Double> comprehensionRequirements = new ArrayList<>(comprehensionCount);
+            for (int j = 0; j < comprehensionCount; j++) {
+                comprehensionRequirements.add(buf.readDouble());
+            }
+
             ResourceLocation prerequisite = buf.readBoolean() ? ResourceLocation.parse(buf.readUtf()) : null;
 
             MartialData martial = null;
@@ -146,8 +159,9 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                         knockback, proficiencyPower, hitExp, missExp);
             }
 
-            definitions.add(new GongfaDefinition(id, type, grade, nameKey, descriptionKey, requirements,
-                    expRate, teachCost, thresholds, bonuses, prerequisite, martial));
+            definitions.add(new GongfaDefinition(id, type, grade, nameKey, descriptionKey, school,
+                    requirements, expRate, teachCost, thresholds, bonuses, comprehensionRequirements,
+                    prerequisite, martial));
         }
         return new GongfaCatalogPayload(definitions);
     }

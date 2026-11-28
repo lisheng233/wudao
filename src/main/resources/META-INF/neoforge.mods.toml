@@ -10,6 +10,9 @@ description = '''武道 · 古武修行 —— 1.21.1 NeoForge
 自凡体始，明劲、暗劲、化劲、抱丹、内罡、外罡、见神，共三十六境。'''
 authors = ["lisheng233"]
 
+[[mixins]]
+config = "wudao.mixins.json"
+
 [[dependencies.wudao]]
 modId = "neoforge"
 type = "required"

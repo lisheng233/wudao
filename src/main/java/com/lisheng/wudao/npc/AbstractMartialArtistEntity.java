@@ -105,15 +105,15 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         this.realmStage = RealmTable.clamp(stage);
         this.initialized = true;
 
-        RealmAttributeTable.applyToNpc(this, realmStage, WudaoConfig.NPC_ATTRIBUTE_MULTIPLIER.get());
+        RealmAttributeTable.applyToNpc(this, realmStage, attributeMultiplier(),
+                scaleMovementSpeed());
         setHealth(getMaxHealth());
 
         if (npcName.isEmpty()) {
             npcName = generateName();
         }
         Component realm = RealmTable.identity(realmStage).displayName();
-        setCustomName(Component.translatable("wudao.npc.name", npcType.displayName(),
-                Component.literal(npcName), realm));
+        setCustomName(displayNameForRealm(realm));
         setCustomNameVisible(true);
 
         if (!level().isClientSide) {
@@ -127,7 +127,7 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         WeaponCategory category = switch (npcType) {
             case BANDIT -> (getUUID().getLeastSignificantBits() & 1L) == 0L
                     ? WeaponCategory.AXE : WeaponCategory.SWORD;
-            case TRAINER, WANDERER -> WeaponCategory.SWORD;
+            case TRAINER, WANDERER, BOSS -> WeaponCategory.SWORD;
         };
         Item item = ModItems.WEAPONS.get(tier.id() + "_" + category.id()) == null
                 ? Items.IRON_SWORD
@@ -149,7 +149,7 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
     public void onAddedToLevel() {
         super.onAddedToLevel();
         if (!level().isClientSide && !initialized) {
-            setRealm(randomRealm());
+            setRealm(defaultRealm());
         }
     }
 
@@ -159,13 +159,26 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, spawnData);
         setPersistenceRequired();
         if (!initialized) {
-            setRealm(randomRealm());
+            setRealm(defaultRealm());
         }
         return result;
     }
 
-    private int randomRealm() {
+    protected double attributeMultiplier() {
+        return WudaoConfig.NPC_ATTRIBUTE_MULTIPLIER.get();
+    }
+
+    protected boolean scaleMovementSpeed() {
+        return true;
+    }
+
+    protected int defaultRealm() {
         return Math.min(20, getRandom().nextInt(13));
+    }
+
+    protected Component displayNameForRealm(Component realm) {
+        return Component.translatable("wudao.npc.name", npcType.displayName(),
+                Component.literal(npcName), realm);
     }
 
     @Override
@@ -181,7 +194,11 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         if (tag.contains(TAG_NAME)) {
             npcName = tag.getString(TAG_NAME);
         }
-        setRealm(tag.getInt(TAG_REALM));
+        if (tag.contains(TAG_REALM)) {
+            setRealm(tag.getInt(TAG_REALM));
+        } else if (!initialized) {
+            setRealm(defaultRealm());
+        }
     }
 
     @Override
@@ -208,6 +225,7 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
             case TRAINER -> 1.0F;
             case WANDERER -> Math.min(0.65F, 0.25F + realm * 0.012F);
             case BANDIT -> Math.min(0.50F, 0.12F + realm * 0.012F);
+            case BOSS -> 1.0F;
         };
         if (random.nextFloat() < manualChance) {
             ResourceLocation manualId = GongfaTable.randomWeightedForRealm(random, realm);

@@ -115,7 +115,26 @@ public final class WudaoPlayerService {
         data.setBreakthroughBonus(0.0D);
         data.setStarterGranted(false);
         setRealm(player, 0);
+        resetQiAfterDeath(player);
         player.displayClientMessage(Component.translatable("wudao.message.death.reset"), false);
+    }
+
+    public static void onRespawn(ServerPlayer player) {
+        initialize(player);
+        resetQiAfterDeath(player);
+    }
+
+    public static void clearQiOnDeath(ServerPlayer player) {
+        resetQiAfterDeath(player);
+    }
+
+    private static void resetQiAfterDeath(ServerPlayer player) {
+        PlayerWudaoData data = data(player);
+        data.setNeili(0.0D);
+        data.setJinQiShieldActive(false);
+        data.setJinQiInfusionActive(false);
+        JinQiAbilityService.onRealmChanged(player);
+        sync(player);
     }
 
     public static boolean isWudaoItem(ItemStack stack) {
@@ -303,12 +322,11 @@ public final class WudaoPlayerService {
             return;
         }
 
-        ResourceLocation internalId = data.getEquippedInternalId();
-        GongfaDefinition internal = internalId == null ? null : GongfaTable.get(internalId);
-        GongfaProgress internalProgress = internalId == null ? null : data.getLearned().get(internalId);
-        int internalProficiency = internalProgress == null ? 0 : internalProgress.proficiency();
+        GongfaService.InternalArt internal = GongfaService.bestInternal(data);
         double chance = BreakthroughChance.compute(breakthrough.chance(),
-                WudaoAttributes.getComprehension(player), internal, internalProficiency,
+                WudaoAttributes.getComprehension(player),
+                internal == null ? null : internal.definition(),
+                internal == null ? 0 : internal.progress().proficiency(),
                 data.getBreakthroughBonus());
         data.setBreakthroughBonus(0.0D);
 
@@ -388,11 +406,21 @@ public final class WudaoPlayerService {
     }
 
     private static void stopMeditation(ServerPlayer player, PlayerWudaoData data, boolean interrupted) {
+        int ticks = data.getMeditationTicks();
         data.setMeditating(false);
         data.setMeditationTicks(0);
         player.displayClientMessage(Component.translatable(interrupted
                 ? "wudao.message.meditation.interrupted"
                 : "wudao.message.meditation.stop"), true);
+        if (ticks > 0) {
+            int sediment = Math.max(0, WudaoConfig.MEDITATION_SEDIMENTATION_TICKS.get());
+            data.setMeditationCooldown(sediment);
+            if (sediment > 0) {
+                player.displayClientMessage(Component.translatable(
+                        "wudao.message.meditation.sedimentation_start",
+                        (int) Math.ceil(sediment / 20.0D)), false);
+            }
+        }
         sync(player);
     }
 

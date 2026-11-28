@@ -24,7 +24,8 @@
         "neili_power": 1,
         "neili_regen": 1,
         "comprehension": 1,
-        "training_gain": 1
+        "training_gain": 1,
+        "jump_strength": 0.42
       }
     },
     {
@@ -50,7 +51,8 @@
         "neili_power": 0.02,
         "neili_regen": 0.2,
         "comprehension": 0.03,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -76,7 +78,8 @@
         "neili_power": 0.01,
         "neili_regen": 0.1,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -102,7 +105,8 @@
         "neili_power": 0.01,
         "neili_regen": 0.1,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -128,7 +132,8 @@
         "neili_power": 0.01,
         "neili_regen": 0.1,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -154,7 +159,8 @@
         "neili_power": 0.02,
         "neili_regen": 0.2,
         "comprehension": 0.02,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -180,7 +186,8 @@
         "neili_power": 0.04,
         "neili_regen": 0.6,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -206,7 +213,8 @@
         "neili_power": 0.02,
         "neili_regen": 0.3,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -232,7 +240,8 @@
         "neili_power": 0.02,
         "neili_regen": 0.3,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -258,7 +267,8 @@
         "neili_power": 0.02,
         "neili_regen": 0.3,
         "comprehension": 0.02,
-        "training_gain": 0.01
+        "training_gain": 0.01,
+        "jump_strength": 0.002
       }
     },
     {
@@ -284,7 +294,8 @@
         "neili_power": 0.03,
         "neili_regen": 0.8,
         "comprehension": 0.03,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -310,7 +321,8 @@
         "neili_power": 0.05,
         "neili_regen": 1.2,
         "comprehension": 0.05,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -336,7 +348,8 @@
         "neili_power": 0.03,
         "neili_regen": 0.5,
         "comprehension": 0.025,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -362,7 +375,8 @@
         "neili_power": 0.03,
         "neili_regen": 0.5,
         "comprehension": 0.025,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -388,7 +402,8 @@
         "neili_power": 0.03,
         "neili_regen": 0.5,
         "comprehension": 0.025,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -414,7 +429,8 @@
         "neili_power": 0.05,
         "neili_regen": 0.8,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -440,7 +456,8 @@
         "neili_power": 0.12,
         "neili_regen": 2.5,
         "comprehension": 0.06,
-        "training_gain": 0.03
+        "training_gain": 0.03,
+        "jump_strength": 0.002
       }
     },
     {
@@ -466,7 +483,8 @@
         "neili_power": 0.06,
         "neili_regen": 1.2,
         "comprehension": 0.03,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -492,7 +510,8 @@
         "neili_power": 0.06,
         "neili_regen": 1.2,
         "comprehension": 0.03,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -518,7 +537,8 @@
         "neili_power": 0.06,
         "neili_regen": 1.2,
         "comprehension": 0.03,
-        "training_gain": 0.015
+        "training_gain": 0.015,
+        "jump_strength": 0.002
       }
     },
     {
@@ -544,7 +564,8 @@
         "neili_power": 0.08,
         "neili_regen": 8,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -570,7 +591,8 @@
         "neili_power": 0.2,
         "neili_regen": 15,
         "comprehension": 0.08,
-        "training_gain": 0.04
+        "training_gain": 0.04,
+        "jump_strength": 0.002
       }
     },
     {
@@ -596,7 +618,8 @@
         "neili_power": 0.08,
         "neili_regen": 3,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -622,7 +645,8 @@
         "neili_power": 0.09,
         "neili_regen": 3.3,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -648,7 +672,8 @@
         "neili_power": 0.09,
         "neili_regen": 3.5,
         "comprehension": 0.04,
-        "training_gain": 0.02
+        "training_gain": 0.02,
+        "jump_strength": 0.002
       }
     },
     {
@@ -674,7 +699,8 @@
         "neili_power": 0.12,
         "neili_regen": 5,
         "comprehension": 0.05,
-        "training_gain": 0.025
+        "training_gain": 0.025,
+        "jump_strength": 0.002
       }
     },
     {
@@ -700,7 +726,8 @@
         "neili_power": 0.3,
         "neili_regen": 18,
         "comprehension": 0.1,
-        "training_gain": 0.05
+        "training_gain": 0.05,
+        "jump_strength": 0.002
       }
     },
     {
@@ -726,7 +753,8 @@
         "neili_power": 0.15,
         "neili_regen": 8,
         "comprehension": 0.05,
-        "training_gain": 0.025
+        "training_gain": 0.025,
+        "jump_strength": 0.002
       }
     },
     {
@@ -752,7 +780,8 @@
         "neili_power": 0.15,
         "neili_regen": 9,
         "comprehension": 0.05,
-        "training_gain": 0.025
+        "training_gain": 0.025,
+        "jump_strength": 0.002
       }
     },
     {
@@ -778,7 +807,8 @@
         "neili_power": 0.15,
         "neili_regen": 10,
         "comprehension": 0.05,
-        "training_gain": 0.025
+        "training_gain": 0.025,
+        "jump_strength": 0.002
       }
     },
     {
@@ -804,7 +834,8 @@
         "neili_power": 0.2,
         "neili_regen": 16,
         "comprehension": 0.06,
-        "training_gain": 0.03
+        "training_gain": 0.03,
+        "jump_strength": 0.002
       }
     },
     {
@@ -830,7 +861,8 @@
         "neili_power": 0.4,
         "neili_regen": 25,
         "comprehension": 0.2,
-        "training_gain": 0.1
+        "training_gain": 0.1,
+        "jump_strength": 0.002
       }
     },
     {
@@ -856,7 +888,8 @@
         "neili_power": 0.16,
         "neili_regen": 15,
         "comprehension": 0.07,
-        "training_gain": 0.035
+        "training_gain": 0.035,
+        "jump_strength": 0.002
       }
     },
     {
@@ -882,7 +915,8 @@
         "neili_power": 0.16,
         "neili_regen": 15,
         "comprehension": 0.07,
-        "training_gain": 0.035
+        "training_gain": 0.035,
+        "jump_strength": 0.002
       }
     },
     {
@@ -908,7 +942,8 @@
         "neili_power": 0.16,
         "neili_regen": 16,
         "comprehension": 0.07,
-        "training_gain": 0.035
+        "training_gain": 0.035,
+        "jump_strength": 0.002
       }
     },
     {
@@ -930,7 +965,8 @@
         "neili_power": 0.2,
         "neili_regen": 24,
         "comprehension": 0.1,
-        "training_gain": 0.06
+        "training_gain": 0.06,
+        "jump_strength": 0.002
       }
     }
   ]

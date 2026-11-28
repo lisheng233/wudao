@@ -1,0 +1,36 @@
+{
+  "type": "external",
+  "grade": "third",
+  "school": "qi",
+  "name_key": "gongfa.wudao.daoyin_jing",
+  "description_key": "gongfa.wudao.daoyin_jing.desc",
+  "requirements": {
+    "realm": 6,
+    "comprehension": 1.12
+  },
+  "exp_rate": 0.9,
+  "bonuses": [
+    {
+      "max_health": 5,
+      "neili_regen": 0.2
+    },
+    {
+      "max_health": 12,
+      "neili_regen": 0.5
+    },
+    {
+      "max_health": 20,
+      "neili_regen": 0.8,
+      "neili_max": 80
+    },
+    {
+      "max_health": 32,
+      "neili_regen": 1.2,
+      "neili_max": 150
+    }
+  ],
+  "teach_cost": {
+    "experience": 143,
+    "emeralds": 7
+  }
+}

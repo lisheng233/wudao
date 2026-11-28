@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "top",
   "name_key": "gongfa.wudao.longxiang_zhenyu",
+  "school": "body",
   "description_key": "gongfa.wudao.longxiang_zhenyu.desc",
   "requirements": {
     "realm": 31,

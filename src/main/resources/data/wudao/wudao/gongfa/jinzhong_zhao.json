@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "first",
   "name_key": "gongfa.wudao.jinzhong_zhao",
+  "school": "body",
   "description_key": "gongfa.wudao.jinzhong_zhao.desc",
   "requirements": {
     "realm": 21,

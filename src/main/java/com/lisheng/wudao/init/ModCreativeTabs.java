@@ -61,6 +61,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WANDERER_SPAWN_EGG.get());
                         output.accept(ModItems.TRAINER_SPAWN_EGG.get());
                         output.accept(ModItems.BANDIT_SPAWN_EGG.get());
+                        output.accept(ModItems.BOSS_SPAWN_EGG.get());
+                        output.accept(ModItems.XUANMING_TOKEN.get());
                         for (var id : GongfaIds.BUILTIN) {
                             output.accept(ManualStacks.create(id));
                         }

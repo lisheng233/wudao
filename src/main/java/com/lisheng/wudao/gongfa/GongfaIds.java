@@ -17,9 +17,17 @@ public final class GongfaIds {
     public static final ResourceLocation JINZHONG_ZHAO = WudaoMod.id("jinzhong_zhao");
     public static final ResourceLocation XISUI_JING = WudaoMod.id("xisui_jing");
 
-    public static final List<ResourceLocation> BUILTIN =
-            List.of(TUNA_JING, DUANTI_JUE, GUIXI_GONG, JINGANG_BUSUI, CHUNYANG_GONG,
-                    TAIXU_ZHENJING, ZHOUTIAN_GONG, TIEBU_SHAN, JINZHONG_ZHAO, XISUI_JING);
+    public static final List<ResourceLocation> BUILTIN = List.of(
+            TUNA_JING, DUANTI_JUE, GUIXI_GONG, JINGANG_BUSUI, CHUNYANG_GONG,
+            TAIXU_ZHENJING, ZHOUTIAN_GONG, TIEBU_SHAN, JINZHONG_ZHAO, XISUI_JING,
+            WudaoMod.id("xueqi_jue"), WudaoMod.id("hunyuan_zhuang"),
+            WudaoMod.id("guiyuan_yangqi"), WudaoMod.id("tiegu_jing"),
+            WudaoMod.id("tongpi_tiegu"), WudaoMod.id("luohan_fumo"),
+            WudaoMod.id("bawang_duanti"), WudaoMod.id("longxiang_zhenyu"),
+            WudaoMod.id("jianxin_jue"), WudaoMod.id("lingxi_jue"),
+            WudaoMod.id("jianpo_ti"), WudaoMod.id("yingyan_gong"),
+            WudaoMod.id("daoyin_jing"), WudaoMod.id("tiezhang_gong"),
+            WudaoMod.id("taiyi_wuji_jing"), WudaoMod.id("bumie_jinshen"));
 
     private GongfaIds() {
     }

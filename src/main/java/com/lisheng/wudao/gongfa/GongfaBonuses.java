@@ -23,6 +23,7 @@ public final class GongfaBonuses {
             Map.entry("armor_toughness", Attributes.ARMOR_TOUGHNESS),
             Map.entry("attack_damage", Attributes.ATTACK_DAMAGE),
             Map.entry("attack_speed", Attributes.ATTACK_SPEED),
+            Map.entry("jump_strength", Attributes.JUMP_STRENGTH),
             Map.entry("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE)
     );
 

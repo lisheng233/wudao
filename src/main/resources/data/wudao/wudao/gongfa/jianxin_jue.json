@@ -1,0 +1,40 @@
+{
+  "type": "internal",
+  "grade": "second",
+  "school": "sword",
+  "name_key": "gongfa.wudao.jianxin_jue",
+  "description_key": "gongfa.wudao.jianxin_jue.desc",
+  "requirements": {
+    "realm": 16,
+    "comprehension": 1.45
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:chunyang_gong",
+  "bonuses": [
+    {
+      "attack_damage": 1,
+      "neili_max": 60
+    },
+    {
+      "attack_damage": 2,
+      "neili_max": 150,
+      "neili_power": 0.02
+    },
+    {
+      "attack_damage": 3,
+      "neili_max": 260,
+      "neili_power": 0.04,
+      "comprehension": 0.02
+    },
+    {
+      "attack_damage": 5,
+      "neili_max": 420,
+      "neili_power": 0.07,
+      "comprehension": 0.04
+    }
+  ],
+  "teach_cost": {
+    "experience": 300,
+    "emeralds": 12
+  }
+}

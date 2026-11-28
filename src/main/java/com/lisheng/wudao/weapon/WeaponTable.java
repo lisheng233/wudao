@@ -31,6 +31,7 @@ public final class WeaponTable {
     private static volatile Map<String, Item> repairItems = Map.of();
     private static volatile double rangedCooldownMultiplier = 2.0D;
     private static volatile double rangedMinDrawPower = 0.9D;
+    private static volatile double maxArrowSpeed = 6.0D;
 
     public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
 
@@ -47,6 +48,14 @@ public final class WeaponTable {
     public static double rangedShotSpeed(@Nullable WeaponTier tier, double charge) {
         double multiplier = tier == null ? 1.0D : arrowVelocityMultiplier(tier);
         return VANILLA_BOW_FULL_DRAW_SPEED * multiplier * Math.max(0.0D, charge);
+    }
+
+    public static double capArrowSpeed(double speed) {
+        return Math.max(0.1D, Math.min(Math.max(0.5D, maxArrowSpeed), speed));
+    }
+
+    public static double maxArrowSpeed() {
+        return Math.max(0.5D, maxArrowSpeed);
     }
 
     public static double rangedProjectileDamage(@Nullable WeaponTier tier, double charge) {
@@ -107,6 +116,7 @@ public final class WeaponTable {
         Map<String, Item> loadedRepairItems = new HashMap<>();
         double loadedRangedCooldown = 2.0D;
         double loadedRangedDraw = 0.9D;
+        double loadedMaxArrowSpeed = 6.0D;
 
         if (element != null && element.isJsonObject()) {
             JsonObject root = element.getAsJsonObject();
@@ -153,6 +163,8 @@ public final class WeaponTable {
                 JsonObject object = ranged.getAsJsonObject();
                 loadedRangedCooldown = positive(object, "cooldown_multiplier", loadedRangedCooldown);
                 loadedRangedDraw = clampDraw(positive(object, "min_draw_power", loadedRangedDraw));
+                loadedMaxArrowSpeed = Math.max(0.5D,
+                        positive(object, "max_arrow_speed", loadedMaxArrowSpeed));
             }
         }
 
@@ -166,8 +178,9 @@ public final class WeaponTable {
         repairItems = Map.copyOf(loadedRepairItems);
         rangedCooldownMultiplier = loadedRangedCooldown;
         rangedMinDrawPower = loadedRangedDraw;
-        WudaoMod.LOGGER.info("已加载 {} 档弓弩射速倍率与 {} 项修复材料",
-                loadedSpeeds.size(), loadedRepairItems.size());
+        maxArrowSpeed = loadedMaxArrowSpeed;
+        WudaoMod.LOGGER.info("已加载 {} 档弓弩射速倍率、箭矢速度上限 {} 与 {} 项修复材料",
+                loadedSpeeds.size(), loadedMaxArrowSpeed, loadedRepairItems.size());
     }
 
     private static void put(JsonObject object, String key, String id, Map<String, Double> target) {

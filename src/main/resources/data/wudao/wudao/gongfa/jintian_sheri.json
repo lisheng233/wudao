@@ -1,0 +1,27 @@
+{
+  "type": "martial",
+  "grade": "divine",
+  "school": "bow",
+  "name_key": "gongfa.wudao.jintian_sheri",
+  "description_key": "gongfa.wudao.jintian_sheri.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 2.35
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:liuxing_gangyue",
+  "weapon": "ranged",
+  "effect": "projectile",
+  "power": 3.2,
+  "qi_cost": 80,
+  "cooldown": 180,
+  "range": 40,
+  "knockback": 0.0,
+  "proficiency_power": 0.2,
+  "hit_exp": 12,
+  "miss_exp": 4,
+  "teach_cost": {
+    "experience": 2200,
+    "emeralds": 64
+  }
+}

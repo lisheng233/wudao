@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "top",
   "name_key": "gongfa.wudao.bawang_duanti",
+  "school": "body",
   "description_key": "gongfa.wudao.bawang_duanti.desc",
   "requirements": {
     "realm": 31,

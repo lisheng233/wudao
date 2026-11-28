@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "first",
   "name_key": "gongfa.wudao.taixu_zhenjing",
+  "school": "qi",
   "description_key": "gongfa.wudao.taixu_zhenjing.desc",
   "requirements": {
     "realm": 21,

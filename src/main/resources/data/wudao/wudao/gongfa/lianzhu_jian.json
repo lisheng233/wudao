@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.lianzhu_jian",
+  "school": "bow",
   "description_key": "gongfa.wudao.lianzhu_jian.desc",
   "requirements": {
     "realm": 6,

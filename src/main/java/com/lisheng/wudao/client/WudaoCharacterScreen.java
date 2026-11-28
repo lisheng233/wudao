@@ -8,6 +8,7 @@ import com.lisheng.wudao.gongfa.GongfaCatalog;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaProgress;
 import com.lisheng.wudao.gongfa.GongfaProficiency;
+import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
 import com.lisheng.wudao.gongfa.GongfaType;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.martial.MartialData;
@@ -115,31 +116,34 @@ public final class WudaoCharacterScreen extends Screen {
 
         drawAttribute(graphics, x, y, "wudao.screen.attribute.neili_max",
                 WudaoAttributes.getNeiliMax(player), BLUE);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.neili_regen",
                 WudaoAttributes.getNeiliRegen(player), BLUE);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.comprehension",
                 WudaoAttributes.getComprehension(player), VALUE);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.training_gain",
                 WudaoAttributes.getTrainingGain(player), VALUE);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.neili_power",
                 WudaoAttributes.getNeiliPower(player), BLUE);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.max_health",
                 player.getMaxHealth(), SEAL);
-        y += 11;
+        y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.armor",
                 player.getArmorValue(), INK_SOFT);
-        y += 11;
+        y += 10;
         var attack = player.getAttribute(Attributes.ATTACK_DAMAGE);
         double attackValue = attack == null ? 0.0D : attack.getValue();
         double attackBase = attack == null ? 0.0D : attack.getBaseValue();
         double realmAttackBase = RealmAttributeTable.value("attack_damage", data.getRealmStage());
         drawAttribute(graphics, x, y, "wudao.screen.attribute.attack_damage",
                 attackValue - attackBase + realmAttackBase, GOLD);
+        y += 10;
+        drawAttribute(graphics, x, y, "wudao.screen.attribute.jump_strength",
+                player.getAttributeValue(Attributes.JUMP_STRENGTH), GREEN);
     }
 
     private void drawAttribute(GuiGraphics graphics, int x, int y, String labelKey, double value, int color) {
@@ -188,12 +192,25 @@ public final class WudaoCharacterScreen extends Screen {
             label = Component.translatable("wudao.screen.character.breakthrough.no_neili").getString();
             color = INK_SOFT;
         } else {
-            ResourceLocation internalId = data.getEquippedInternalId();
-            GongfaDefinition internal = internalId == null ? null : GongfaCatalog.get(internalId);
-            GongfaProgress progress = internalId == null ? null : data.getLearned().get(internalId);
+            GongfaDefinition internal = null;
+            GongfaProgress internalProgress = null;
+            for (Map.Entry<ResourceLocation, GongfaProgress> entry : data.getLearned().entrySet()) {
+                GongfaDefinition candidate = GongfaCatalog.get(entry.getKey());
+                if (candidate == null || candidate.type() != GongfaType.INTERNAL) {
+                    continue;
+                }
+                if (internal == null
+                        || candidate.grade().ordinal() > internal.grade().ordinal()
+                        || (candidate.grade() == internal.grade()
+                        && entry.getValue().proficiency() > internalProgress.proficiency())) {
+                    internal = candidate;
+                    internalProgress = entry.getValue();
+                }
+            }
             double chance = BreakthroughChance.compute(definition.breakthrough().chance(),
                     WudaoAttributes.getComprehension(player), internal,
-                    progress == null ? 0 : progress.proficiency(), data.getBreakthroughBonus());
+                    internalProgress == null ? 0 : internalProgress.proficiency(),
+                    data.getBreakthroughBonus());
             label = Component.translatable("wudao.screen.character.breakthrough.ready",
                     Math.round(chance * 100.0D)).getString();
             color = GREEN;
@@ -214,6 +231,14 @@ public final class WudaoCharacterScreen extends Screen {
         int rx = px + RIGHT_X;
         int ry = py + 38;
         graphics.drawString(font, Component.translatable("wudao.screen.character.gongfa"), rx, ry, GOLD, false);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            String count = Component.translatable("wudao.screen.character.learned_count",
+                    data.getLearned().size(), GongfaProficiencyConfig.learningLimit(
+                            WudaoAttributes.getComprehension(player))).getString();
+            graphics.drawString(font, count, px + panelW - 12 - font.width(count), ry,
+                    INK_SOFT, false);
+        }
 
         List<LearnedEntry> entries = collectEntries(data);
         if (entries.isEmpty()) {
@@ -263,6 +288,23 @@ public final class WudaoCharacterScreen extends Screen {
         lines.add(Component.translatable("wudao.tooltip.gongfa.header",
                 Component.translatable(definition.nameKey()),
                 definition.grade().displayName(), proficiency.displayName()));
+        if (!definition.school().isBlank()) {
+            lines.add(Component.translatable("wudao.tooltip.gongfa.school",
+                    Component.translatable("wudao.school." + definition.school())));
+        }
+        if (definition.type() != GongfaType.EXTERNAL
+                && entry.progress.proficiency() < GongfaProficiency.MAX_INDEX) {
+            int next = entry.progress.proficiency() + 1;
+            double required = definition.comprehensionForLevel(next);
+            double current = WudaoAttributes.getComprehension(Minecraft.getInstance().player);
+            boolean enough = current + 1.0E-6D >= required;
+            lines.add(Component.translatable(enough
+                            ? "wudao.tooltip.gongfa.proficiency_comprehension"
+                            : "wudao.tooltip.gongfa.proficiency_comprehension_low",
+                    GongfaProficiency.byIndex(next).displayName(),
+                    WudaoNumbers.format(required),
+                    WudaoNumbers.format(current)));
+        }
 
         MartialData martial = definition.martial();
         if (martial != null) {

@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "unranked",
   "name_key": "gongfa.wudao.tuna_jing",
+  "school": "qi",
   "description_key": "gongfa.wudao.tuna_jing.desc",
   "requirements": {
     "realm": 1,

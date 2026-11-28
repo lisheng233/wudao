@@ -7,6 +7,7 @@ import com.lisheng.wudao.herb.HerbItem;
 import com.lisheng.wudao.herb.HerbSpecies;
 import com.lisheng.wudao.item.GongfaManualItem;
 import com.lisheng.wudao.item.UpgradeTemplateItem;
+import com.lisheng.wudao.item.XuanmingTokenItem;
 import com.lisheng.wudao.item.WudaoGuideItem;
 import com.lisheng.wudao.medicine.DanFangItem;
 import com.lisheng.wudao.medicine.PillItem;
@@ -71,6 +72,10 @@ public final class ModItems {
 
     public static final DeferredItem<Item> MEDICINE_SLAG = REGISTRY.registerSimpleItem(
             "medicine_slag", new Item.Properties());
+
+    public static final DeferredItem<XuanmingTokenItem> XUANMING_TOKEN = REGISTRY.registerItem(
+            "xuanming_token", XuanmingTokenItem::new,
+            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
 
     public static final DeferredItem<BlockItem> ALCHEMY_FURNACE =
             REGISTRY.registerSimpleBlockItem(ModBlocks.ALCHEMY_FURNACE);
@@ -145,6 +150,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> BANDIT_SPAWN_EGG =
             REGISTRY.register("bandit_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.BANDIT, 0x4A1E1E, 0xB33A2E, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BOSS_SPAWN_EGG =
+            REGISTRY.register("boss_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.BOSS, 0x2E1B3A, 0xD4AF37, new Item.Properties()));
 
     public static final Map<PillType, DeferredItem<PillItem>> PILLS = new EnumMap<>(PillType.class);
     public static final Map<PillType, DeferredItem<DanFangItem>> DAN_FANGS = new EnumMap<>(PillType.class);

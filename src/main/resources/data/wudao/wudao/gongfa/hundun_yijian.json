@@ -1,0 +1,27 @@
+{
+  "type": "martial",
+  "grade": "divine",
+  "school": "sword",
+  "name_key": "gongfa.wudao.hundun_yijian",
+  "description_key": "gongfa.wudao.hundun_yijian.desc",
+  "requirements": {
+    "realm": 31,
+    "comprehension": 2.4
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:wanjian_guizong",
+  "weapon": "sword",
+  "effect": "sweep",
+  "power": 3.0,
+  "qi_cost": 80,
+  "cooldown": 200,
+  "range": 6,
+  "knockback": 0.7,
+  "proficiency_power": 0.2,
+  "hit_exp": 12,
+  "miss_exp": 4,
+  "teach_cost": {
+    "experience": 2200,
+    "emeralds": 64
+  }
+}

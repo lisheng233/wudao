@@ -21,6 +21,8 @@ public final class ModNetwork {
                 GongfaEquipPayload::handle);
         registrar.playToServer(CastMartialSkillPayload.TYPE, CastMartialSkillPayload.STREAM_CODEC,
                 CastMartialSkillPayload::handle);
+        registrar.playToServer(PlayerBlockPayload.TYPE, PlayerBlockPayload.STREAM_CODEC,
+                PlayerBlockPayload::handle);
         registrar.playToServer(TrainerLearnPayload.TYPE, TrainerLearnPayload.STREAM_CODEC,
                 TrainerLearnPayload::handle);
         registrar.playToServer(TrainerConsultPayload.TYPE, TrainerConsultPayload.STREAM_CODEC,

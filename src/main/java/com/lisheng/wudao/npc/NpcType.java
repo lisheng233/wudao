@@ -6,7 +6,8 @@ import org.jetbrains.annotations.Nullable;
 public enum NpcType {
     WANDERER("wanderer"),
     TRAINER("trainer"),
-    BANDIT("bandit");
+    BANDIT("bandit"),
+    BOSS("boss");
 
     private final String id;
 

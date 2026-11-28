@@ -62,6 +62,10 @@ public final class WudaoConfig {
     public static final ModConfigSpec.IntValue BATH_EXP_BASE;
     public static final ModConfigSpec.IntValue BATH_EXP_PER_HUNDRED_YEARS;
     public static final ModConfigSpec.IntValue BATH_EXP_MAX;
+    public static final ModConfigSpec.DoubleValue BLOCK_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.IntValue BLOCK_HUNGER_COST;
+    public static final ModConfigSpec.DoubleValue BLOCK_FRONT_DOT;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCK_DAMAGE_TYPES;
     public static final ModConfigSpec.IntValue PILL_EAT_TICKS;
     public static final ModConfigSpec.IntValue PILL_RESISTANCE_WINDOW_TICKS;
     public static final ModConfigSpec.IntValue PILL_RESISTANCE_FREE_USES;
@@ -112,6 +116,16 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue JINQI_SUSTENANCE_QI_COST_PER_FOOD;
     public static final ModConfigSpec.DoubleValue JINQI_SUSTENANCE_QI_COST_PER_SATURATION;
     public static final ModConfigSpec.IntValue JINQI_FLIGHT_UNLOCK_STAGE;
+    public static final ModConfigSpec.DoubleValue JINQI_FLIGHT_SPEED_MULTIPLIER;
+    public static final ModConfigSpec.IntValue INNATE_BREATH_UNLOCK_STAGE;
+    public static final ModConfigSpec.DoubleValue INNATE_BREATH_AIR_RATIO;
+    public static final ModConfigSpec.IntValue INNATE_BREATH_INTERVAL_TICKS;
+    public static final ModConfigSpec.IntValue INNATE_BREATH_AIR_PER_INTERVAL;
+    public static final ModConfigSpec.DoubleValue INNATE_BREATH_QI_COST;
+    public static final ModConfigSpec.IntValue INNATE_COLD_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue INNATE_LAVA_CACTUS_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue INNATE_POWDER_SNOW_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue INNATE_NIGHT_VISION_UNLOCK_STAGE;
     public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
 
     static {
@@ -135,7 +149,7 @@ public final class WudaoConfig {
                 .defineList("maxSecondsByProficiency", List.of(120, 180, 240, 300),
                         value -> value instanceof Integer seconds && seconds > 0);
         MEDITATION_SEDIMENTATION_TICKS = builder
-                .comment("完整运功结束后的沉淀期（tick，默认 24000 即 1 游戏日）")
+                .comment("任意一次运功结束后进入的沉淀期（tick，默认 24000 即 1 游戏日）")
                 .defineInRange("sedimentationTicks", 24000, 0, 168000);
         MEDITATION_INTERNAL_GRADE_MULTIPLIERS = builder
                 .comment("内功品阶对运功修为速率的倍率，按未入流~神话排列")
@@ -215,7 +229,7 @@ public final class WudaoConfig {
                 .defineInRange("maxNearby", 6, 0, 64);
         NPC_ATTRIBUTE_MULTIPLIER = builder
                 .comment("NPC 从境界属性表读取累加值后乘以的倍率（攻击速度不乘）")
-                .defineInRange("attributeMultiplier", 2.0D, 0.1D, 20.0D);
+                .defineInRange("attributeMultiplier", 1.5D, 0.1D, 20.0D);
         builder.pop();
 
         builder.comment("辅助修炼").push("auxiliary");
@@ -292,6 +306,25 @@ public final class WudaoConfig {
         TRAINING_DURABILITY_LOSS = builder
                 .comment("每次成功练功消耗的设施耐久")
                 .defineInRange("trainingDurabilityLoss", 1, 1, 1000);
+        builder.pop();
+
+        builder.comment("格挡。按住鼠标侧键4正面格挡近战伤害，消耗饥饿度。").push("block");
+        BLOCK_DAMAGE_MULTIPLIER = builder
+                .comment("每点自身攻击力转化为的格挡减伤量")
+                .defineInRange("damageMultiplier", 1.0D, 0.0D, 1000.0D);
+        BLOCK_HUNGER_COST = builder
+                .comment("成功格挡一次消耗的饥饿度")
+                .defineInRange("hungerCost", 1, 0, 20);
+        BLOCK_FRONT_DOT = builder
+                .comment("允许格挡的正面夹角余弦阈值，0 为正面半圆，1 为完全正对")
+                .defineInRange("frontDot", 0.0D, -1.0D, 1.0D);
+        BLOCK_DAMAGE_TYPES = builder
+                .comment("允许格挡的伤害类型 ID；默认包含 generic 与普通近战攻击")
+                .defineList("damageTypes",
+                        List.of("minecraft:generic", "minecraft:player_attack",
+                                "minecraft:mob_attack", "minecraft:mob_attack_no_aggro"),
+                        value -> value instanceof String string
+                                && ResourceLocation.tryParse(string) != null);
         builder.pop();
 
         builder.comment("丹药").push("pill");
@@ -430,9 +463,42 @@ public final class WudaoConfig {
 
         builder.comment("飞行").push("flight");
         JINQI_FLIGHT_UNLOCK_STAGE = builder
-                .comment("飞行解锁阶位（32 见神初窥）")
+                .comment("飞行解锁阶位（32 见神初入）")
                 .defineInRange("unlockStage", 32, 0, 35);
+        JINQI_FLIGHT_SPEED_MULTIPLIER = builder
+                .comment("飞行速度相对基础步行速度的倍率（默认 2.0）")
+                .defineInRange("speedMultiplier", 2.0D, 0.1D, 20.0D);
         builder.pop();
+        builder.pop();
+
+        builder.comment("境界被动特性").push("innate");
+        INNATE_BREATH_UNLOCK_STAGE = builder
+                .comment("以劲气补氧解锁阶位（默认 16 抱丹初窥）")
+                .defineInRange("breathUnlockStage", 16, 0, 35);
+        INNATE_BREATH_AIR_RATIO = builder
+                .comment("氧气低于最大值的比例时触发补氧")
+                .defineInRange("breathTriggerAirRatio", 0.35D, 0.01D, 1.0D);
+        INNATE_BREATH_INTERVAL_TICKS = builder
+                .comment("补氧结算间隔（tick）")
+                .defineInRange("breathIntervalTicks", 20, 1, 72000);
+        INNATE_BREATH_AIR_PER_INTERVAL = builder
+                .comment("每次补氧量（tick）")
+                .defineInRange("breathAirPerInterval", 40, 1, 1200);
+        INNATE_BREATH_QI_COST = builder
+                .comment("每次补氧消耗的劲气")
+                .defineInRange("breathQiCost", 5.0D, 0.0D, 100000.0D);
+        INNATE_COLD_UNLOCK_STAGE = builder
+                .comment("极寒免疫/霜冻归零解锁阶位（默认 16 抱丹初窥）")
+                .defineInRange("coldUnlockStage", 16, 0, 35);
+        INNATE_LAVA_CACTUS_UNLOCK_STAGE = builder
+                .comment("岩浆块与仙人掌伤害免疫解锁阶位（默认 11 化劲初窥）")
+                .defineInRange("lavaCactusUnlockStage", 11, 0, 35);
+        INNATE_POWDER_SNOW_UNLOCK_STAGE = builder
+                .comment("踏雪无痕解锁阶位（默认 11 化劲初窥）")
+                .defineInRange("powderSnowUnlockStage", 11, 0, 35);
+        INNATE_NIGHT_VISION_UNLOCK_STAGE = builder
+                .comment("夜视解锁阶位（默认 32 见神初入）")
+                .defineInRange("nightVisionUnlockStage", 32, 0, 35);
         builder.pop();
 
         DEBUG_LOGGING = builder

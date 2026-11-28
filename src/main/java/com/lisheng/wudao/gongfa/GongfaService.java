@@ -18,7 +18,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 public final class GongfaService {
@@ -28,6 +31,9 @@ public final class GongfaService {
         NONE,
         LEARNED,
         STUDIED
+    }
+
+    public record InternalArt(GongfaDefinition definition, GongfaProgress progress) {
     }
 
     public static ManualUseResult useManual(ServerPlayer player, ResourceLocation id) {
@@ -87,6 +93,12 @@ public final class GongfaService {
                     RealmTable.identity(definition.requirements().realm()).displayName());
             return false;
         }
+        int learnLimit = GongfaProficiencyConfig.learningLimit(
+                WudaoAttributes.getComprehension(player));
+        if (data.getLearned().size() >= learnLimit) {
+            message(player, "wudao.message.gongfa.learn_limit", learnLimit);
+            return false;
+        }
         if (WudaoAttributes.getComprehension(player) + EPSILON < definition.requirements().comprehension()) {
             message(player, "wudao.message.gongfa.comprehension_too_low",
                     WudaoNumbers.format(definition.requirements().comprehension()));
@@ -99,6 +111,7 @@ public final class GongfaService {
         }
 
         data.getLearned().put(id, new GongfaProgress(0, 0.0D));
+        reapplyModifiers(player);
         sync(player);
         message(player, "wudao.message.gongfa.learned", name(definition));
         sound(player, SoundEvents.BOOK_PAGE_TURN, 0.9F, 1.0F);
@@ -160,6 +173,7 @@ public final class GongfaService {
         if (selected) {
             data.setMartialCooldown(0);
         }
+        reapplyModifiers(player);
         sync(player);
         message(player, selected ? "wudao.message.martial.cleared" : "wudao.message.martial.selected",
                 name(definition));
@@ -205,9 +219,26 @@ public final class GongfaService {
 
         double exp = progress.exp() + Math.max(0.0D, amount);
         int proficiency = progress.proficiency();
+        int warnedLevel = progress.warnedLevel();
         int levels = 0;
+        boolean warnedNow = false;
         while (proficiency < GongfaProficiency.MAX_INDEX
                 && exp >= definition.threshold(proficiency + 1)) {
+            int targetLevel = proficiency + 1;
+            if (definition.type() != GongfaType.EXTERNAL) {
+                double required = definition.comprehensionForLevel(targetLevel);
+                if (WudaoAttributes.getComprehension(player) + EPSILON < required) {
+                    if (warnedLevel < targetLevel) {
+                        message(player, "wudao.message.gongfa.comprehension_stuck",
+                                name(definition),
+                                GongfaProficiency.byIndex(targetLevel).displayName(),
+                                WudaoNumbers.format(required));
+                        warnedLevel = targetLevel;
+                        warnedNow = true;
+                    }
+                    break;
+                }
+            }
             proficiency++;
             levels++;
         }
@@ -215,9 +246,9 @@ public final class GongfaService {
             exp = Math.min(exp, definition.threshold(GongfaProficiency.MAX_INDEX));
         }
 
-        data.getLearned().put(id, new GongfaProgress(proficiency, exp));
+        data.getLearned().put(id, new GongfaProgress(proficiency, exp, warnedLevel));
         if (levels > 0) {
-            if (id.equals(data.getEquippedInternalId()) || id.equals(data.getEquippedExternalId())) {
+            if (definition.type() != GongfaType.MARTIAL) {
                 reapplyModifiers(player);
             }
             sync(player);
@@ -225,6 +256,8 @@ public final class GongfaService {
                     GongfaProficiency.byIndex(proficiency).displayName());
             sound(player, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.3F);
             debug("{} {} proficiency -> {}", player.getName().getString(), id, proficiency);
+        } else if (warnedNow) {
+            sync(player);
         }
         return levels;
     }
@@ -286,28 +319,22 @@ public final class GongfaService {
 
     public static void reapplyModifiers(ServerPlayer player) {
         PlayerWudaoData data = WudaoPlayerService.data(player);
-        clearSlotModifiers(player);
+        clearPassiveModifiers(player);
+        clearSchoolModifiers(player);
         boolean changed = false;
 
         ResourceLocation internal = data.getEquippedInternalId();
         if (internal != null && !isEquippedValid(data, internal, GongfaType.INTERNAL)) {
             data.setEquippedInternal(null);
-            internal = null;
             changed = true;
         }
         ResourceLocation external = data.getEquippedExternalId();
         if (external != null && !isEquippedValid(data, external, GongfaType.EXTERNAL)) {
             data.setEquippedExternal(null);
-            external = null;
             changed = true;
         }
 
-        if (internal != null) {
-            applyBonuses(player, data, internal, "internal");
-        }
-        if (external != null) {
-            applyBonuses(player, data, external, "external");
-        }
+        applyPassiveBonuses(player, data);
 
         ResourceLocation selected = data.getSelectedMartialId();
         if (selected != null) {
@@ -321,6 +348,7 @@ public final class GongfaService {
             }
         }
 
+        applySchoolBonuses(player, data);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
@@ -348,14 +376,25 @@ public final class GongfaService {
         return definition != null && definition.type() == expected;
     }
 
-    private static void applyBonuses(ServerPlayer player, PlayerWudaoData data, ResourceLocation id, String slot) {
-        GongfaDefinition definition = GongfaTable.get(id);
-        GongfaProgress progress = data.getLearned().get(id);
-        if (definition == null || progress == null) {
-            return;
+    private static void applyPassiveBonuses(ServerPlayer player, PlayerWudaoData data) {
+        Map<String, Double> totals = new HashMap<>();
+        for (Map.Entry<ResourceLocation, GongfaProgress> entry : data.getLearned().entrySet()) {
+            GongfaDefinition definition = GongfaTable.get(entry.getKey());
+            if (definition == null || definition.type() == GongfaType.MARTIAL) {
+                continue;
+            }
+            for (Map.Entry<String, Double> bonus : definition
+                    .bonusFor(entry.getValue().proficiency()).entrySet()) {
+                if (GongfaBonuses.attribute(bonus.getKey()) != null) {
+                    totals.merge(bonus.getKey(), bonus.getValue(), Double::sum);
+                }
+            }
         }
-        for (Map.Entry<String, Double> bonus : definition.bonusFor(progress.proficiency()).entrySet()) {
-            Holder<Attribute> attribute = GongfaBonuses.attribute(bonus.getKey());
+        for (Map.Entry<String, Double> entry : totals.entrySet()) {
+            if (Math.abs(entry.getValue()) <= EPSILON) {
+                continue;
+            }
+            Holder<Attribute> attribute = GongfaBonuses.attribute(entry.getKey());
             if (attribute == null) {
                 continue;
             }
@@ -364,12 +403,12 @@ public final class GongfaService {
                 continue;
             }
             instance.addOrUpdateTransientModifier(new AttributeModifier(
-                    GongfaBonuses.modifierId(slot, bonus.getKey()), bonus.getValue(),
+                    GongfaBonuses.modifierId("passive", entry.getKey()), entry.getValue(),
                     AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
-    private static void clearSlotModifiers(ServerPlayer player) {
+    private static void clearPassiveModifiers(ServerPlayer player) {
         for (String key : GongfaBonuses.keys()) {
             Holder<Attribute> attribute = GongfaBonuses.attribute(key);
             if (attribute == null) {
@@ -377,10 +416,98 @@ public final class GongfaService {
             }
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
+                instance.removeModifier(GongfaBonuses.modifierId("passive", key));
                 instance.removeModifier(GongfaBonuses.modifierId("internal", key));
                 instance.removeModifier(GongfaBonuses.modifierId("external", key));
             }
         }
+    }
+
+    public static @Nullable InternalArt bestInternal(PlayerWudaoData data) {
+        GongfaDefinition bestDefinition = null;
+        GongfaProgress bestProgress = null;
+        for (Map.Entry<ResourceLocation, GongfaProgress> entry : data.getLearned().entrySet()) {
+            GongfaDefinition definition = GongfaTable.get(entry.getKey());
+            if (definition == null || definition.type() != GongfaType.INTERNAL) {
+                continue;
+            }
+            if (bestDefinition == null
+                    || definition.grade().ordinal() > bestDefinition.grade().ordinal()
+                    || (definition.grade() == bestDefinition.grade()
+                    && entry.getValue().proficiency() > bestProgress.proficiency())) {
+                bestDefinition = definition;
+                bestProgress = entry.getValue();
+            }
+        }
+        return bestDefinition == null ? null : new InternalArt(bestDefinition, bestProgress);
+    }
+
+    private static void clearSchoolModifiers(ServerPlayer player) {
+        for (String key : GongfaBonuses.keys()) {
+            Holder<Attribute> attribute = GongfaBonuses.attribute(key);
+            if (attribute == null) {
+                continue;
+            }
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) {
+                continue;
+            }
+            for (AttributeModifier modifier : new ArrayList<>(instance.getModifiers())) {
+                ResourceLocation id = modifier.id();
+                if (id.getNamespace().equals(WudaoMod.MOD_ID)
+                        && id.getPath().startsWith("gongfa_school_")) {
+                    instance.removeModifier(id);
+                }
+            }
+        }
+    }
+
+    private static void applySchoolBonuses(ServerPlayer player, PlayerWudaoData data) {
+        Map<String, Integer> counts = new HashMap<>();
+        for (Map.Entry<ResourceLocation, GongfaProgress> entry : data.getLearned().entrySet()) {
+            GongfaDefinition definition = GongfaTable.get(entry.getKey());
+            if (definition == null || definition.school().isBlank()
+                    || definition.type() == GongfaType.MARTIAL) {
+                continue;
+            }
+            int bit = definition.type() == GongfaType.INTERNAL ? 1 : 2;
+            counts.merge(definition.school(), bit, (left, right) -> left | right);
+        }
+        countSchool(counts, data, data.getSelectedMartialId(), 4);
+        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+            int count = Integer.bitCount(entry.getValue());
+            if (count < 2) {
+                continue;
+            }
+            String school = entry.getKey();
+            for (Map.Entry<String, Double> bonus : GongfaSchoolConfig
+                    .bonus(school, count).entrySet()) {
+                Holder<Attribute> attribute = GongfaBonuses.attribute(bonus.getKey());
+                if (attribute == null) {
+                    continue;
+                }
+                AttributeInstance instance = player.getAttribute(attribute);
+                if (instance == null) {
+                    continue;
+                }
+                instance.addOrUpdateTransientModifier(new AttributeModifier(
+                        GongfaBonuses.modifierId("school_" + school, bonus.getKey()),
+                        bonus.getValue(), AttributeModifier.Operation.ADD_VALUE));
+            }
+        }
+    }
+
+    private static void countSchool(Map<String, Integer> counts, PlayerWudaoData data,
+                                    @Nullable ResourceLocation id, int bit) {
+        if (id == null || !data.getLearned().containsKey(id)) {
+            return;
+        }
+        GongfaDefinition definition = GongfaTable.get(id);
+        if (definition == null || definition.school().isBlank()
+                || definition.type() != GongfaType.MARTIAL) {
+            return;
+        }
+        counts.merge(definition.school(), bit, (left, right) -> left | right);
     }
 
     private static Component name(GongfaDefinition definition) {

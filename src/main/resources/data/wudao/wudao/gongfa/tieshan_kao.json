@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "unranked",
   "name_key": "gongfa.wudao.tieshan_kao",
+  "school": "fist",
   "description_key": "gongfa.wudao.tieshan_kao.desc",
   "requirements": {
     "realm": 1,

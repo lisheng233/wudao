@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class PlayerWudaoData {
-    public static final int CURRENT_DATA_VERSION = 9;
+    public static final int CURRENT_DATA_VERSION = 10;
     private static final int MAX_SYNCED_GONGFA = 4096;
 
     public record JinQiFlags(boolean shield, boolean infusion) {
@@ -140,6 +140,7 @@ public final class PlayerWudaoData {
             buf.writeUtf(entry.getKey().toString());
             buf.writeVarInt(entry.getValue().proficiency());
             buf.writeDouble(entry.getValue().exp());
+            buf.writeVarInt(entry.getValue().warnedLevel());
         }
         buf.writeUtf(data.equippedInternal);
         buf.writeUtf(data.equippedExternal);
@@ -183,8 +184,9 @@ public final class PlayerWudaoData {
             ResourceLocation id = ResourceLocation.tryParse(buf.readUtf());
             int proficiency = buf.readVarInt();
             double exp = buf.readDouble();
+            int warnedLevel = buf.readVarInt();
             if (id != null) {
-                learned.put(id, new GongfaProgress(proficiency, exp));
+                learned.put(id, new GongfaProgress(proficiency, exp, warnedLevel));
             }
         }
         String equippedInternal = buf.readUtf();

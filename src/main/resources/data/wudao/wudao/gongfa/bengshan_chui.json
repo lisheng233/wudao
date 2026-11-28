@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.bengshan_chui",
+  "school": "body",
   "description_key": "gongfa.wudao.bengshan_chui.desc",
   "requirements": {
     "realm": 11,

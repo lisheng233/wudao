@@ -2,6 +2,7 @@
   "type": "internal",
   "grade": "unranked",
   "name_key": "gongfa.wudao.xueqi_jue",
+  "school": "fist",
   "description_key": "gongfa.wudao.xueqi_jue.desc",
   "requirements": {
     "realm": 1,

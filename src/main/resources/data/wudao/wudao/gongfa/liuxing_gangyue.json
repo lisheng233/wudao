@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "first",
   "name_key": "gongfa.wudao.liuxing_gangyue",
+  "school": "bow",
   "description_key": "gongfa.wudao.liuxing_gangyue.desc",
   "requirements": {
     "realm": 16,

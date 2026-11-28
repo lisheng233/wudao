@@ -2,7 +2,7 @@
   "tiers": [
     {
       "id": "jing_gang",
-      "arrow_velocity": 1.5,
+      "arrow_velocity": 1.6,
       "mining_speed": 6.0,
       "attack_damage_bonus": 4.0,
       "enchantment_value": 18,
@@ -11,7 +11,7 @@
     },
     {
       "id": "xuan_tie",
-      "arrow_velocity": 1.8,
+      "arrow_velocity": 1.9,
       "mining_speed": 7.0,
       "attack_damage_bonus": 5.0,
       "enchantment_value": 22,
@@ -49,6 +49,7 @@
   },
   "ranged_skill": {
     "cooldown_multiplier": 2.0,
-    "min_draw_power": 0.8
+    "min_draw_power": 0.8,
+    "max_arrow_speed": 6.0
   }
 }

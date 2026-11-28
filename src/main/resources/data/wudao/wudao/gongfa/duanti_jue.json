@@ -2,6 +2,7 @@
   "type": "external",
   "grade": "unranked",
   "name_key": "gongfa.wudao.duanti_jue",
+  "school": "body",
   "description_key": "gongfa.wudao.duanti_jue.desc",
   "requirements": {
     "realm": 1,

@@ -1,0 +1,27 @@
+{
+  "type": "martial",
+  "grade": "top",
+  "school": "fist",
+  "name_key": "gongfa.wudao.longxiang_banruo_zhang",
+  "description_key": "gongfa.wudao.longxiang_banruo_zhang.desc",
+  "requirements": {
+    "realm": 26,
+    "comprehension": 1.95
+  },
+  "exp_rate": 1.0,
+  "prerequisite": "wudao:zhenyue_zhang",
+  "weapon": "unarmed",
+  "effect": "smash",
+  "power": 2.7,
+  "qi_cost": 55,
+  "cooldown": 160,
+  "range": 4.2,
+  "knockback": 1.0,
+  "proficiency_power": 0.18,
+  "hit_exp": 10,
+  "miss_exp": 3,
+  "teach_cost": {
+    "experience": 904,
+    "emeralds": 33
+  }
+}

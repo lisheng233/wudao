@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.xuanfeng_zhan",
+  "school": "body",
   "description_key": "gongfa.wudao.xuanfeng_zhan.desc",
   "requirements": {
     "realm": 11,

@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "first",
   "name_key": "gongfa.wudao.zhenyue_zhang",
+  "school": "fist",
   "description_key": "gongfa.wudao.zhenyue_zhang.desc",
   "requirements": {
     "realm": 16,

@@ -2,11 +2,13 @@ package com.lisheng.wudao.event;
 
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.jinqi.JinQiAbilityService;
 import com.lisheng.wudao.player.WudaoPlayerService;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -21,9 +23,16 @@ public final class WudaoEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            WudaoPlayerService.clearQiOnDeath(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            WudaoPlayerService.initialize(player);
+            WudaoPlayerService.onRespawn(player);
         }
     }
 
@@ -43,6 +52,13 @@ public final class WudaoEvents {
             return;
         }
         event.getDrops().removeIf(drop -> WudaoPlayerService.isWudaoItem(drop.getItem()));
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            JinQiAbilityService.tickInnatePre(player);
+        }
     }
 
     @SubscribeEvent

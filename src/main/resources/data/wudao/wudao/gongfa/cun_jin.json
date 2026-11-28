@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.cun_jin",
+  "school": "fist",
   "description_key": "gongfa.wudao.cun_jin.desc",
   "requirements": {
     "realm": 6,

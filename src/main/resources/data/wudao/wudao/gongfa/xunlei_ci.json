@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "third",
   "name_key": "gongfa.wudao.xunlei_ci",
+  "school": "sword",
   "description_key": "gongfa.wudao.xunlei_ci.desc",
   "requirements": {
     "realm": 6,

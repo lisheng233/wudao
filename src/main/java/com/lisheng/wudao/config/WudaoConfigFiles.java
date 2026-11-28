@@ -4,6 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
+import com.lisheng.wudao.gongfa.GongfaSchoolConfig;
+import com.lisheng.wudao.npc.BossConfig;
 import com.lisheng.wudao.npc.TrainerConfig;
 import com.lisheng.wudao.realm.RealmAttributeTable;
 import com.lisheng.wudao.realm.RealmTable;
@@ -21,12 +23,16 @@ public final class WudaoConfigFiles {
     private static final String DEFAULT_REALM_ATTRIBUTES = "/wudao_defaults/realm_attributes.json";
     private static final String DEFAULT_GONGFA_PROFICIENCY = "/wudao_defaults/gongfa_proficiency.json";
     private static final String DEFAULT_TRAINER = "/wudao_defaults/trainer.json";
+    private static final String DEFAULT_SCHOOLS = "/wudao_defaults/schools.json";
+    private static final String DEFAULT_BOSSES = "/wudao_defaults/bosses.json";
 
     public static final Path CONFIG_DIR = FMLPaths.CONFIGDIR.get().resolve(WudaoMod.MOD_ID);
     public static final Path REALM_ATTRIBUTES = CONFIG_DIR.resolve("realm_attributes.json");
     public static final Path GONGFA_DIR = CONFIG_DIR.resolve("gongfa");
     public static final Path GONGFA_PROFICIENCY = CONFIG_DIR.resolve("gongfa_proficiency.json");
     public static final Path TRAINER_CONFIG = CONFIG_DIR.resolve("trainer.json");
+    public static final Path SCHOOLS_CONFIG = CONFIG_DIR.resolve("schools.json");
+    public static final Path BOSSES_CONFIG = CONFIG_DIR.resolve("bosses.json");
     public static final Path COMMON_CONFIG = FMLPaths.CONFIGDIR.get().resolve("wudao-common.toml");
 
     public static void initialize() {
@@ -40,6 +46,12 @@ public final class WudaoConfigFiles {
             }
             if (Files.notExists(TRAINER_CONFIG)) {
                 copyDefault(DEFAULT_TRAINER, TRAINER_CONFIG);
+            }
+            if (Files.notExists(SCHOOLS_CONFIG)) {
+                copyDefault(DEFAULT_SCHOOLS, SCHOOLS_CONFIG);
+            }
+            if (Files.notExists(BOSSES_CONFIG)) {
+                copyDefault(DEFAULT_BOSSES, BOSSES_CONFIG);
             }
         } catch (Exception exception) {
             WudaoMod.LOGGER.error("无法创建武道配置目录 {}", CONFIG_DIR, exception);
@@ -56,6 +68,14 @@ public final class WudaoConfigFiles {
         issues = reloadTrainerConfig();
         for (String issue : issues) {
             WudaoMod.LOGGER.error("教习配置：{}", issue);
+        }
+        issues = reloadSchoolConfig();
+        for (String issue : issues) {
+            WudaoMod.LOGGER.error("流派配置：{}", issue);
+        }
+        issues = reloadBossConfig();
+        for (String issue : issues) {
+            WudaoMod.LOGGER.error("Boss 配置：{}", issue);
         }
     }
 
@@ -119,6 +139,48 @@ public final class WudaoConfigFiles {
             WudaoMod.LOGGER.error("读取教习配置失败", exception);
             TrainerConfig.reset();
             return List.of("读取 " + TRAINER_CONFIG + " 失败：" + exception.getMessage());
+        }
+    }
+
+    public static List<String> reloadSchoolConfig() {
+        try {
+            if (Files.notExists(SCHOOLS_CONFIG)) {
+                Files.createDirectories(CONFIG_DIR);
+                copyDefault(DEFAULT_SCHOOLS, SCHOOLS_CONFIG);
+            }
+            if (Files.notExists(SCHOOLS_CONFIG)) {
+                GongfaSchoolConfig.reset();
+                return List.of("找不到 " + SCHOOLS_CONFIG);
+            }
+            try (Reader reader = Files.newBufferedReader(SCHOOLS_CONFIG, StandardCharsets.UTF_8)) {
+                JsonElement element = JsonParser.parseReader(reader);
+                return GongfaSchoolConfig.load(element);
+            }
+        } catch (Exception exception) {
+            WudaoMod.LOGGER.error("读取流派配置失败", exception);
+            GongfaSchoolConfig.reset();
+            return List.of("读取 " + SCHOOLS_CONFIG + " 失败：" + exception.getMessage());
+        }
+    }
+
+    public static List<String> reloadBossConfig() {
+        try {
+            if (Files.notExists(BOSSES_CONFIG)) {
+                Files.createDirectories(CONFIG_DIR);
+                copyDefault(DEFAULT_BOSSES, BOSSES_CONFIG);
+            }
+            if (Files.notExists(BOSSES_CONFIG)) {
+                BossConfig.reset();
+                return List.of("找不到 " + BOSSES_CONFIG);
+            }
+            try (Reader reader = Files.newBufferedReader(BOSSES_CONFIG, StandardCharsets.UTF_8)) {
+                JsonElement element = JsonParser.parseReader(reader);
+                return BossConfig.load(element);
+            }
+        } catch (Exception exception) {
+            WudaoMod.LOGGER.error("读取 Boss 配置失败", exception);
+            BossConfig.reset();
+            return List.of("读取 " + BOSSES_CONFIG + " 失败：" + exception.getMessage());
         }
     }
 

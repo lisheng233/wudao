@@ -2,6 +2,7 @@
   "type": "martial",
   "grade": "second",
   "name_key": "gongfa.wudao.taiji_tui",
+  "school": "fist",
   "description_key": "gongfa.wudao.taiji_tui.desc",
   "requirements": {
     "realm": 11,

@@ -1,10 +1,14 @@
 package com.lisheng.wudao.command;
 
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.attribute.WudaoAttributes;
+import com.lisheng.wudao.combat.PlayerBlockService;
 import com.lisheng.wudao.config.WudaoConfigFiles;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaProgress;
 import com.lisheng.wudao.gongfa.GongfaProficiency;
+import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
+import com.lisheng.wudao.gongfa.GongfaSchoolConfig;
 import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.gongfa.GongfaTable;
 import com.lisheng.wudao.item.ManualStacks;
@@ -13,6 +17,8 @@ import com.lisheng.wudao.jinqi.JinQiAbilityService;
 import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import com.lisheng.wudao.martial.MartialSkillService;
 import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
+import com.lisheng.wudao.npc.BossConfig;
+import com.lisheng.wudao.npc.BossEntity;
 import com.lisheng.wudao.npc.NpcType;
 import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.network.GongfaCatalogPayload;
@@ -169,6 +175,15 @@ public final class WudaoCommand {
                                         IntegerArgumentType.getInteger(ctx, "realm"))))));
         root.then(npc);
 
+        var boss = Commands.literal("boss");
+        boss.then(Commands.literal("spawn")
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> spawnBoss(ctx, BossConfig.defaultBoss().id()))
+                .then(Commands.argument("id", StringArgumentType.word())
+                        .executes(ctx -> spawnBoss(ctx,
+                                StringArgumentType.getString(ctx, "id")))));
+        root.then(boss);
+
         root.then(Commands.literal("breakthrough").executes(ctx -> {
             WudaoPlayerService.breakthrough(ctx.getSource().getPlayerOrException());
             return 1;
@@ -190,7 +205,7 @@ public final class WudaoCommand {
 
         root.then(Commands.literal("guide")
                 .executes(ctx -> openGuide(ctx, 1))
-                .then(Commands.argument("page", IntegerArgumentType.integer(1, 9))
+                .then(Commands.argument("page", IntegerArgumentType.integer(1, 11))
                         .executes(ctx -> openGuide(ctx, IntegerArgumentType.getInteger(ctx, "page")))));
 
         root.then(Commands.literal("reset")
@@ -339,10 +354,18 @@ public final class WudaoCommand {
                         ? "wudao.command.info.yes" : "wudao.command.info.no")), false);
         source.sendSuccess(() -> Component.translatable("wudao.command.info.cooldown",
                 (int) Math.ceil(data.getBreakthroughCooldown() / 20.0D)), false);
+        source.sendSuccess(() -> Component.translatable("wudao.command.info.meditation_cooldown",
+                (int) Math.ceil(data.getMeditationCooldown() / 20.0D)), false);
+        source.sendSuccess(() -> Component.translatable("wudao.command.info.blocking",
+                Component.translatable(PlayerBlockService.isBlocking(player)
+                        ? "wudao.command.info.yes" : "wudao.command.info.no")), false);
         source.sendSuccess(() -> Component.translatable("wudao.command.info.bath_cooldown",
                 (int) Math.ceil(data.getBathCooldown() / 20.0D)), false);
         source.sendSuccess(() -> Component.translatable("wudao.command.info.breakthrough_bonus",
                 Math.round(data.getBreakthroughBonus() * 100.0D) + "%"), false);
+        source.sendSuccess(() -> Component.translatable("wudao.command.info.learned",
+                data.getLearned().size(),
+                GongfaProficiencyConfig.learningLimit(WudaoAttributes.getComprehension(player))), false);
         source.sendSuccess(() -> Component.translatable("wudao.command.info.jinqi_shield",
                 Component.translatable(data.isJinQiShieldActive()
                         ? "wudao.command.info.yes" : "wudao.command.info.no")), false);
@@ -496,6 +519,7 @@ public final class WudaoCommand {
         case WANDERER -> ModEntities.WANDERER.get();
         case TRAINER -> ModEntities.TRAINER.get();
         case BANDIT -> ModEntities.BANDIT.get();
+        case BOSS -> ModEntities.BOSS.get();
     };
     AbstractMartialArtistEntity npc = entityType.create(level);
     if (npc == null) {
@@ -514,17 +538,47 @@ public final class WudaoCommand {
     return 1;
 }
 
+private static int spawnBoss(CommandContext<CommandSourceStack> ctx, String id)
+        throws CommandSyntaxException {
+    BossConfig.BossDefinition definition = BossConfig.get(id);
+    if (definition == null) {
+        ctx.getSource().sendFailure(Component.translatable("wudao.command.boss.invalid", id));
+        return 0;
+    }
+    ServerPlayer player = ctx.getSource().getPlayerOrException();
+    if (!(player.level() instanceof ServerLevel level)) {
+        return 0;
+    }
+    BossEntity boss = ModEntities.BOSS.get().create(level);
+    if (boss == null) {
+        return 0;
+    }
+    boss.moveTo(player.getX() + 3.0D, player.getY(), player.getZ() + 3.0D,
+            player.getYRot(), 0.0F);
+    boss.setBossId(definition.id());
+    boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()),
+            MobSpawnType.COMMAND, null);
+    level.addFreshEntity(boss);
+    ctx.getSource().sendSuccess(() -> Component.translatable("wudao.command.boss.spawned",
+            Component.translatable(definition.nameKey()), definition.realmStage()), true);
+    return 1;
+}
+
 private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         List<String> issues = new ArrayList<>();
         issues.addAll(WudaoConfigFiles.reloadRealmAttributes());
         issues.addAll(WudaoConfigFiles.reloadGongfaProficiency());
         issues.addAll(WudaoConfigFiles.reloadTrainerConfig());
+        issues.addAll(WudaoConfigFiles.reloadSchoolConfig());
+        issues.addAll(WudaoConfigFiles.reloadBossConfig());
         issues.addAll(GongfaTable.reloadConfig());
 
         for (ServerLevel level : ctx.getSource().getServer().getAllLevels()) {
             for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
                 if (entity instanceof TrainerEntity trainer) {
                     trainer.resetTeachingPool();
+                } else if (entity instanceof BossEntity boss) {
+                    boss.setBossId(boss.getBossId());
                 }
             }
         }
@@ -555,7 +609,27 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         issues.addAll(RealmAttributeTable.validate());
         issues.addAll(JinQiAbilityTable.validate());
         issues.addAll(GongfaTable.validate());
+        issues.addAll(GongfaSchoolConfig.issues());
+        for (GongfaDefinition definition : GongfaTable.all()) {
+            if (!definition.school().isBlank() && !GongfaSchoolConfig.contains(definition.school())) {
+                issues.add("功法 " + definition.id() + " 使用了未知流派：" + definition.school());
+            }
+        }
         issues.addAll(com.lisheng.wudao.npc.TrainerConfig.issues());
+        issues.addAll(BossConfig.issues());
+        for (BossConfig.BossDefinition definition : BossConfig.all()) {
+            for (BossConfig.BossSkill skill : definition.skills()) {
+                GongfaDefinition gongfa = GongfaTable.get(skill.id());
+                if (gongfa == null || gongfa.martial() == null) {
+                    issues.add("Boss " + definition.id() + " 引用了无效武技：" + skill.id());
+                }
+            }
+            for (ResourceLocation id : definition.lootGongfa()) {
+                if (!GongfaTable.contains(id)) {
+                    issues.add("Boss " + definition.id() + " 引用了无效掉落功法：" + id);
+                }
+            }
+        }
         if (issues.isEmpty()) {
             ctx.getSource().sendSuccess(() -> Component.translatable("wudao.command.validate.ok",
                     RealmTable.STAGE_COUNT, GongfaTable.size()), true);
