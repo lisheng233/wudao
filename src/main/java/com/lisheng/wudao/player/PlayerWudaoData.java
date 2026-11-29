@@ -25,7 +25,8 @@ public final class PlayerWudaoData {
     }
 
     public record AuxState(int bathCooldown, int meditationCooldown, long trainingDay,
-                           Map<String, Integer> trainingCounts, Map<String, List<Integer>> history) {
+                           Map<String, Integer> trainingCounts, Map<String, List<Integer>> history,
+                           boolean blocking, int breakthroughFailures) {
         public static final Codec<AuxState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.optionalFieldOf("bath_cooldown", 0).forGetter(AuxState::bathCooldown),
                 Codec.INT.optionalFieldOf("meditation_cooldown", 0).forGetter(AuxState::meditationCooldown),
@@ -33,7 +34,10 @@ public final class PlayerWudaoData {
                 Codec.unboundedMap(Codec.STRING, Codec.INT)
                         .optionalFieldOf("training_counts", Map.of()).forGetter(AuxState::trainingCounts),
                 Codec.unboundedMap(Codec.STRING, Codec.INT.listOf())
-                        .optionalFieldOf("history", Map.of()).forGetter(AuxState::history)
+                        .optionalFieldOf("history", Map.of()).forGetter(AuxState::history),
+                Codec.BOOL.optionalFieldOf("blocking", false).forGetter(AuxState::blocking),
+                Codec.INT.optionalFieldOf("breakthrough_failures", 0)
+                        .forGetter(AuxState::breakthroughFailures)
         ).apply(instance, AuxState::new));
     }
 
@@ -56,16 +60,18 @@ public final class PlayerWudaoData {
             JinQiFlags.CODEC.optionalFieldOf("jinqi", new JinQiFlags(false, false))
                     .forGetter(data -> new JinQiFlags(data.jinqiShieldActive, data.jinqiInfusionActive)),
             AuxState.CODEC.optionalFieldOf("pill_state",
-                            new AuxState(0, 0, 0L, Map.of(), Map.of()))
+                            new AuxState(0, 0, 0L, Map.of(), Map.of(), false, 0))
                     .forGetter(data -> new AuxState(data.bathCooldown, data.meditationCooldown,
-                            data.trainingDay, data.trainingCounts, data.pillHistory))
-    ).apply(instance, (dataVersion, realmStage, cultivation, neili, breakthroughCooldown, meditating,
-                       meditationTicks, learned, equippedInternal, equippedExternal, breakthroughBonus,
-                       selectedMartial, martialCooldown, starterGranted, jinqiFlags, auxState) ->
+                            data.trainingDay, data.trainingCounts, data.pillHistory,
+                            data.blocking, data.breakthroughFailures))
+    ).apply(instance, (dataVersion, realmStage, cultivation, neili, breakthroughCooldown,
+                       meditating, meditationTicks, learned, equippedInternal,
+                       equippedExternal, breakthroughBonus, selectedMartial, martialCooldown,
+                       starterGranted, jinqiFlags, auxState) ->
             new PlayerWudaoData(dataVersion, realmStage, cultivation, neili, breakthroughCooldown,
-                    meditating, meditationTicks, learned, equippedInternal, equippedExternal,
-                    breakthroughBonus, selectedMartial, martialCooldown, starterGranted, jinqiFlags,
-                    auxState)));
+                    auxState.breakthroughFailures(), meditating, meditationTicks, learned,
+                    equippedInternal, equippedExternal, breakthroughBonus, selectedMartial,
+                    martialCooldown, starterGranted, auxState.blocking(), jinqiFlags, auxState)));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerWudaoData> STREAM_CODEC =
             StreamCodec.of(PlayerWudaoData::encode, PlayerWudaoData::decode);
@@ -76,6 +82,7 @@ public final class PlayerWudaoData {
     private double neili;
     private double cultivationRequired;
     private int breakthroughCooldown;
+    private int breakthroughFailures;
     private boolean meditating;
     private int meditationTicks;
     private Map<ResourceLocation, GongfaProgress> learned = new HashMap<>();
@@ -85,6 +92,7 @@ public final class PlayerWudaoData {
     private String selectedMartial = "";
     private int martialCooldown;
     private boolean starterGranted;
+    private boolean blocking;
     private boolean jinqiShieldActive;
     private boolean jinqiInfusionActive;
     private int bathCooldown;
@@ -92,21 +100,26 @@ public final class PlayerWudaoData {
     private long trainingDay;
     private Map<String, Integer> trainingCounts = new HashMap<>();
     private Map<String, List<Integer>> pillHistory = new HashMap<>();
+    private boolean dirty = true;
+    private final Map<String, Integer> actionCooldowns = new HashMap<>();
 
     public PlayerWudaoData() {
     }
 
     private PlayerWudaoData(int dataVersion, int realmStage, double cultivation, double neili,
-                            int breakthroughCooldown, boolean meditating, int meditationTicks,
-                            Map<ResourceLocation, GongfaProgress> learned, String equippedInternal, String equippedExternal,
-                            double breakthroughBonus, String selectedMartial, int martialCooldown, boolean starterGranted,
-                            JinQiFlags jinqiFlags, AuxState auxState) {
+                            int breakthroughCooldown, int breakthroughFailures, boolean meditating,
+                            int meditationTicks, Map<ResourceLocation, GongfaProgress> learned,
+                            String equippedInternal, String equippedExternal,
+                            double breakthroughBonus, String selectedMartial, int martialCooldown,
+                            boolean starterGranted, boolean blocking, JinQiFlags jinqiFlags,
+                            AuxState auxState) {
         this.dataVersion = dataVersion;
         this.realmStage = realmStage;
         this.cultivation = cultivation;
         this.neili = neili;
         this.cultivationRequired = 0.0D;
         this.breakthroughCooldown = breakthroughCooldown;
+        this.breakthroughFailures = Math.max(0, breakthroughFailures);
         this.meditating = meditating;
         this.meditationTicks = meditationTicks;
         this.learned = new HashMap<>(learned);
@@ -116,6 +129,7 @@ public final class PlayerWudaoData {
         this.selectedMartial = selectedMartial;
         this.martialCooldown = martialCooldown;
         this.starterGranted = starterGranted;
+        this.blocking = blocking;
         this.jinqiShieldActive = jinqiFlags.shield();
         this.jinqiInfusionActive = jinqiFlags.infusion();
         this.bathCooldown = Math.max(0, auxState.bathCooldown());
@@ -133,6 +147,7 @@ public final class PlayerWudaoData {
         buf.writeDouble(data.neili);
         buf.writeDouble(data.cultivationRequired);
         buf.writeVarInt(data.breakthroughCooldown);
+        buf.writeVarInt(data.breakthroughFailures);
         buf.writeBoolean(data.meditating);
         buf.writeVarInt(data.meditationTicks);
         buf.writeVarInt(data.learned.size());
@@ -148,6 +163,7 @@ public final class PlayerWudaoData {
         buf.writeUtf(data.selectedMartial);
         buf.writeVarInt(data.martialCooldown);
         buf.writeBoolean(data.starterGranted);
+        buf.writeBoolean(data.blocking);
         buf.writeBoolean(data.jinqiShieldActive);
         buf.writeBoolean(data.jinqiInfusionActive);
         buf.writeVarInt(data.bathCooldown);
@@ -175,6 +191,7 @@ public final class PlayerWudaoData {
         double neili = buf.readDouble();
         double cultivationRequired = buf.readDouble();
         int breakthroughCooldown = buf.readVarInt();
+        int breakthroughFailures = Math.max(0, buf.readVarInt());
         boolean meditating = buf.readBoolean();
         int meditationTicks = buf.readVarInt();
 
@@ -195,6 +212,7 @@ public final class PlayerWudaoData {
         String selectedMartial = buf.readUtf();
         int martialCooldown = buf.readVarInt();
         boolean starterGranted = buf.readBoolean();
+        boolean blocking = buf.readBoolean();
         boolean jinqiShieldActive = buf.readBoolean();
         boolean jinqiInfusionActive = buf.readBoolean();
         int bathCooldown = Math.max(0, buf.readVarInt());
@@ -218,10 +236,12 @@ public final class PlayerWudaoData {
         }
 
         PlayerWudaoData data = new PlayerWudaoData(dataVersion, realmStage, cultivation, neili,
-                breakthroughCooldown, meditating, meditationTicks, learned, equippedInternal, equippedExternal,
-                breakthroughBonus, selectedMartial, martialCooldown, starterGranted,
+                breakthroughCooldown, breakthroughFailures, meditating, meditationTicks, learned,
+                equippedInternal, equippedExternal, breakthroughBonus, selectedMartial,
+                martialCooldown, starterGranted, blocking,
                 new JinQiFlags(jinqiShieldActive, jinqiInfusionActive),
-                new AuxState(bathCooldown, meditationCooldown, trainingDay, trainingCounts, pillHistory));
+                new AuxState(bathCooldown, meditationCooldown, trainingDay, trainingCounts,
+                        pillHistory, blocking, breakthroughFailures));
         data.setCultivationRequired(cultivationRequired);
         return data;
     }
@@ -232,6 +252,7 @@ public final class PlayerWudaoData {
 
     public void setDataVersion(int dataVersion) {
         this.dataVersion = dataVersion;
+        dirty = true;
     }
 
     public int getRealmStage() {
@@ -240,6 +261,7 @@ public final class PlayerWudaoData {
 
     public void setRealmStage(int realmStage) {
         this.realmStage = realmStage;
+        dirty = true;
     }
 
     public double getCultivation() {
@@ -248,6 +270,7 @@ public final class PlayerWudaoData {
 
     public void setCultivation(double cultivation) {
         this.cultivation = cultivation;
+        dirty = true;
     }
 
     public double getNeili() {
@@ -256,6 +279,7 @@ public final class PlayerWudaoData {
 
     public void setNeili(double neili) {
         this.neili = neili;
+        dirty = true;
     }
 
     public double getCultivationRequired() {
@@ -263,7 +287,10 @@ public final class PlayerWudaoData {
     }
 
     public void setCultivationRequired(double cultivationRequired) {
-        this.cultivationRequired = cultivationRequired;
+        if (this.cultivationRequired != cultivationRequired) {
+            this.cultivationRequired = cultivationRequired;
+            dirty = true;
+        }
     }
 
     public int getBreakthroughCooldown() {
@@ -272,6 +299,16 @@ public final class PlayerWudaoData {
 
     public void setBreakthroughCooldown(int breakthroughCooldown) {
         this.breakthroughCooldown = breakthroughCooldown;
+        dirty = true;
+    }
+
+    public int getBreakthroughFailures() {
+        return breakthroughFailures;
+    }
+
+    public void setBreakthroughFailures(int breakthroughFailures) {
+        this.breakthroughFailures = Math.max(0, breakthroughFailures);
+        dirty = true;
     }
 
     public boolean isMeditating() {
@@ -280,6 +317,7 @@ public final class PlayerWudaoData {
 
     public void setMeditating(boolean meditating) {
         this.meditating = meditating;
+        dirty = true;
     }
 
     public int getMeditationTicks() {
@@ -288,6 +326,7 @@ public final class PlayerWudaoData {
 
     public void setMeditationTicks(int meditationTicks) {
         this.meditationTicks = meditationTicks;
+        dirty = true;
     }
 
     public Map<ResourceLocation, GongfaProgress> getLearned() {
@@ -312,10 +351,12 @@ public final class PlayerWudaoData {
 
     public void setEquippedInternal(@Nullable ResourceLocation id) {
         this.equippedInternal = id == null ? "" : id.toString();
+        dirty = true;
     }
 
     public void setEquippedExternal(@Nullable ResourceLocation id) {
         this.equippedExternal = id == null ? "" : id.toString();
+        dirty = true;
     }
 
     public double getBreakthroughBonus() {
@@ -324,6 +365,7 @@ public final class PlayerWudaoData {
 
     public void setBreakthroughBonus(double breakthroughBonus) {
         this.breakthroughBonus = breakthroughBonus;
+        dirty = true;
     }
 
     public String getSelectedMartialRaw() {
@@ -336,6 +378,7 @@ public final class PlayerWudaoData {
 
     public void setSelectedMartial(@Nullable ResourceLocation id) {
         this.selectedMartial = id == null ? "" : id.toString();
+        dirty = true;
     }
 
     public int getMartialCooldown() {
@@ -344,6 +387,7 @@ public final class PlayerWudaoData {
 
     public void setMartialCooldown(int martialCooldown) {
         this.martialCooldown = martialCooldown;
+        dirty = true;
     }
 
     public boolean isStarterGranted() {
@@ -352,6 +396,18 @@ public final class PlayerWudaoData {
 
     public void setStarterGranted(boolean starterGranted) {
         this.starterGranted = starterGranted;
+        dirty = true;
+    }
+
+    public boolean isBlocking() {
+        return blocking;
+    }
+
+    public void setBlocking(boolean blocking) {
+        if (this.blocking != blocking) {
+            this.blocking = blocking;
+            dirty = true;
+        }
     }
 
     public boolean isJinQiShieldActive() {
@@ -360,6 +416,7 @@ public final class PlayerWudaoData {
 
     public void setJinQiShieldActive(boolean jinqiShieldActive) {
         this.jinqiShieldActive = jinqiShieldActive;
+        dirty = true;
     }
 
     public boolean isJinQiInfusionActive() {
@@ -368,6 +425,7 @@ public final class PlayerWudaoData {
 
     public void setJinQiInfusionActive(boolean jinqiInfusionActive) {
         this.jinqiInfusionActive = jinqiInfusionActive;
+        dirty = true;
     }
 
     public int getBathCooldown() {
@@ -376,6 +434,7 @@ public final class PlayerWudaoData {
 
     public void setBathCooldown(int bathCooldown) {
         this.bathCooldown = Math.max(0, bathCooldown);
+        dirty = true;
     }
 
     public Map<String, List<Integer>> getPillHistory() {
@@ -388,6 +447,7 @@ public final class PlayerWudaoData {
 
     public void setMeditationCooldown(int meditationCooldown) {
         this.meditationCooldown = Math.max(0, meditationCooldown);
+        dirty = true;
     }
 
     public long getTrainingDay() {
@@ -396,6 +456,7 @@ public final class PlayerWudaoData {
 
     public void setTrainingDay(long trainingDay) {
         this.trainingDay = trainingDay;
+        dirty = true;
     }
 
     public Map<String, Integer> getTrainingCounts() {
@@ -408,10 +469,29 @@ public final class PlayerWudaoData {
 
     public void setTrainingCount(String key, int count) {
         trainingCounts.put(key, Math.max(0, count));
+        dirty = true;
     }
 
     public void incrementTrainingCount(String key) {
         trainingCounts.merge(key, 1, Integer::sum);
+        dirty = true;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void clearDirty() {
+        dirty = false;
+    }
+
+    public boolean allowAction(String key, int tick, int cooldown) {
+        Integer previous = actionCooldowns.get(key);
+        if (previous != null && tick >= previous && tick - previous < cooldown) {
+            return false;
+        }
+        actionCooldowns.put(key, tick);
+        return true;
     }
 
     private static @Nullable ResourceLocation parseId(String value) {

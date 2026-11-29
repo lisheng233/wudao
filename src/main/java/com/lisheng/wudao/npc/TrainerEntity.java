@@ -321,7 +321,7 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
         consumeEmeralds(player, cost.emeralds());
         data.setTrainingDay(day);
         data.incrementTrainingCount(key);
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
         player.displayClientMessage(Component.translatable("wudao.message.trainer.consulted",
                 Component.translatable(definition.nameKey()),
                 com.lisheng.wudao.util.WudaoNumbers.format(exp)), false);

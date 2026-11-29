@@ -7,6 +7,9 @@ import java.util.EnumSet;
 
 public final class BossSkillGoal extends Goal {
     private final BossEntity boss;
+    private LivingEntity checkedTarget;
+    private int checkedTick = -1;
+    private boolean checkedResult;
 
     public BossSkillGoal(BossEntity boss) {
         this.boss = boss;
@@ -16,13 +19,22 @@ public final class BossSkillGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = boss.getTarget();
-        return target != null && target.isAlive() && boss.canCastSkill(target);
+        return target != null && target.isAlive() && canCastCached(target);
     }
 
     @Override
     public boolean canContinueToUse() {
         LivingEntity target = boss.getTarget();
-        return target != null && target.isAlive() && boss.canCastSkill(target);
+        return target != null && target.isAlive() && canCastCached(target);
+    }
+
+    private boolean canCastCached(LivingEntity target) {
+        if (checkedTick != boss.tickCount || checkedTarget != target) {
+            checkedTarget = target;
+            checkedTick = boss.tickCount;
+            checkedResult = boss.canCastSkill(target);
+        }
+        return checkedResult;
     }
 
     @Override

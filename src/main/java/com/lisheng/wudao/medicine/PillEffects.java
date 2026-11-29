@@ -102,7 +102,7 @@ public final class PillEffects {
     }
 
     private static void sync(ServerPlayer player) {
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
     }
 
     private PillEffects() {

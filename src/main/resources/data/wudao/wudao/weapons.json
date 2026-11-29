@@ -4,7 +4,7 @@
       "id": "jing_gang",
       "arrow_velocity": 1.6,
       "mining_speed": 6.0,
-      "attack_damage_bonus": 4.0,
+      "attack_damage_bonus": 1.0,
       "enchantment_value": 18,
       "repair_item": "wudao:steel_ingot",
       "durability": 600
@@ -12,7 +12,7 @@
     {
       "id": "xuan_tie",
       "arrow_velocity": 1.9,
-      "mining_speed": 7.0,
+      "mining_speed": 8.0,
       "attack_damage_bonus": 5.0,
       "enchantment_value": 22,
       "repair_item": "wudao:xuan_iron_ingot",
@@ -21,20 +21,20 @@
     {
       "id": "han_tie",
       "arrow_velocity": 2.5,
-      "mining_speed": 8.0,
-      "attack_damage_bonus": 6.0,
+      "mining_speed": 10.0,
+      "attack_damage_bonus": 9.0,
       "enchantment_value": 25,
       "repair_item": "wudao:cold_iron_ingot",
-      "durability": 1800
+      "durability": 2000
     },
     {
       "id": "yun_tie",
       "arrow_velocity": 3.2,
-      "mining_speed": 9.0,
-      "attack_damage_bonus": 7.0,
+      "mining_speed": 12.8,
+      "attack_damage_bonus": 15.0,
       "enchantment_value": 30,
       "repair_item": "wudao:meteor_iron_ingot",
-      "durability": 2400
+      "durability": 3600
     }
   ],
   "categories": {

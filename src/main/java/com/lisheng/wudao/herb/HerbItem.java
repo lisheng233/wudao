@@ -39,15 +39,35 @@ public class HerbItem extends Item {
             return InteractionResult.PASS;
         }
         BlockPos pos = context.getClickedPos().above();
-        BlockState state = ModBlocks.WILD_HERBS.get(species).get().state(0);
+        int years = getYears(context.getItemInHand());
+        int age = plantedAge(years);
+        int plantedYears = species.yearsForAge(age);
+        BlockState state = ModBlocks.WILD_HERBS.get(species).get().state(age);
         if (!level.isEmptyBlock(pos) || !state.canSurvive(level, pos)) {
             return InteractionResult.PASS;
+        }
+        var player = context.getPlayer();
+        if (player != null && years != plantedYears && !player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable(
+                        "wudao.herb.plant.confirm", plantedYears), true);
+            }
+            return level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
         if (!level.isClientSide) {
             level.setBlock(pos, state, 3);
             context.getItemInHand().shrink(1);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private int plantedAge(int years) {
+        for (int age = 4; age > 0; age--) {
+            if (species.yearsForAge(age) <= years) {
+                return age;
+            }
+        }
+        return 0;
     }
 
     @Override
@@ -60,5 +80,6 @@ public class HerbItem extends Item {
                 .withStyle(grade.formatting()));
         tooltip.add(Component.translatable("wudao.herb.grade.rule").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("wudao.herb.plant").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("wudao.herb.plant.years").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

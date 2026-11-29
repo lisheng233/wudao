@@ -48,6 +48,7 @@ import java.util.List;
 
 public final class MartialSkillService {
     private static final double EPSILON = 1.0E-6D;
+    private static final double BASE_ENTITY_REACH = 3.0D;
 
     public static boolean cast(ServerPlayer player) {
         PlayerWudaoData data = WudaoPlayerService.data(player);
@@ -114,8 +115,7 @@ public final class MartialSkillService {
 
         WeaponTier tier = weaponTier(weapon);
         double proficiencyMultiplier = 1.0D + progress.proficiency() * skill.proficiencyPower();
-        double stateMultiplier = skill.power() * proficiencyMultiplier
-                * Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
+        double stateMultiplier = skill.power() * proficiencyMultiplier;
         double attackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         double damage = ranged
                 ? WeaponTable.rangedProjectileDamage(tier, drawPower) + attackDamage * stateMultiplier
@@ -126,14 +126,15 @@ public final class MartialSkillService {
                 ? (int) Math.ceil(skill.cooldown() * WeaponTable.rangedCooldownMultiplier())
                 : skill.cooldown();
         data.setMartialCooldown(Math.max(1, cooldown));
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
 
+        double reachBonus = meleeReachBonus(player);
         boolean hit = switch (skill.effect()) {
-            case STRIKE -> strike(player, skill, damage);
-            case SWEEP -> sweep(player, skill, damage);
+            case STRIKE -> strike(player, skill, damage, reachBonus);
+            case SWEEP -> sweep(player, skill, damage, reachBonus);
             case PROJECTILE -> projectile(player, damage, weapon, ammo, drawPower);
-            case PIERCE -> pierce(player, skill, damage);
-            case SMASH -> smash(player, skill, damage);
+            case PIERCE -> pierce(player, skill, damage, reachBonus);
+            case SMASH -> smash(player, skill, damage, reachBonus);
         };
 
         if (ranged) {
@@ -199,14 +200,16 @@ public final class MartialSkillService {
                 * Math.max(0.1D, WudaoAttributes.getTrainingGain(player))
                 * definition.expRate() * 1.5D;
         GongfaService.addExp(player, skillId, amount);
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
         message(player, "wudao.message.training.martial", name(definition),
                 WudaoNumbers.format(amount));
         return true;
     }
 
-    private static boolean strike(ServerPlayer player, MartialData skill, double damage) {
-        HitResult hit = player.pick(skill.range(), 0.0F, false);
+    private static boolean strike(ServerPlayer player, MartialData skill, double damage,
+                                  double reachBonus) {
+        double range = skill.range() + reachBonus;
+        HitResult hit = player.pick(range, 0.0F, false);
         if (hit.getType() == HitResult.Type.ENTITY
                 && hit instanceof EntityHitResult entityHit
                 && entityHit.getEntity() instanceof LivingEntity target
@@ -217,7 +220,7 @@ public final class MartialSkillService {
             return true;
         }
 
-        LivingEntity fallback = findStrikeTarget(player, skill.range());
+        LivingEntity fallback = findStrikeTarget(player, range);
         if (fallback != null) {
             applyStrike(player, fallback, damage, skill.knockback());
             return true;
@@ -251,17 +254,19 @@ public final class MartialSkillService {
         return best;
     }
 
-    private static boolean sweep(ServerPlayer player, MartialData skill, double damage) {
-        Vec3 center = player.position().add(player.getLookAngle().scale(Math.min(2.0D, skill.range())));
-        AABB area = player.getBoundingBox().inflate(skill.range(), 2.0D, skill.range());
+    private static boolean sweep(ServerPlayer player, MartialData skill, double damage,
+                                 double reachBonus) {
+        double range = skill.range() + reachBonus;
+        Vec3 center = player.position().add(player.getLookAngle().scale(Math.min(2.0D, range)));
+        AABB area = player.getBoundingBox().inflate(range, 2.0D, range);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area,
                 target -> target != player && target.isAlive() && !target.isSpectator()
-                        && target.distanceToSqr(center) <= skill.range() * skill.range());
+                        && target.distanceToSqr(center) <= range * range);
         if (targets.isEmpty()) {
             return false;
         }
         for (LivingEntity target : targets) {
-            double falloff = 1.0D - Math.min(0.3D, target.distanceTo(player) / (skill.range() * 3.0D));
+            double falloff = 1.0D - Math.min(0.3D, target.distanceTo(player) / (range * 3.0D));
             target.hurt(player.damageSources().playerAttack(player), (float) (damage * falloff));
             target.knockback(skill.knockback(), player.getX() - target.getX(), player.getZ() - target.getZ());
         }
@@ -287,12 +292,14 @@ public final class MartialSkillService {
         return true;
     }
 
-    private static boolean pierce(ServerPlayer player, MartialData skill, double damage) {
+    private static boolean pierce(ServerPlayer player, MartialData skill, double damage,
+                                  double reachBonus) {
+        double range = skill.range() + reachBonus;
         Vec3 look = player.getLookAngle();
-        AABB area = player.getBoundingBox().inflate(skill.range(), 2.0D, skill.range());
+        AABB area = player.getBoundingBox().inflate(range, 2.0D, range);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area,
                 target -> target != player && target.isAlive() && !target.isSpectator()
-                        && target.distanceToSqr(player) <= skill.range() * skill.range()
+                        && target.distanceToSqr(player) <= range * range
                         && target.getEyePosition().subtract(player.getEyePosition())
                         .normalize().dot(look) >= 0.72D);
         if (targets.isEmpty()) {
@@ -307,15 +314,16 @@ public final class MartialSkillService {
             particles(player, target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D),
                     ParticleTypes.ENCHANTED_HIT, 6);
         }
-        particles(player, player.getEyePosition().add(look.scale(skill.range())),
+        particles(player, player.getEyePosition().add(look.scale(range)),
                 ParticleTypes.ENCHANTED_HIT, 10);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, 1.1F);
         return true;
     }
 
-    private static boolean smash(ServerPlayer player, MartialData skill, double damage) {
-        double radius = skill.range();
+    private static boolean smash(ServerPlayer player, MartialData skill, double damage,
+                                 double reachBonus) {
+        double radius = skill.range() + reachBonus;
         AABB area = player.getBoundingBox().inflate(radius, 2.0D, radius);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area,
                 target -> target != player && target.isAlive() && !target.isSpectator()
@@ -332,6 +340,11 @@ public final class MartialSkillService {
                 SoundSource.PLAYERS, 1.0F, 1.0F);
         player.resetFallDistance();
         return !targets.isEmpty();
+    }
+
+    private static double meleeReachBonus(ServerPlayer player) {
+        return Math.max(0.0D,
+                player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) - BASE_ENTITY_REACH);
     }
 
     private static boolean matches(MartialWeaponType required, @Nullable WeaponCategory category,

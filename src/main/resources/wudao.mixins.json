@@ -6,6 +6,10 @@
   "mixins": [
     "PowderSnowBlockMixin"
   ],
+  "client": [
+    "PlayerModelMixin",
+    "PlayerRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

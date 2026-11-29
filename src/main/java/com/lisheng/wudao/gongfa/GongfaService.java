@@ -531,7 +531,7 @@ public final class GongfaService {
     }
 
     private static void sync(ServerPlayer player) {
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
     }
 
     private static void debug(String message, Object... args) {

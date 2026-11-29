@@ -3,6 +3,7 @@ package com.lisheng.wudao.gongfa;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.util.WudaoNumbers;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -129,7 +130,8 @@ public final class GongfaProficiencyConfig {
         double loadedStudyBase = DEFAULT_MANUAL_STUDY_BASE;
         if (studyBaseElement != null) {
             if (studyBaseElement.isJsonPrimitive()) {
-                loadedStudyBase = Math.max(0.0D, studyBaseElement.getAsDouble());
+                loadedStudyBase = Math.max(0.0D,
+                        WudaoNumbers.finite(studyBaseElement.getAsDouble(), DEFAULT_MANUAL_STUDY_BASE));
             } else {
                 problems.add("manual_study_base 必须是数字，已使用默认值");
             }
@@ -163,13 +165,14 @@ public final class GongfaProficiencyConfig {
             JsonObject learning = learningElement.getAsJsonObject();
             JsonElement per = learning.get("per_comprehension");
             if (per != null && per.isJsonPrimitive()) {
-                loadedLearningPer = Math.max(0.0D, per.getAsDouble());
+                loadedLearningPer = Math.max(0.0D,
+                        WudaoNumbers.finite(per.getAsDouble(), DEFAULT_LEARNING_PER_COMPREHENSION));
             } else {
                 problems.add("learning_limit.per_comprehension 必须是数字，已使用默认值");
             }
             JsonElement offset = learning.get("offset");
             if (offset != null && offset.isJsonPrimitive()) {
-                loadedLearningOffset = offset.getAsDouble();
+                loadedLearningOffset = WudaoNumbers.finite(offset.getAsDouble(), DEFAULT_LEARNING_OFFSET);
             } else {
                 problems.add("learning_limit.offset 必须是数字，已使用默认值");
             }
@@ -226,7 +229,8 @@ public final class GongfaProficiencyConfig {
                 problems.add(type.id() + "." + grade.id() + " 含非数字项，已使用默认值");
                 return null;
             }
-            values.add(Math.max(0.0D, value.getAsDouble()));
+            values.add(Math.max(0.0D,
+                    WudaoNumbers.finite(value.getAsDouble(), 0.0D)));
         }
         if (values.size() != 4) {
             problems.add(type.id() + "." + grade.id() + " 必须是 4 段，已使用默认值");
@@ -260,7 +264,8 @@ public final class GongfaProficiencyConfig {
                 problems.add(key + " 含非数字项，已使用默认值");
                 return fallback;
             }
-            values.add(Math.max(0.0D, value.getAsDouble()));
+            values.add(Math.max(0.0D,
+                    WudaoNumbers.finite(value.getAsDouble(), 0.0D)));
         }
         if (values.size() != length) {
             problems.add(key + " 必须是 " + length + " 段，已使用默认值");

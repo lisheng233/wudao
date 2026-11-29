@@ -23,7 +23,11 @@ public record CastMartialSkillPayload() implements CustomPacketPayload {
 
     public static void handle(CastMartialSkillPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> MartialSkillService.cast(player));
+            context.enqueueWork(() -> {
+                if (PacketGate.allow(player, "cast_martial", 2)) {
+                    MartialSkillService.cast(player);
+                }
+            });
         }
     }
 }

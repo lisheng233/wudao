@@ -70,6 +70,7 @@ public final class WudaoCommand {
         realm.then(Commands.literal("get")
                 .executes(ctx -> getRealm(ctx))
                 .then(Commands.argument("target", EntityArgument.player())
+                        .requires(source -> source.hasPermission(2))
                         .executes(ctx -> getRealm(ctx))));
         realm.then(Commands.literal("set")
                 .requires(source -> source.hasPermission(2))
@@ -83,6 +84,7 @@ public final class WudaoCommand {
         neili.then(Commands.literal("get")
                 .executes(ctx -> getNeili(ctx))
                 .then(Commands.argument("target", EntityArgument.player())
+                        .requires(source -> source.hasPermission(2))
                         .executes(ctx -> getNeili(ctx))));
         neili.then(Commands.literal("set")
                 .requires(source -> source.hasPermission(2))
@@ -101,6 +103,7 @@ public final class WudaoCommand {
         cultivation.then(Commands.literal("get")
                 .executes(ctx -> getCultivation(ctx))
                 .then(Commands.argument("target", EntityArgument.player())
+                        .requires(source -> source.hasPermission(2))
                         .executes(ctx -> getCultivation(ctx))));
         cultivation.then(Commands.literal("add")
                 .requires(source -> source.hasPermission(2))
@@ -120,6 +123,7 @@ public final class WudaoCommand {
         gongfa.then(Commands.literal("list")
                 .executes(WudaoCommand::listGongfa)
                 .then(Commands.argument("target", EntityArgument.player())
+                        .requires(source -> source.hasPermission(2))
                         .executes(WudaoCommand::listGongfa)));
         gongfa.then(Commands.literal("learn")
                 .requires(source -> source.hasPermission(2))
@@ -572,6 +576,7 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         issues.addAll(WudaoConfigFiles.reloadSchoolConfig());
         issues.addAll(WudaoConfigFiles.reloadBossConfig());
         issues.addAll(GongfaTable.reloadConfig());
+        JinQiAbilityTable.invalidate();
 
         for (ServerLevel level : ctx.getSource().getServer().getAllLevels()) {
             for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {

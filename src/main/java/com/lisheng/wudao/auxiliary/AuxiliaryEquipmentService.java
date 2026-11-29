@@ -29,6 +29,9 @@ public final class AuxiliaryEquipmentService {
     }
 
     private static void apply(ServerPlayer player) {
+        if (player.tickCount % 10 != 0) {
+            return;
+        }
         double trainingGain = 0.0D;
         double speedPenalty = 0.0D;
 

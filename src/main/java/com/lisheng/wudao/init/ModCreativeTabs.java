@@ -37,6 +37,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.RAW_METEOR_IRON.get());
                         output.accept(ModItems.ALCHEMY_FURNACE.get());
                         output.accept(ModItems.HERBAL_BATH.get());
+                        output.accept(ModItems.XUANMING_COFFIN.get());
                         output.accept(ModItems.WEIGHTED_VEST.get());
                         output.accept(ModItems.WEIGHTED_LEGGINGS.get());
                         output.accept(ModItems.GUARD_HELMET.get());

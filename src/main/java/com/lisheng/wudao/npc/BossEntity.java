@@ -5,6 +5,7 @@ import com.lisheng.wudao.gongfa.GongfaTable;
 import com.lisheng.wudao.init.ModItems;
 import com.lisheng.wudao.item.ManualStacks;
 import com.lisheng.wudao.martial.MartialData;
+import com.lisheng.wudao.realm.RealmAttributeTable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -64,13 +65,8 @@ public class BossEntity extends AbstractMartialArtistEntity {
     }
 
     @Override
-    protected double attributeMultiplier() {
-        return definition().attributeMultiplier();
-    }
-
-    @Override
-    protected boolean scaleMovementSpeed() {
-        return false;
+    protected RealmAttributeTable.NpcMultipliers attributeMultipliers() {
+        return definition().multipliers();
     }
 
     @Override

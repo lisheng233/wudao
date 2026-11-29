@@ -2,6 +2,7 @@ package com.lisheng.wudao.jinqi;
 
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.attribute.WudaoAttributes;
+import com.lisheng.wudao.config.WudaoConfig;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.lisheng.wudao.player.WudaoPlayerService;
@@ -37,6 +38,11 @@ public final class JinQiAbilityService {
     private static final ResourceLocation KNOCKBACK_MODIFIER = WudaoMod.id("jinqi_shield_knockback");
     private static final ResourceLocation EXPLOSION_KNOCKBACK_MODIFIER = WudaoMod.id("jinqi_shield_explosion_knockback");
     private static final double EPSILON = 1.0E-6D;
+
+    private static double powerCurve(double power) {
+        return Math.pow(Math.max(0.0D, power - 1.0D),
+                Math.max(1.0D, WudaoConfig.JINQI_POWER_FACTOR.get()));
+    }
 
     public static void toggleShield(ServerPlayer player) {
         PlayerWudaoData data = WudaoPlayerService.data(player);
@@ -153,12 +159,6 @@ public final class JinQiAbilityService {
         JinQiAbilityTable.Innate innate = settings.innate();
         JinQiAbilityTable.Breath breath = settings.breath();
 
-        if (stage >= innate.powderSnowUnlockStage()) {
-            player.setIsInPowderSnow(false);
-        }
-        if (stage >= innate.coldUnlockStage()) {
-            player.setTicksFrozen(0);
-        }
         if (stage >= breath.unlockStage()
                 && player.getAirSupply() < player.getMaxAirSupply() * breath.triggerAirRatio()
                 && player.tickCount % breath.intervalTicks() == 0
@@ -168,11 +168,12 @@ public final class JinQiAbilityService {
                     player.getAirSupply() + breath.airPerInterval()));
             sync(player);
         }
-        if (stage >= innate.nightVisionUnlockStage() && player.tickCount % 200 == 0) {
+        if (stage >= innate.nightVisionUnlockStage()
+                && player.tickCount % Math.max(20, innate.nightVisionRefreshTicks()) == 0) {
             MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
-            if (current == null || current.getDuration() < 100) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0,
-                        true, false, false));
+            if (current == null || current.getDuration() <= innate.nightVisionSkipTicks()) {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
+                        innate.nightVisionDurationTicks(), 0, true, false, false));
             }
         }
     }
@@ -203,7 +204,7 @@ public final class JinQiAbilityService {
         }
 
         double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
-        double multiplier = 1.0D + Math.max(0.0D, power - 1.0D) * infusion.breakSpeedPerPower();
+        double multiplier = 1.0D + powerCurve(power) * infusion.breakSpeedPerPower();
         event.setNewSpeed((float) Math.max(0.0D, event.getNewSpeed() * Math.min(20.0D, multiplier)));
     }
 
@@ -228,7 +229,7 @@ public final class JinQiAbilityService {
 
         double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
         double maxAbsorb = Math.max(0.0D, shield.baseAbsorption()
-                + Math.max(0.0D, power - 1.0D) * shield.absorptionPerPower());
+                + powerCurve(power) * shield.absorptionPerPower());
         double qiPerDamage = Math.max(0.001D, shield.qiCostPerDamage() / power);
         double available = data.getNeili() / qiPerDamage;
         double absorbed = Math.min(damage, Math.min(maxAbsorb, available));
@@ -269,7 +270,7 @@ public final class JinQiAbilityService {
 
         double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
         double raw = infusion.attackBaseDamage()
-                + Math.max(0.0D, power - 1.0D) * infusion.attackDamagePerPower();
+                + powerCurve(power) * infusion.attackDamagePerPower();
         if (event.getSource().getDirectEntity() == player) {
             double attack = Math.max(1.0D, player.getAttributeValue(Attributes.ATTACK_DAMAGE));
             double charge = Math.max(0.2D, Math.min(1.0D, event.getOriginalDamage() / attack));
@@ -285,7 +286,7 @@ public final class JinQiAbilityService {
         }
 
         double penetration = Math.min(infusion.maxArmorPenetration(),
-                Math.max(0.0D, power - 1.0D) * infusion.armorPenetrationPerPower());
+                powerCurve(power) * infusion.armorPenetrationPerPower());
         double armor = target.getArmorValue() * (1.0D - penetration);
         double toughness = target.getAttributeValue(Attributes.ARMOR_TOUGHNESS) * (1.0D - penetration);
         float extra = CombatRules.getDamageAfterAbsorb(target, (float) raw, event.getSource(),
@@ -455,8 +456,16 @@ public final class JinQiAbilityService {
         if (instance == null) {
             return;
         }
+        AttributeModifier current = instance.getModifier(id);
         if (amount <= EPSILON) {
-            instance.removeModifier(id);
+            if (current != null) {
+                instance.removeModifier(id);
+            }
+            return;
+        }
+        if (current != null
+                && current.operation() == AttributeModifier.Operation.ADD_VALUE
+                && Math.abs(current.amount() - amount) <= EPSILON) {
             return;
         }
         instance.addOrUpdateTransientModifier(new AttributeModifier(
@@ -464,7 +473,7 @@ public final class JinQiAbilityService {
     }
 
     private static void sync(ServerPlayer player) {
-        player.syncData(ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
     }
 
     private JinQiAbilityService() {

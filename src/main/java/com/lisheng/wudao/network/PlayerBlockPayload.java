@@ -23,7 +23,11 @@ public record PlayerBlockPayload(boolean blocking) implements CustomPacketPayloa
 
     public static void handle(PlayerBlockPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> PlayerBlockService.setBlocking(player, payload.blocking()));
+            context.enqueueWork(() -> {
+                if (!payload.blocking() || PacketGate.allow(player, "player_block", 2)) {
+                    PlayerBlockService.setBlocking(player, payload.blocking());
+                }
+            });
         }
     }
 }

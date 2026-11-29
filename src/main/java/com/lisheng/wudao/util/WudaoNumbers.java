@@ -3,6 +3,10 @@ package com.lisheng.wudao.util;
 import java.util.Locale;
 
 public final class WudaoNumbers {
+    public static double finite(double value, double fallback) {
+        return Double.isFinite(value) ? value : fallback;
+    }
+
     public static String format(double value) {
         double abs = Math.abs(value);
         if (abs >= 10000.0D) {

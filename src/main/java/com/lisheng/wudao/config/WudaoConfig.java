@@ -33,6 +33,7 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue MEDITATION_INTERNAL_EXP_PER_SECOND;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_FAILURE_CULTIVATION_LOSS;
     public static final ModConfigSpec.IntValue BREAKTHROUGH_FAILURE_COOLDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue BREAKTHROUGH_FAILURE_CHANCE_BONUS;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_NEILI_RATIO;
     public static final ModConfigSpec.DoubleValue BREAKTHROUGH_HEALTH_RATIO;
     public static final ModConfigSpec.BooleanValue HUD_ENABLED;
@@ -48,7 +49,18 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue NPC_WANDERER_VILLAGE_CHANCE;
     public static final ModConfigSpec.DoubleValue NPC_WANDERER_WILD_CHANCE;
     public static final ModConfigSpec.IntValue NPC_MAX_NEARBY;
-    public static final ModConfigSpec.DoubleValue NPC_ATTRIBUTE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_HEALTH_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_ARMOR_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_ARMOR_TOUGHNESS_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_WANDERER_ATTACK_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_TRAINER_HEALTH_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_TRAINER_ARMOR_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_TRAINER_ARMOR_TOUGHNESS_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_TRAINER_ATTACK_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_BANDIT_HEALTH_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_BANDIT_ARMOR_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_BANDIT_ARMOR_TOUGHNESS_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue NPC_BANDIT_ATTACK_MULTIPLIER;
     public static final ModConfigSpec.IntValue BATH_COOLDOWN_TICKS;
     public static final ModConfigSpec.DoubleValue BATH_BASE_TOLERANCE;
     public static final ModConfigSpec.DoubleValue BATH_TOLERANCE_PER_STAGE;
@@ -82,6 +94,7 @@ public final class WudaoConfig {
     public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_TRAINING_GAIN;
     public static final ModConfigSpec.DoubleValue WEIGHTED_LEGGINGS_SPEED_PENALTY;
     public static final ModConfigSpec.DoubleValue ADVANCED_DUMMY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue JINQI_POWER_FACTOR;
     public static final ModConfigSpec.IntValue JINQI_SHIELD_UNLOCK_STAGE;
     public static final ModConfigSpec.DoubleValue JINQI_SHIELD_BASE_ABSORPTION;
     public static final ModConfigSpec.DoubleValue JINQI_SHIELD_ABSORPTION_PER_POWER;
@@ -126,6 +139,9 @@ public final class WudaoConfig {
     public static final ModConfigSpec.IntValue INNATE_LAVA_CACTUS_UNLOCK_STAGE;
     public static final ModConfigSpec.IntValue INNATE_POWDER_SNOW_UNLOCK_STAGE;
     public static final ModConfigSpec.IntValue INNATE_NIGHT_VISION_UNLOCK_STAGE;
+    public static final ModConfigSpec.IntValue INNATE_NIGHT_VISION_REFRESH_TICKS;
+    public static final ModConfigSpec.IntValue INNATE_NIGHT_VISION_SKIP_TICKS;
+    public static final ModConfigSpec.IntValue INNATE_NIGHT_VISION_DURATION_TICKS;
     public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
 
     static {
@@ -134,7 +150,7 @@ public final class WudaoConfig {
         builder.comment("打坐与运功").push("cultivation");
         MEDITATION_CULTIVATION_PER_SECOND = builder
                 .comment("运功每秒获得的修为，最终再乘悟性、练功效率、内功品质与熟练度")
-                .defineInRange("meditationCultivationPerSecond", 5.0D, 0.0D, 100000.0D);
+                .defineInRange("meditationCultivationPerSecond", 5.0D, 0.0D, 10000.0D);
         MEDITATION_NEILI_MULTIPLIER = builder
                 .comment("运功时的回灵倍率")
                 .defineInRange("meditationNeiliMultiplier", 3.0D, 1.0D, 100.0D);
@@ -163,7 +179,7 @@ public final class WudaoConfig {
                         value -> value instanceof Double multiplier && multiplier >= 0.0D);
         MEDITATION_INTERNAL_EXP_PER_SECOND = builder
                 .comment("运功每秒给予当前内功的熟练经验，再乘悟性与练功效率")
-                .defineInRange("internalExpPerSecond", 5.0D, 0.0D, 100000.0D);
+                .defineInRange("internalExpPerSecond", 5.0D, 0.0D, 10000.0D);
         builder.pop();
 
         builder.comment("突破").push("breakthrough");
@@ -173,6 +189,9 @@ public final class WudaoConfig {
         BREAKTHROUGH_FAILURE_COOLDOWN_TICKS = builder
                 .comment("突破失败后的冷却时间（tick）")
                 .defineInRange("failureCooldownTicks", 1200, 0, 72000);
+        BREAKTHROUGH_FAILURE_CHANCE_BONUS = builder
+                .comment("每次突破失败后累积到下一次突破的基础成功率加成")
+                .defineInRange("failureChanceBonus", 0.02D, 0.0D, 1.0D);
         BREAKTHROUGH_NEILI_RATIO = builder
                 .comment("突破所需劲气比例（当前劲气/总劲气，默认 0.9）")
                 .defineInRange("neiliRatio", 0.9D, 0.0D, 1.0D);
@@ -227,9 +246,30 @@ public final class WudaoConfig {
         NPC_MAX_NEARBY = builder
                 .comment("玩家附近允许的 NPC 上限")
                 .defineInRange("maxNearby", 6, 0, 64);
-        NPC_ATTRIBUTE_MULTIPLIER = builder
-                .comment("NPC 从境界属性表读取累加值后乘以的倍率（攻击速度不乘）")
-                .defineInRange("attributeMultiplier", 1.5D, 0.1D, 20.0D);
+        NPC_WANDERER_HEALTH_MULTIPLIER = npcMultiplier(builder,
+                "wandererHealthMultiplier", "散修生命倍率");
+        NPC_WANDERER_ARMOR_MULTIPLIER = npcMultiplier(builder,
+                "wandererArmorMultiplier", "散修护甲倍率");
+        NPC_WANDERER_ARMOR_TOUGHNESS_MULTIPLIER = npcMultiplier(builder,
+                "wandererArmorToughnessMultiplier", "散修护甲韧性倍率");
+        NPC_WANDERER_ATTACK_MULTIPLIER = npcMultiplier(builder,
+                "wandererAttackMultiplier", "散修攻击倍率");
+        NPC_TRAINER_HEALTH_MULTIPLIER = npcMultiplier(builder,
+                "trainerHealthMultiplier", "武馆教习生命倍率");
+        NPC_TRAINER_ARMOR_MULTIPLIER = npcMultiplier(builder,
+                "trainerArmorMultiplier", "武馆教习护甲倍率");
+        NPC_TRAINER_ARMOR_TOUGHNESS_MULTIPLIER = npcMultiplier(builder,
+                "trainerArmorToughnessMultiplier", "武馆教习护甲韧性倍率");
+        NPC_TRAINER_ATTACK_MULTIPLIER = npcMultiplier(builder,
+                "trainerAttackMultiplier", "武馆教习攻击倍率");
+        NPC_BANDIT_HEALTH_MULTIPLIER = npcMultiplier(builder,
+                "banditHealthMultiplier", "山匪生命倍率");
+        NPC_BANDIT_ARMOR_MULTIPLIER = npcMultiplier(builder,
+                "banditArmorMultiplier", "山匪护甲倍率");
+        NPC_BANDIT_ARMOR_TOUGHNESS_MULTIPLIER = npcMultiplier(builder,
+                "banditArmorToughnessMultiplier", "山匪护甲韧性倍率");
+        NPC_BANDIT_ATTACK_MULTIPLIER = npcMultiplier(builder,
+                "banditAttackMultiplier", "山匪攻击倍率");
         builder.pop();
 
         builder.comment("辅助修炼").push("auxiliary");
@@ -311,7 +351,7 @@ public final class WudaoConfig {
         builder.comment("格挡。按住鼠标侧键4正面格挡近战伤害，消耗饥饿度。").push("block");
         BLOCK_DAMAGE_MULTIPLIER = builder
                 .comment("每点自身攻击力转化为的格挡减伤量")
-                .defineInRange("damageMultiplier", 1.0D, 0.0D, 1000.0D);
+                .defineInRange("damageMultiplier", 0.8D, 0.0D, 1000.0D);
         BLOCK_HUNGER_COST = builder
                 .comment("成功格挡一次消耗的饥饿度")
                 .defineInRange("hungerCost", 1, 0, 20);
@@ -351,16 +391,20 @@ public final class WudaoConfig {
         builder.comment("劲气护体与附着。修改后执行 /wudao reload 重新应用。")
                 .push("jinqi");
 
+        JINQI_POWER_FACTOR = builder
+                .comment("劲气影响因子：指数作用于劲气强度超过 1 的部分；1.0 线性，1.5 默认，2.0 平方（跳跃力度固定线性）")
+                .defineInRange("powerFactor", 1.5D, 1.0D, 3.0D);
+
         builder.comment("劲气护体：化劲后解锁，在护甲结算之后抵消物理伤害").push("shield");
         JINQI_SHIELD_UNLOCK_STAGE = builder
                 .comment("护体解锁阶位（0 凡人，11 化劲初窥）")
                 .defineInRange("unlockStage", 11, 0, 35);
         JINQI_SHIELD_BASE_ABSORPTION = builder
                 .comment("每击基础抵消伤害")
-                .defineInRange("baseAbsorption", 10.0D, 0.0D, 10000.0D);
+                .defineInRange("baseAbsorption", 10.0D, 0.0D, 1000.0D);
         JINQI_SHIELD_ABSORPTION_PER_POWER = builder
                 .comment("每点劲气强度增加的抵消伤害")
-                .defineInRange("absorptionPerPower", 30.0D, 0.0D, 10000.0D);
+                .defineInRange("absorptionPerPower", 30.0D, 0.0D, 1000.0D);
         JINQI_SHIELD_QI_COST_PER_DAMAGE = builder
                 .comment("抵消 1 点伤害消耗的劲气（会按劲气强度折算）")
                 .defineInRange("qiCostPerDamage", 5.0D, 0.001D, 1000.0D);
@@ -375,10 +419,10 @@ public final class WudaoConfig {
                 .defineInRange("explosionKnockbackResistanceAtFull", 1.0D, 0.0D, 1.0D);
         JINQI_SHIELD_MAX_FIRE_TICKS = builder
                 .comment("未受护体保护时的最大着火 tick")
-                .defineInRange("maxFireTicks", 200.0D, 0.0D, 72000.0D);
+                .defineInRange("maxFireTicks", 200.0D, 0.0D, 7200.0D);
         JINQI_SHIELD_FIRE_TICKS_AT_FULL = builder
                 .comment("满效时允许保留的着火 tick")
-                .defineInRange("fireTicksAtFull", 1.0D, 0.0D, 72000.0D);
+                .defineInRange("fireTicksAtFull", 1.0D, 0.0D, 7200.0D);
         JINQI_SHIELD_EXCLUDED_DAMAGE_TYPES = builder
                 .comment("护体不生效的伤害类型 ID")
                 .defineList("excludedDamageTypes", DEFAULT_EXCLUDED_DAMAGE_TYPES,
@@ -392,7 +436,7 @@ public final class WudaoConfig {
                 .defineInRange("unlockStage", 6, 0, 35);
         JINQI_INFUSION_DRAIN_FLAT_PER_SECOND = builder
                 .comment("每秒固定消耗劲气")
-                .defineInRange("drainFlatPerSecond", 1.0D, 0.0D, 100000.0D);
+                .defineInRange("drainFlatPerSecond", 1.0D, 0.0D, 1000.0D);
         JINQI_INFUSION_DRAIN_PERCENT_PER_SECOND = builder
                 .comment("每秒按劲气上限消耗的百分比")
                 .defineInRange("drainPercentPerSecond", 0.35D, 0.0D, 100.0D);
@@ -400,17 +444,17 @@ public final class WudaoConfig {
                 .comment("每点劲气强度增加的挖掘速度倍率")
                 .defineInRange("breakSpeedPerPower", 2.5D, 0.0D, 100.0D);
         JINQI_INFUSION_JUMP_STRENGTH_PER_POWER = builder
-                .comment("每点劲气强度增加的跳跃强度")
+                .comment("每点劲气强度增加的跳跃强度（线性，不使用平方曲线）")
                 .defineInRange("jumpStrengthPerPower", 0.15D, 0.0D, 10.0D);
         JINQI_INFUSION_ATTACK_BASE_DAMAGE = builder
                 .comment("附着攻击的基础附伤")
-                .defineInRange("attackBaseDamage", 3.0D, 0.0D, 10000.0D);
+                .defineInRange("attackBaseDamage", 3.0D, 0.0D, 1000.0D);
         JINQI_INFUSION_ATTACK_DAMAGE_PER_POWER = builder
                 .comment("每点劲气强度增加的附伤")
                 .defineInRange("attackDamagePerPower", 20.0D, 0.0D, 10000.0D);
         JINQI_INFUSION_ATTACK_QI_COST_BASE = builder
                 .comment("每次附着攻击的基础耗气")
-                .defineInRange("attackQiCostBase", 3.0D, 0.0D, 100000.0D);
+                .defineInRange("attackQiCostBase", 3.0D, 0.0D, 10000.0D);
         JINQI_INFUSION_ATTACK_QI_COST_PER_DAMAGE = builder
                 .comment("每点附伤额外消耗的劲气")
                 .defineInRange("attackQiCostPerDamage", 2.0D, 0.0D, 1000.0D);
@@ -431,10 +475,10 @@ public final class WudaoConfig {
                 .defineInRange("blockReachPerPower", 0.8D, 0.0D, 100.0D);
         JINQI_INFUSION_ENTITY_REACH_BASE = builder
                 .comment("实体触及基础加成")
-                .defineInRange("entityReachBase", 0.35D, 0.0D, 100.0D);
+                .defineInRange("entityReachBase", 0.5D, 0.0D, 100.0D);
         JINQI_INFUSION_ENTITY_REACH_PER_POWER = builder
                 .comment("每点劲气强度增加的实体触及")
-                .defineInRange("entityReachPerPower", 0.6D, 0.0D, 100.0D);
+                .defineInRange("entityReachPerPower", 0.8D, 0.0D, 100.0D);
         builder.pop();
 
         builder.comment("辟谷：抱丹后以劲气补饱食度，内罡后补饱和度").push("sustenance");
@@ -446,7 +490,7 @@ public final class WudaoConfig {
                 .defineInRange("saturationUnlockStage", 21, 0, 35);
         JINQI_SUSTENANCE_INTERVAL_TICKS = builder
                 .comment("触发间隔（tick）")
-                .defineInRange("intervalTicks", 20, 1, 72000);
+                .defineInRange("intervalTicks", 20, 1, 7200);
         JINQI_SUSTENANCE_FOOD_PER_INTERVAL = builder
                 .comment("每次回复的饱食度")
                 .defineInRange("foodPerInterval", 1, 0, 20);
@@ -455,10 +499,10 @@ public final class WudaoConfig {
                 .defineInRange("saturationPerInterval", 1.0D, 0.0D, 20.0D);
         JINQI_SUSTENANCE_QI_COST_PER_FOOD = builder
                 .comment("每点饱食度消耗的劲气")
-                .defineInRange("qiCostPerFood", 12.0D, 0.0D, 100000.0D);
+                .defineInRange("qiCostPerFood", 12.0D, 0.0D, 1000.0D);
         JINQI_SUSTENANCE_QI_COST_PER_SATURATION = builder
                 .comment("每点饱和度消耗的劲气")
-                .defineInRange("qiCostPerSaturation", 18.0D, 0.0D, 100000.0D);
+                .defineInRange("qiCostPerSaturation", 18.0D, 0.0D, 1000.0D);
         builder.pop();
 
         builder.comment("飞行").push("flight");
@@ -480,13 +524,13 @@ public final class WudaoConfig {
                 .defineInRange("breathTriggerAirRatio", 0.35D, 0.01D, 1.0D);
         INNATE_BREATH_INTERVAL_TICKS = builder
                 .comment("补氧结算间隔（tick）")
-                .defineInRange("breathIntervalTicks", 20, 1, 72000);
+                .defineInRange("breathIntervalTicks", 20, 1, 7200);
         INNATE_BREATH_AIR_PER_INTERVAL = builder
                 .comment("每次补氧量（tick）")
                 .defineInRange("breathAirPerInterval", 40, 1, 1200);
         INNATE_BREATH_QI_COST = builder
                 .comment("每次补氧消耗的劲气")
-                .defineInRange("breathQiCost", 5.0D, 0.0D, 100000.0D);
+                .defineInRange("breathQiCost", 5.0D, 0.0D, 10000.0D);
         INNATE_COLD_UNLOCK_STAGE = builder
                 .comment("极寒免疫/霜冻归零解锁阶位（默认 16 抱丹初窥）")
                 .defineInRange("coldUnlockStage", 16, 0, 35);
@@ -499,6 +543,15 @@ public final class WudaoConfig {
         INNATE_NIGHT_VISION_UNLOCK_STAGE = builder
                 .comment("夜视解锁阶位（默认 32 见神初入）")
                 .defineInRange("nightVisionUnlockStage", 32, 0, 35);
+        INNATE_NIGHT_VISION_REFRESH_TICKS = builder
+                .comment("夜视刷新检查间隔（tick，默认 100 即 5 秒）")
+                .defineInRange("nightVisionRefreshTicks", 100, 20, 1200);
+        INNATE_NIGHT_VISION_SKIP_TICKS = builder
+                .comment("剩余夜视时长超过此值时跳过刷新（tick，默认 300 即 15 秒）")
+                .defineInRange("nightVisionSkipTicks", 300, 0, 72000);
+        INNATE_NIGHT_VISION_DURATION_TICKS = builder
+                .comment("每次刷新时给予的夜视时长（tick，默认 600 即 30 秒）")
+                .defineInRange("nightVisionDurationTicks", 600, 20, 72000);
         builder.pop();
 
         DEBUG_LOGGING = builder
@@ -510,6 +563,12 @@ public final class WudaoConfig {
 
     public static void register(ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, SPEC);
+    }
+
+    private static ModConfigSpec.DoubleValue npcMultiplier(ModConfigSpec.Builder builder,
+                                                            String path, String comment) {
+        return builder.comment(comment + "（从境界属性表累加值乘算）")
+                .defineInRange(path, 1.5D, 0.1D, 20.0D);
     }
 
     private WudaoConfig() {

@@ -34,7 +34,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 public final class WudaoCharacterScreen extends Screen {
     private static final int PANEL_WIDTH = 380;
@@ -56,6 +58,8 @@ public final class WudaoCharacterScreen extends Screen {
     private static final int BLUE = 0xFF2F5D73;
 
     private int scrollOffset;
+    private List<LearnedEntry> cachedEntries;
+    private int cachedEntryHash;
 
     public WudaoCharacterScreen() {
         super(Component.translatable("wudao.screen.character.title"));
@@ -137,10 +141,8 @@ public final class WudaoCharacterScreen extends Screen {
         y += 10;
         var attack = player.getAttribute(Attributes.ATTACK_DAMAGE);
         double attackValue = attack == null ? 0.0D : attack.getValue();
-        double attackBase = attack == null ? 0.0D : attack.getBaseValue();
-        double realmAttackBase = RealmAttributeTable.value("attack_damage", data.getRealmStage());
         drawAttribute(graphics, x, y, "wudao.screen.attribute.attack_damage",
-                attackValue - attackBase + realmAttackBase, GOLD);
+                attackValue, GOLD);
         y += 10;
         drawAttribute(graphics, x, y, "wudao.screen.attribute.jump_strength",
                 player.getAttributeValue(Attributes.JUMP_STRENGTH), GREEN);
@@ -148,7 +150,7 @@ public final class WudaoCharacterScreen extends Screen {
 
     private void drawAttribute(GuiGraphics graphics, int x, int y, String labelKey, double value, int color) {
         graphics.drawString(font, Component.translatable(labelKey), x, y, LABEL, false);
-        graphics.drawString(font, WudaoNumbers.format(value), x + 100, y, color, false);
+        graphics.drawString(font, String.format(Locale.ROOT, "%.3f", value), x + 100, y, color, false);
     }
 
     private static int darken(int color) {
@@ -210,7 +212,9 @@ public final class WudaoCharacterScreen extends Screen {
             double chance = BreakthroughChance.compute(definition.breakthrough().chance(),
                     WudaoAttributes.getComprehension(player), internal,
                     internalProgress == null ? 0 : internalProgress.proficiency(),
-                    data.getBreakthroughBonus());
+                    data.getBreakthroughBonus()
+                            + data.getBreakthroughFailures()
+                            * WudaoConfig.BREAKTHROUGH_FAILURE_CHANCE_BONUS.get());
             label = Component.translatable("wudao.screen.character.breakthrough.ready",
                     Math.round(chance * 100.0D)).getString();
             color = GREEN;
@@ -240,7 +244,7 @@ public final class WudaoCharacterScreen extends Screen {
                     INK_SOFT, false);
         }
 
-        List<LearnedEntry> entries = collectEntries(data);
+        List<LearnedEntry> entries = entries(data);
         if (entries.isEmpty()) {
             graphics.drawString(font, Component.translatable("wudao.screen.character.empty"),
                     rx, py + LIST_TOP + 8, LABEL, false);
@@ -318,7 +322,8 @@ public final class WudaoCharacterScreen extends Screen {
                     WudaoNumbers.format(martial.range())));
             lines.add(Component.translatable("wudao.tooltip.martial.knockback",
                     WudaoNumbers.format(martial.knockback())));
-            double current = 1.0D + entry.progress.proficiency() * martial.proficiencyPower();
+            double current = martial.power()
+                    * (1.0D + entry.progress.proficiency() * martial.proficiencyPower());
             lines.add(Component.translatable("wudao.tooltip.martial.current_multiplier",
                     WudaoNumbers.format(current * 100.0D)));
         } else {
@@ -429,7 +434,7 @@ public final class WudaoCharacterScreen extends Screen {
         }
 
         PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
-        List<LearnedEntry> entries = collectEntries(data);
+        List<LearnedEntry> entries = entries(data);
         if (entries.isEmpty()) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
@@ -474,7 +479,7 @@ public final class WudaoCharacterScreen extends Screen {
         int rx = px + RIGHT_X;
         if (mouseX >= rx - 4 && mouseX <= px + panelW - 8
                 && mouseY >= py + LIST_TOP - 2 && mouseY <= py + panelH - 16) {
-            int size = collectEntries(player.getData(ModAttachments.PLAYER_DATA)).size();
+            int size = entries(player.getData(ModAttachments.PLAYER_DATA)).size();
             int visibleRows = Math.max(1, (panelH - LIST_TOP - 18) / ROW_HEIGHT);
             int maxOffset = Math.max(0, size - visibleRows);
             scrollOffset = Math.max(0, Math.min(maxOffset,
@@ -482,6 +487,16 @@ public final class WudaoCharacterScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private List<LearnedEntry> entries(PlayerWudaoData data) {
+        int hash = Objects.hash(data.getLearned(), data.getEquippedInternalRaw(),
+                data.getEquippedExternalRaw(), data.getSelectedMartialId());
+        if (cachedEntries == null || cachedEntryHash != hash) {
+            cachedEntries = collectEntries(data);
+            cachedEntryHash = hash;
+        }
+        return cachedEntries;
     }
 
     private List<LearnedEntry> collectEntries(PlayerWudaoData data) {

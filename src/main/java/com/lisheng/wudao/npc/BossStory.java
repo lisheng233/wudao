@@ -1,6 +1,8 @@
 package com.lisheng.wudao.npc;
 
+import com.lisheng.wudao.WudaoMod;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -23,6 +25,11 @@ public final class BossStory {
                 .withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("wudao.story.xuanming.line3")
                 .withStyle(ChatFormatting.GRAY));
+        AdvancementHolder advancement = player.server.getAdvancements()
+                .get(WudaoMod.id("boss/xuanming"));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, "summoned");
+        }
     }
 
     private BossStory() {

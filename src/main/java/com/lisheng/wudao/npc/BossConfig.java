@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.realm.RealmAttributeTable;
 import com.lisheng.wudao.realm.RealmTable;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,8 +72,16 @@ public final class BossConfig {
                 problems.add("bosses 含空 id");
                 continue;
             }
-            int stage = RealmTable.clamp(getInt(object, "realm_stage", 31));
-            double multiplier = Math.max(0.1D, getDouble(object, "attribute_multiplier", 2.0D));
+            int stage = RealmTable.clamp(getInt(object, "realm_stage", 35));
+            double legacyMultiplier = getDouble(object, "attribute_multiplier", 2.0D);
+            double healthMultiplier = Math.max(0.1D,
+                    getDouble(object, "health_multiplier", legacyMultiplier));
+            double armorMultiplier = Math.max(0.1D,
+                    getDouble(object, "armor_multiplier", legacyMultiplier));
+            double armorToughnessMultiplier = Math.max(0.1D,
+                    getDouble(object, "armor_toughness_multiplier", legacyMultiplier));
+            double attackMultiplier = Math.max(0.1D,
+                    getDouble(object, "attack_multiplier", legacyMultiplier));
             double regen = Math.max(0.0D, getDouble(object, "health_regen_per_second", 1.0D));
             double skillMultiplier = Math.max(0.0D,
                     getDouble(object, "skill_damage_multiplier", 0.5D));
@@ -85,8 +95,9 @@ public final class BossConfig {
             List<ResourceLocation> lootGongfa = parseIds(object.get("loot_gongfa"), id, problems);
             int emeralds = Math.max(0, getInt(object, "loot_emeralds", 24));
             loaded.put(id, new BossDefinition(id, getString(object, "name_key",
-                            "wudao.boss." + id), stage, multiplier, regen,
-                    skillMultiplier, projectileSpeed, skills, lootGongfa, emeralds));
+                            "wudao.boss." + id), stage,
+                    healthMultiplier, armorMultiplier, armorToughnessMultiplier, attackMultiplier,
+                    regen, skillMultiplier, projectileSpeed, skills, lootGongfa, emeralds));
         }
         if (loaded.isEmpty()) {
             bosses = defaults();
@@ -156,7 +167,7 @@ public final class BossConfig {
         Map<String, BossDefinition> map = new LinkedHashMap<>();
         map.put("xuanming_laozu", new BossDefinition(
                 "xuanming_laozu", "wudao.boss.xuanming_laozu",
-                31, 2.0D, 1.0D, 0.5D, 2.5D,
+                35, 2.0D, 2.0D, 2.0D, 2.0D, 1.0D, 0.5D, 2.5D,
                 List.of(
                         new BossSkill(WudaoMod.id("beng_quan"), 60),
                         new BossSkill(WudaoMod.id("zhenyue_zhang"), 110),
@@ -176,7 +187,8 @@ public final class BossConfig {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private static String getString(JsonObject object, String key, String fallback) {
@@ -188,13 +200,28 @@ public final class BossConfig {
     }
 
     public record BossDefinition(String id, String nameKey, int realmStage,
-                                 double attributeMultiplier, double healthRegenPerSecond,
-                                 double skillDamageMultiplier, double projectileSpeed,
-                                 List<BossSkill> skills,
+                                 double healthMultiplier, double armorMultiplier,
+                                 double armorToughnessMultiplier, double attackMultiplier,
+                                 double healthRegenPerSecond, double skillDamageMultiplier,
+                                 double projectileSpeed, List<BossSkill> skills,
                                  List<ResourceLocation> lootGongfa, int lootEmeralds) {
         public BossDefinition {
             skills = List.copyOf(skills);
             lootGongfa = List.copyOf(lootGongfa);
+            healthMultiplier = Math.max(0.1D, WudaoNumbers.finite(healthMultiplier, 2.0D));
+            armorMultiplier = Math.max(0.1D, WudaoNumbers.finite(armorMultiplier, 2.0D));
+            armorToughnessMultiplier = Math.max(0.1D,
+                    WudaoNumbers.finite(armorToughnessMultiplier, 2.0D));
+            attackMultiplier = Math.max(0.1D, WudaoNumbers.finite(attackMultiplier, 2.0D));
+            healthRegenPerSecond = Math.max(0.0D, WudaoNumbers.finite(healthRegenPerSecond, 1.0D));
+            skillDamageMultiplier = Math.max(0.0D,
+                    WudaoNumbers.finite(skillDamageMultiplier, 0.5D));
+            projectileSpeed = Math.max(0.1D, WudaoNumbers.finite(projectileSpeed, 2.5D));
+        }
+
+        public RealmAttributeTable.NpcMultipliers multipliers() {
+            return new RealmAttributeTable.NpcMultipliers(healthMultiplier, armorMultiplier,
+                    armorToughnessMultiplier, attackMultiplier);
         }
     }
 

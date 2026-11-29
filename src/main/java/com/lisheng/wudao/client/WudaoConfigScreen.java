@@ -3,6 +3,7 @@ package com.lisheng.wudao.client;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.config.WudaoConfig;
 import com.lisheng.wudao.config.WudaoConfigFiles;
+import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import com.lisheng.wudao.realm.RealmAttributeTable;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.lwjgl.glfw.GLFW;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,7 +57,7 @@ public final class WudaoConfigScreen extends Screen {
     private int footerY;
     private int[] tabX = new int[0];
     private List<Row> pageRows = List.of();
-    private NumberRow dragging;
+    private NumberRow editingRow;
     private Row hovered;
 
     public WudaoConfigScreen(Screen parent) {
@@ -76,9 +78,17 @@ public final class WudaoConfigScreen extends Screen {
 
     @Override
     public void onClose() {
+        commitEditing();
         saveConfig();
         if (minecraft != null) {
             minecraft.setScreen(parent);
+        }
+    }
+
+    private void commitEditing() {
+        if (editingRow != null) {
+            editingRow.commitEdit();
+            editingRow = null;
         }
     }
 
@@ -211,9 +221,13 @@ public final class WudaoConfigScreen extends Screen {
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
+        if (editingRow != null && !editingRow.inputHovered(mouseX, mouseY)) {
+            commitEditing();
+        }
         for (int i = 0; i < tabs.size(); i++) {
             int x = tabX[i];
             if (mouseX >= x && mouseX < x + tabWidth - 2 && mouseY >= tabY && mouseY < tabY + 17) {
+                commitEditing();
                 tabIndex = i;
                 page = 0;
                 return true;
@@ -221,12 +235,14 @@ public final class WudaoConfigScreen extends Screen {
         }
         int pages = pageCount();
         if (mouseX >= prevX && mouseX < prevX + 20 && mouseY >= footerY && mouseY < footerY + 16) {
+            commitEditing();
             if (page > 0) {
                 page--;
             }
             return true;
         }
         if (mouseX >= nextX && mouseX < nextX + 20 && mouseY >= footerY && mouseY < footerY + 16) {
+            commitEditing();
             if (page < pages - 1) {
                 page++;
             }
@@ -238,8 +254,8 @@ public final class WudaoConfigScreen extends Screen {
         }
         for (Row row : pageRows) {
             if (row.click(mouseX, mouseY, button)) {
-                if (row instanceof NumberRow numberRow && numberRow.dragging()) {
-                    dragging = numberRow;
+                if (row instanceof NumberRow numberRow && numberRow.isEditing()) {
+                    editingRow = numberRow;
                 }
                 return true;
             }
@@ -248,38 +264,15 @@ public final class WudaoConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (dragging != null && button == 0) {
-            dragging.drag(mouseX, mouseY);
-            return true;
-        }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (dragging != null && button == 0) {
-            dragging.release();
-            dragging = null;
-            return true;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        for (Row row : pageRows) {
-            if (row instanceof NumberRow numberRow && numberRow.sliderHovered(mouseX, mouseY)) {
-                numberRow.nudge(scrollY);
-                return true;
-            }
-        }
         int pages = pageCount();
         if (scrollY > 0 && page > 0) {
+            commitEditing();
             page--;
             return true;
         }
         if (scrollY < 0 && page < pages - 1) {
+            commitEditing();
             page++;
             return true;
         }
@@ -287,7 +280,23 @@ public final class WudaoConfigScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (editingRow != null) {
+            editingRow.charTyped(codePoint);
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (editingRow != null) {
+            editingRow.keyPressed(keyCode);
+            if (!editingRow.isEditing()) {
+                editingRow = null;
+            }
+            return true;
+        }
         int pages = pageCount();
         if (keyCode == GLFW.GLFW_KEY_LEFT && page > 0) {
             page--;
@@ -330,6 +339,7 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.MEDITATION_INTERNAL_EXP_PER_SECOND,
                 WudaoConfig.BREAKTHROUGH_FAILURE_CULTIVATION_LOSS,
                 WudaoConfig.BREAKTHROUGH_FAILURE_COOLDOWN_TICKS,
+                WudaoConfig.BREAKTHROUGH_FAILURE_CHANCE_BONUS,
                 WudaoConfig.BREAKTHROUGH_NEILI_RATIO,
                 WudaoConfig.BREAKTHROUGH_HEALTH_RATIO,
                 WudaoConfig.DEATH_RESET_WUDAO,
@@ -358,7 +368,18 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.NPC_SPAWN_INTERVAL_TICKS,
                 WudaoConfig.NPC_SPAWN_CHANCE,
                 WudaoConfig.NPC_MAX_NEARBY,
-                WudaoConfig.NPC_ATTRIBUTE_MULTIPLIER,
+                WudaoConfig.NPC_WANDERER_HEALTH_MULTIPLIER,
+                WudaoConfig.NPC_WANDERER_ARMOR_MULTIPLIER,
+                WudaoConfig.NPC_WANDERER_ARMOR_TOUGHNESS_MULTIPLIER,
+                WudaoConfig.NPC_WANDERER_ATTACK_MULTIPLIER,
+                WudaoConfig.NPC_TRAINER_HEALTH_MULTIPLIER,
+                WudaoConfig.NPC_TRAINER_ARMOR_MULTIPLIER,
+                WudaoConfig.NPC_TRAINER_ARMOR_TOUGHNESS_MULTIPLIER,
+                WudaoConfig.NPC_TRAINER_ATTACK_MULTIPLIER,
+                WudaoConfig.NPC_BANDIT_HEALTH_MULTIPLIER,
+                WudaoConfig.NPC_BANDIT_ARMOR_MULTIPLIER,
+                WudaoConfig.NPC_BANDIT_ARMOR_TOUGHNESS_MULTIPLIER,
+                WudaoConfig.NPC_BANDIT_ATTACK_MULTIPLIER,
                 WudaoConfig.BATH_COOLDOWN_TICKS,
                 WudaoConfig.BATH_BASE_TOLERANCE,
                 WudaoConfig.BATH_TOLERANCE_PER_STAGE,
@@ -383,6 +404,7 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.TRAINING_REPAIR_AMOUNTS,
                 WudaoConfig.TRAINING_DURABILITY_LOSS)));
         tabs.add(new Tab("wudao.config.tab.jinqi", rows(
+                WudaoConfig.JINQI_POWER_FACTOR,
                 WudaoConfig.JINQI_SHIELD_UNLOCK_STAGE,
                 WudaoConfig.JINQI_SHIELD_BASE_ABSORPTION,
                 WudaoConfig.JINQI_SHIELD_ABSORPTION_PER_POWER,
@@ -427,7 +449,10 @@ public final class WudaoConfigScreen extends Screen {
                 WudaoConfig.INNATE_COLD_UNLOCK_STAGE,
                 WudaoConfig.INNATE_LAVA_CACTUS_UNLOCK_STAGE,
                 WudaoConfig.INNATE_POWDER_SNOW_UNLOCK_STAGE,
-                WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE)));
+                WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE,
+                WudaoConfig.INNATE_NIGHT_VISION_REFRESH_TICKS,
+                WudaoConfig.INNATE_NIGHT_VISION_SKIP_TICKS,
+                WudaoConfig.INNATE_NIGHT_VISION_DURATION_TICKS)));
         tabs.add(new Tab("wudao.config.tab.attributes", attributeRows()));
         return List.copyOf(tabs);
     }
@@ -500,6 +525,7 @@ public final class WudaoConfigScreen extends Screen {
     private static void saveConfig() {
         try {
             WudaoConfig.SPEC.save();
+            JinQiAbilityTable.invalidate();
         } catch (RuntimeException exception) {
             WudaoMod.LOGGER.error("保存武道配置失败", exception);
         }
@@ -585,13 +611,6 @@ public final class WudaoConfigScreen extends Screen {
         protected boolean click(double mouseX, double mouseY, int button) {
             return false;
         }
-
-        protected boolean drag(double mouseX, double mouseY) {
-            return false;
-        }
-
-        protected void release() {
-        }
     }
 
     private static final class BoolRow extends Row {
@@ -665,11 +684,11 @@ public final class WudaoConfigScreen extends Screen {
         private final ModConfigSpec.ConfigValue<?> value;
         private final double min;
         private final double max;
-        private final double step;
         private final boolean integer;
-        private boolean dragging;
+        private boolean editing;
+        private boolean selectAll;
+        private String editText = "";
 
-        @SuppressWarnings("unchecked")
         private NumberRow(Component label, Component tooltip, ModConfigSpec.ConfigValue<?> value) {
             super(label, tooltip == null
                     ? Component.translatable("wudao.config.number_hint")
@@ -681,100 +700,173 @@ public final class WudaoConfigScreen extends Screen {
             this.max = range == null ? 1.0D : ((Number) range.getMax()).doubleValue();
             Object current = value.get();
             this.integer = current instanceof Integer || current instanceof Long;
-            double span = Math.max(1.0E-9D, max - min);
-            this.step = integer ? 1.0D : span >= 500.0D ? 5.0D : span >= 50.0D ? 1.0D
-                    : span >= 5.0D ? 0.05D : 0.01D;
         }
 
         private double current() {
             return ((Number) value.get()).doubleValue();
         }
 
-        private int sliderX() {
-            return x + width - 156;
+        private int inputX() {
+            return x + width - 112;
         }
 
-        private int sliderY() {
-            return y + 5;
+        private int inputY() {
+            return y + 4;
         }
 
-        private int sliderWidth() {
-            return 154;
+        private int inputWidth() {
+            return 110;
         }
 
-        protected boolean sliderHovered(double mouseX, double mouseY) {
-            return mouseX >= sliderX() && mouseX < sliderX() + sliderWidth()
-                    && mouseY >= sliderY() && mouseY < sliderY() + 13;
+        private int inputHeight() {
+            return 15;
         }
 
-        private double ratio() {
-            return Math.max(0.0D, Math.min(1.0D, (current() - min) / Math.max(1.0E-9D, max - min)));
+        protected final boolean inputHovered(double mouseX, double mouseY) {
+            return mouseX >= inputX() && mouseX < inputX() + inputWidth()
+                    && mouseY >= inputY() && mouseY < inputY() + inputHeight();
+        }
+
+        protected final boolean isEditing() {
+            return editing;
+        }
+
+        private void beginEdit() {
+            editing = true;
+            selectAll = true;
+            editText = editableText();
+        }
+
+        private String editableText() {
+            if (integer) {
+                return Long.toString(Math.round(current()));
+            }
+            return BigDecimal.valueOf(current()).stripTrailingZeros().toPlainString();
+        }
+
+        protected final void commitEdit() {
+            if (!editing) {
+                return;
+            }
+            String text = editText.trim();
+            editing = false;
+            selectAll = false;
+            if (!text.isEmpty()) {
+                try {
+                    setNumber(Double.parseDouble(text));
+                    saveConfig();
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            editText = "";
+        }
+
+        private void cancelEdit() {
+            editing = false;
+            selectAll = false;
+            editText = "";
+        }
+
+        protected final boolean keyPressed(int keyCode) {
+            if (!editing) {
+                return false;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                commitEdit();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                cancelEdit();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                if (selectAll) {
+                    editText = "";
+                    selectAll = false;
+                } else if (!editText.isEmpty()) {
+                    editText = editText.substring(0, editText.length() - 1);
+                }
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_DELETE) {
+                if (selectAll) {
+                    editText = "";
+                    selectAll = false;
+                }
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT
+                    || keyCode == GLFW.GLFW_KEY_HOME || keyCode == GLFW.GLFW_KEY_END) {
+                selectAll = false;
+                return true;
+            }
+            return false;
+        }
+
+        protected final boolean charTyped(char codePoint) {
+            if (!editing) {
+                return false;
+            }
+            if (selectAll) {
+                editText = "";
+                selectAll = false;
+            }
+            if (editText.length() >= 20) {
+                return true;
+            }
+            if (Character.isDigit(codePoint)
+                    || (!integer && codePoint == '.' && editText.indexOf('.') < 0)
+                    || (codePoint == '-' && min < 0.0D && editText.isEmpty())) {
+                editText += codePoint;
+            }
+            return true;
         }
 
         @Override
         protected void render(GuiGraphics graphics, Font font, int mouseX, int mouseY) {
-            renderLabel(graphics, font, sliderX() - 4);
-            int sx = sliderX();
-            int sy = sliderY();
-            int sw = sliderWidth();
-            boolean hover = sliderHovered(mouseX, mouseY);
-            graphics.fill(sx, sy, sx + sw, sy + 13, hover ? 0x40A08050 : 0x2033261A);
-            graphics.fill(sx, sy, sx + sw, sy + 1, hover ? GOLD : INK_FAINT);
-            graphics.fill(sx, sy + 12, sx + sw, sy + 13, hover ? GOLD : INK_FAINT);
-            int filled = (int) Math.round(2 + (sw - 4) * ratio());
-            graphics.fill(sx + 2, sy + 1, sx + filled, sy + 12, 0x668B5A1E);
-            int knob = sx + 2 + (int) Math.round((sw - 4) * ratio());
-            graphics.fill(knob - 2, sy + 1, knob + 2, sy + 12, SEAL);
-            graphics.drawCenteredString(font, Component.literal(formatNumber(current(), integer)),
-                    sx + sw / 2, sy + 3, INK);
+            int bx = inputX();
+            int by = inputY();
+            int bw = inputWidth();
+            renderLabel(graphics, font, bx - 4);
+            boolean hover = inputHovered(mouseX, mouseY);
+            graphics.fill(bx, by, bx + bw, by + inputHeight(),
+                    editing ? 0x40A08050 : hover ? 0x338E2E24 : 0x2033261A);
+            int border = editing || hover ? SEAL : INK_FAINT;
+            graphics.fill(bx, by, bx + bw, by + 1, border);
+            graphics.fill(bx, by + inputHeight() - 1, bx + bw, by + inputHeight(), border);
+            graphics.fill(bx, by, bx + 1, by + inputHeight(), border);
+            graphics.fill(bx + bw - 1, by, bx + bw, by + inputHeight(), border);
+
+            String text = editing ? editText : formatNumber(current(), integer);
+            int available = bw - 8;
+            if (font.width(text) > available) {
+                text = font.plainSubstrByWidth(text, available);
+            }
+            int textX = bx + bw - 4 - font.width(text);
+            if (editing && selectAll && !text.isEmpty()) {
+                graphics.fill(textX - 1, by + 3, textX + font.width(text) + 1, by + 12,
+                        0x558E2E24);
+            }
+            graphics.drawString(font, text, textX, by + 4, INK, false);
+            if (editing && !selectAll) {
+                int caret = textX + font.width(text) + 1;
+                graphics.fill(caret, by + 4, caret + 1, by + 12, SEAL);
+            }
         }
 
         @Override
         protected boolean click(double mouseX, double mouseY, int button) {
-            if (!sliderHovered(mouseX, mouseY)) {
+            if (!inputHovered(mouseX, mouseY)) {
                 return false;
             }
-            dragging = true;
-            setFromMouse(mouseX);
+            beginEdit();
             return true;
-        }
-
-        @Override
-        protected boolean drag(double mouseX, double mouseY) {
-            if (!dragging) {
-                return false;
-            }
-            setFromMouse(mouseX);
-            return true;
-        }
-
-        protected boolean dragging() {
-            return dragging;
-        }
-
-        @Override
-        protected void release() {
-            if (dragging) {
-                dragging = false;
-                saveConfig();
-            }
-        }
-
-        private void nudge(double direction) {
-            double delta = (direction > 0 ? 1.0D : direction < 0 ? -1.0D : 0.0D) * step;
-            if (delta != 0.0D) {
-                setNumber(current() + delta);
-                saveConfig();
-            }
-        }
-
-        private void setFromMouse(double mouseX) {
-            double ratio = Math.max(0.0D, Math.min(1.0D,
-                    (mouseX - sliderX() - 2.0D) / (sliderWidth() - 4.0D)));
-            setNumber(min + ratio * (max - min));
         }
 
         private void setNumber(double raw) {
+            if (!Double.isFinite(raw)) {
+                return;
+            }
             double clamped = Math.max(min, Math.min(max, raw));
             if (integer) {
                 if (value.get() instanceof Long) {
@@ -783,8 +875,7 @@ public final class WudaoConfigScreen extends Screen {
                     setRaw(value, (int) Math.round(clamped));
                 }
             } else {
-                double rounded = Math.round(clamped / step) * step;
-                setRaw(value, rounded);
+                setRaw(value, clamped);
             }
         }
     }

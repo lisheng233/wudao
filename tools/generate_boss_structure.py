@@ -78,7 +78,7 @@ def shrine():
     b.fill(6, 1, 6, 18, 1, 18, 'minecraft:deepslate_tiles')
     b.fill(8, 1, 8, 16, 1, 16, 'minecraft:blue_ice')
     b.fill(11, 1, 11, 13, 1, 13, 'minecraft:blackstone')
-    b.set(12, 2, 12, 'minecraft:lodestone')
+    b.set(12, 2, 12, 'wudao:xuanming_coffin', {'facing': 'south'})
     for x, z in ((10, 10), (14, 10), (10, 14), (14, 14)):
         b.set(x, 2, z, 'minecraft:crying_obsidian')
         b.set(x, 1, z, 'minecraft:chiseled_deepslate')
@@ -111,7 +111,7 @@ def shrine():
         b.set(x, 2, z, 'minecraft:soul_fire')
     # loot chests
     b.chest(19, 2, 19, 'wudao:chests/xuanming_shrine', 'west')
-    b.chest(5, 2, 19, 'wudao:chests/xuanming_shrine', 'east')
+    b.chest(5, 2, 19, 'wudao:chests/xuanming_shrine_cache', 'east')
     # snow and ice decoration
     for x, z in ((4, 10), (20, 10), (10, 4), (14, 20)):
         b.set(x, 1, z, 'minecraft:snow_block')

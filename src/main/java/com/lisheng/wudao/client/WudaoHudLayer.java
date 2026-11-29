@@ -24,6 +24,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.UUID;
+
 @EventBusSubscriber(modid = WudaoMod.MOD_ID, value = Dist.CLIENT)
 public final class WudaoHudLayer {
     private static final int BAR_WIDTH = 110;
@@ -38,6 +40,10 @@ public final class WudaoHudLayer {
     private static final int SHIELD_COLOR = 0xFF66E0FF;
     private static final int INFUSION_COLOR = 0xFFBA68C8;
     private static final int MARTIAL_COLOR = 0xFFBA68C8;
+
+    private static HudText cachedText;
+    private static UUID cachedPlayer;
+    private static int cachedTick = Integer.MIN_VALUE;
 
     @SubscribeEvent
     public static void register(RegisterGuiLayersEvent event) {
@@ -77,58 +83,40 @@ public final class WudaoHudLayer {
             case BOTTOM_LEFT, BOTTOM_RIGHT -> graphics.guiHeight() - offsetY - height;
         };
 
+        HudText text = text(player, data, identity);
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0D);
         graphics.pose().scale((float) scale, (float) scale, 1.0F);
-        renderContent(graphics, minecraft, data, identity, neiliMax, opacity);
+        renderContent(graphics, minecraft, text, data, neiliMax, opacity);
         graphics.pose().popPose();
     }
 
-    private static void renderContent(GuiGraphics graphics, Minecraft minecraft, PlayerWudaoData data,
-                                      RealmIdentity identity, double neiliMax, double opacity) {
-        int x = 0;
-        int y = 0;
+    private static HudText text(LocalPlayer player, PlayerWudaoData data, RealmIdentity identity) {
+        int tick = player.tickCount;
+        if (cachedText != null
+                && player.getUUID().equals(cachedPlayer)
+                && tick >= cachedTick
+                && tick - cachedTick < 5) {
+            return cachedText;
+        }
+
         String realm = identity.displayName().getString();
-        graphics.drawString(minecraft.font, realm, x, y, alpha(identity.tier().color(), opacity), true);
-        int realmHintX = x + minecraft.font.width(realm) + 6;
-        if (data.isMeditating()) {
-            Component meditating = Component.translatable("wudao.hud.meditating");
-            graphics.drawString(minecraft.font, meditating.getString(), realmHintX, y,
-                    alpha(MEDITATING_COLOR, opacity), true);
-            realmHintX += minecraft.font.width(meditating) + 6;
-        }
-        if (data.isJinQiShieldActive()) {
-            Component shield = Component.translatable("wudao.hud.jinqi_shield");
-            graphics.drawString(minecraft.font, shield.getString(), realmHintX, y,
-                    alpha(SHIELD_COLOR, opacity), true);
-            realmHintX += minecraft.font.width(shield) + 6;
-        }
-        if (data.isJinQiInfusionActive()) {
-            Component infusion = Component.translatable("wudao.hud.jinqi_infusion");
-            graphics.drawString(minecraft.font, infusion.getString(), realmHintX, y,
-                    alpha(INFUSION_COLOR, opacity), true);
-        }
-
-        y += LINE_HEIGHT;
-        drawBar(graphics, minecraft.font, x, y,
-                Component.translatable("wudao.hud.neili",
-                        WudaoNumbers.format(data.getNeili()),
-                        WudaoNumbers.format(neiliMax)).getString(),
-                data.getNeili(), neiliMax, alpha(NEILI_COLOR, opacity), opacity);
-
-        y += LINE_HEIGHT;
-        drawBar(graphics, minecraft.font, x, y,
-                Component.translatable("wudao.hud.cultivation",
-                        WudaoNumbers.format(data.getCultivation()),
-                        WudaoNumbers.format(data.getCultivationRequired())).getString(),
-                data.getCultivation(), data.getCultivationRequired(),
-                alpha(CULTIVATION_COLOR, opacity), opacity);
-
-        y += LINE_HEIGHT;
+        String meditating = data.isMeditating()
+                ? Component.translatable("wudao.hud.meditating").getString() : null;
+        String shield = data.isJinQiShieldActive()
+                ? Component.translatable("wudao.hud.jinqi_shield").getString() : null;
+        String infusion = data.isJinQiInfusionActive()
+                ? Component.translatable("wudao.hud.jinqi_infusion").getString() : null;
+        String neili = Component.translatable("wudao.hud.neili",
+                WudaoNumbers.format(data.getNeili()),
+                WudaoNumbers.format(neiliMax(player))).getString();
+        String cultivation = Component.translatable("wudao.hud.cultivation",
+                WudaoNumbers.format(data.getCultivation()),
+                WudaoNumbers.format(data.getCultivationRequired())).getString();
         ResourceLocation selected = data.getSelectedMartialId();
-        String martialText;
+        String martial;
         if (selected == null) {
-            martialText = Component.translatable("wudao.hud.martial.none").getString();
+            martial = Component.translatable("wudao.hud.martial.none").getString();
         } else {
             GongfaDefinition definition = GongfaCatalog.get(selected);
             String name = definition != null
@@ -138,9 +126,61 @@ public final class WudaoHudLayer {
             String cooldownText = cooldown > 0
                     ? cooldown + "s"
                     : Component.translatable("wudao.hud.ready").getString();
-            martialText = Component.translatable("wudao.hud.martial", name, cooldownText).getString();
+            martial = Component.translatable("wudao.hud.martial", name, cooldownText).getString();
         }
-        graphics.drawString(minecraft.font, martialText, x, y, alpha(MARTIAL_COLOR, opacity), true);
+
+        cachedText = new HudText(identity, realm, meditating, shield, infusion,
+                neili, cultivation, martial);
+        cachedPlayer = player.getUUID();
+        cachedTick = tick;
+        return cachedText;
+    }
+
+    private static double neiliMax(LocalPlayer player) {
+        double value = WudaoAttributes.getNeiliMax(player);
+        return value > 0.0D ? value
+                : RealmAttributeTable.value("neili_max", player.getData(ModAttachments.PLAYER_DATA).getRealmStage());
+    }
+
+    private static void renderContent(GuiGraphics graphics, Minecraft minecraft, HudText text,
+                                      PlayerWudaoData data, double neiliMax, double opacity) {
+        int x = 0;
+        int y = 0;
+        RealmIdentity identity = text.identity();
+        graphics.drawString(minecraft.font, text.realm(), x, y,
+                alpha(identity.tier().color(), opacity), true);
+        int realmHintX = x + minecraft.font.width(text.realm()) + 6;
+        if (text.meditating() != null) {
+            graphics.drawString(minecraft.font, text.meditating(), realmHintX, y,
+                    alpha(MEDITATING_COLOR, opacity), true);
+            realmHintX += minecraft.font.width(text.meditating()) + 6;
+        }
+        if (text.shield() != null) {
+            graphics.drawString(minecraft.font, text.shield(), realmHintX, y,
+                    alpha(SHIELD_COLOR, opacity), true);
+            realmHintX += minecraft.font.width(text.shield()) + 6;
+        }
+        if (text.infusion() != null) {
+            graphics.drawString(minecraft.font, text.infusion(), realmHintX, y,
+                    alpha(INFUSION_COLOR, opacity), true);
+        }
+
+        y += LINE_HEIGHT;
+        drawBar(graphics, minecraft.font, x, y, text.neili(),
+                data.getNeili(), neiliMax, alpha(NEILI_COLOR, opacity), opacity);
+
+        y += LINE_HEIGHT;
+        drawBar(graphics, minecraft.font, x, y, text.cultivation(),
+                data.getCultivation(), data.getCultivationRequired(),
+                alpha(CULTIVATION_COLOR, opacity), opacity);
+
+        y += LINE_HEIGHT;
+        graphics.drawString(minecraft.font, text.martial(), x, y,
+                alpha(MARTIAL_COLOR, opacity), true);
+    }
+
+    private record HudText(RealmIdentity identity, String realm, String meditating, String shield,
+                           String infusion, String neili, String cultivation, String martial) {
     }
 
     private static void drawBar(GuiGraphics graphics, Font font, int x, int y, String text,

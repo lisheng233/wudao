@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.util.WudaoNumbers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -193,7 +194,8 @@ public final class RealmTable {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private static String getString(JsonObject object, String key, String fallback) {

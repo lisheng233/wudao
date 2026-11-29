@@ -1,6 +1,8 @@
 package com.lisheng.wudao.combat;
 
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.player.PlayerWudaoData;
+import com.lisheng.wudao.player.WudaoPlayerService;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -17,35 +19,46 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 public final class PlayerBlockService {
-    private static final Set<UUID> BLOCKING = ConcurrentHashMap.newKeySet();
-
     public static void setBlocking(ServerPlayer player, boolean blocking) {
+        PlayerWudaoData data = WudaoPlayerService.data(player);
         if (!blocking) {
-            BLOCKING.remove(player.getUUID());
+            if (data.isBlocking()) {
+                data.setBlocking(false);
+                WudaoPlayerService.sync(player);
+            }
             return;
         }
         if (!player.isAlive() || player.isSpectator()) {
-            BLOCKING.remove(player.getUUID());
+            if (data.isBlocking()) {
+                data.setBlocking(false);
+                WudaoPlayerService.sync(player);
+            }
             return;
         }
         if (!player.isCreative() && WudaoConfig.BLOCK_HUNGER_COST.get() > 0
                 && player.getFoodData().getFoodLevel() < WudaoConfig.BLOCK_HUNGER_COST.get()) {
             player.displayClientMessage(Component.translatable("wudao.message.block.no_hunger"), true);
         }
-        BLOCKING.add(player.getUUID());
+        if (!data.isBlocking()) {
+            data.setBlocking(true);
+            WudaoPlayerService.sync(player);
+        }
     }
 
     public static boolean isBlocking(Player player) {
-        return BLOCKING.contains(player.getUUID());
+        return WudaoPlayerService.data(player).isBlocking();
     }
 
     public static void clear(Player player) {
-        BLOCKING.remove(player.getUUID());
+        PlayerWudaoData data = WudaoPlayerService.data(player);
+        if (!data.isBlocking()) {
+            return;
+        }
+        data.setBlocking(false);
+        if (player instanceof ServerPlayer serverPlayer) {
+            WudaoPlayerService.sync(serverPlayer);
+        }
     }
 
     public static void applyBlock(LivingDamageEvent.Pre event) {

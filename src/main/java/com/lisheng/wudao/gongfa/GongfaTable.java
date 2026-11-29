@@ -11,6 +11,7 @@ import com.lisheng.wudao.martial.MartialData;
 import com.lisheng.wudao.martial.MartialEffect;
 import com.lisheng.wudao.martial.MartialWeaponType;
 import com.lisheng.wudao.realm.RealmTable;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -374,7 +375,8 @@ public final class GongfaTable {
                 WudaoMod.LOGGER.warn("功法 {} 的 proficiency_exp 含非数字项，改用类型/品阶默认值", id);
                 return null;
             }
-            thresholds.add(Math.max(0.0D, value.getAsDouble()));
+            thresholds.add(Math.max(0.0D,
+                    WudaoNumbers.finite(value.getAsDouble(), 0.0D)));
         }
         thresholds.set(0, 0.0D);
         if (!strictlyIncreasing(thresholds)) {
@@ -411,7 +413,7 @@ public final class GongfaTable {
                 if (!bonus.getValue().isJsonPrimitive()) {
                     continue;
                 }
-                double value = bonus.getValue().getAsDouble();
+                double value = WudaoNumbers.finite(bonus.getValue().getAsDouble(), 0.0D);
                 if (value != 0.0D) {
                     levelBonuses.put(bonus.getKey(), value);
                 }
@@ -482,7 +484,8 @@ public final class GongfaTable {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private static String getString(JsonObject object, String key, String fallback) {

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -186,7 +187,10 @@ public final class WeaponTable {
     private static void put(JsonObject object, String key, String id, Map<String, Double> target) {
         JsonElement element = object.get(key);
         if (element != null && element.isJsonPrimitive()) {
-            target.put(id, element.getAsDouble());
+            double value = WudaoNumbers.finite(element.getAsDouble(), Double.NaN);
+            if (Double.isFinite(value)) {
+                target.put(id, value);
+            }
         }
     }
 
@@ -195,7 +199,7 @@ public final class WeaponTable {
         if (element == null || !element.isJsonPrimitive()) {
             return fallback;
         }
-        return Math.max(0.0D, element.getAsDouble());
+        return Math.max(0.0D, WudaoNumbers.finite(element.getAsDouble(), fallback));
     }
 
     private static double clampDraw(double value) {

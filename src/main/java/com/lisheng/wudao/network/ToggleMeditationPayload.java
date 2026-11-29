@@ -23,7 +23,11 @@ public record ToggleMeditationPayload() implements CustomPacketPayload {
 
     public static void handle(ToggleMeditationPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> WudaoPlayerService.toggleMeditation(player));
+            context.enqueueWork(() -> {
+                if (PacketGate.allow(player, "toggle_meditation", 5)) {
+                    WudaoPlayerService.toggleMeditation(player);
+                }
+            });
         }
     }
 }

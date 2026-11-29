@@ -18,8 +18,9 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class JinQiOverlayLayer
         extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation TEXTURE =
+    static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/effect/jinqi_overlay.png");
+    private static final float OVERLAY_INFLATE = 1.001F;
 
     public JinQiOverlayLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -37,14 +38,16 @@ public final class JinQiOverlayLayer
             return;
         }
         PlayerModel<AbstractClientPlayer> model = getParentModel();
+        if (BlockingPose.isBlocking(player)) {
+            BlockingPose.apply(model);
+        }
         double power = Math.max(1.0D, WudaoAttributes.getNeiliPower(player));
 
         if (data.isJinQiShieldActive()) {
-            float alpha = (float) Math.min(0.30D, 0.08D + (power - 1.0D) * 0.06D);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
-            int color = ((int) (alpha * 255.0F) << 24) | 0x66E0FF;
+            int color = shieldColor(power);
             poseStack.pushPose();
-            poseStack.scale(1.02F, 1.02F, 1.02F);
+            poseStack.scale(OVERLAY_INFLATE, OVERLAY_INFLATE, OVERLAY_INFLATE);
             renderPart(model.head, poseStack, consumer, packedLight, color);
             renderPart(model.body, poseStack, consumer, packedLight, color);
             renderPart(model.rightArm, poseStack, consumer, packedLight, color);
@@ -55,17 +58,26 @@ public final class JinQiOverlayLayer
         }
 
         if (data.isJinQiInfusionActive()) {
-            float alpha = (float) Math.min(0.50D, 0.18D + (power - 1.0D) * 0.08D);
             VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(TEXTURE));
-            int color = ((int) (alpha * 255.0F) << 24) | 0xBA68C8;
+            int color = infusionColor(power);
             poseStack.pushPose();
-            poseStack.scale(1.045F, 1.045F, 1.045F);
+            poseStack.scale(OVERLAY_INFLATE, OVERLAY_INFLATE, OVERLAY_INFLATE);
             renderPart(model.rightArm, poseStack, consumer, packedLight, color);
             renderPart(model.leftArm, poseStack, consumer, packedLight, color);
             renderPart(model.rightSleeve, poseStack, consumer, packedLight, color);
             renderPart(model.leftSleeve, poseStack, consumer, packedLight, color);
             poseStack.popPose();
         }
+    }
+
+    static int shieldColor(double power) {
+        float alpha = (float) Math.min(0.30D, 0.08D + (power - 1.0D) * 0.06D);
+        return ((int) (alpha * 255.0F) << 24) | 0x66E0FF;
+    }
+
+    static int infusionColor(double power) {
+        float alpha = (float) Math.min(0.50D, 0.18D + (power - 1.0D) * 0.08D);
+        return ((int) (alpha * 255.0F) << 24) | 0xBA68C8;
     }
 
     private static void renderPart(ModelPart part, PoseStack poseStack, VertexConsumer consumer,

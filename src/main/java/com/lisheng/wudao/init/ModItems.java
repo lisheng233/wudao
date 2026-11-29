@@ -81,6 +81,8 @@ public final class ModItems {
             REGISTRY.registerSimpleBlockItem(ModBlocks.ALCHEMY_FURNACE);
     public static final DeferredItem<BlockItem> HERBAL_BATH =
             REGISTRY.registerSimpleBlockItem(ModBlocks.HERBAL_BATH);
+    public static final DeferredItem<BlockItem> XUANMING_COFFIN =
+            REGISTRY.registerSimpleBlockItem(ModBlocks.XUANMING_COFFIN);
 
     public static final DeferredItem<WeightGearItem> WEIGHTED_VEST = REGISTRY.registerItem(
             "weighted_vest",

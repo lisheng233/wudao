@@ -105,8 +105,7 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         this.realmStage = RealmTable.clamp(stage);
         this.initialized = true;
 
-        RealmAttributeTable.applyToNpc(this, realmStage, attributeMultiplier(),
-                scaleMovementSpeed());
+        RealmAttributeTable.applyToNpc(this, realmStage, attributeMultipliers());
         setHealth(getMaxHealth());
 
         if (npcName.isEmpty()) {
@@ -164,12 +163,25 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         return result;
     }
 
-    protected double attributeMultiplier() {
-        return WudaoConfig.NPC_ATTRIBUTE_MULTIPLIER.get();
-    }
-
-    protected boolean scaleMovementSpeed() {
-        return true;
+    protected RealmAttributeTable.NpcMultipliers attributeMultipliers() {
+        return switch (npcType) {
+            case WANDERER -> new RealmAttributeTable.NpcMultipliers(
+                    WudaoConfig.NPC_WANDERER_HEALTH_MULTIPLIER.get(),
+                    WudaoConfig.NPC_WANDERER_ARMOR_MULTIPLIER.get(),
+                    WudaoConfig.NPC_WANDERER_ARMOR_TOUGHNESS_MULTIPLIER.get(),
+                    WudaoConfig.NPC_WANDERER_ATTACK_MULTIPLIER.get());
+            case TRAINER -> new RealmAttributeTable.NpcMultipliers(
+                    WudaoConfig.NPC_TRAINER_HEALTH_MULTIPLIER.get(),
+                    WudaoConfig.NPC_TRAINER_ARMOR_MULTIPLIER.get(),
+                    WudaoConfig.NPC_TRAINER_ARMOR_TOUGHNESS_MULTIPLIER.get(),
+                    WudaoConfig.NPC_TRAINER_ATTACK_MULTIPLIER.get());
+            case BANDIT -> new RealmAttributeTable.NpcMultipliers(
+                    WudaoConfig.NPC_BANDIT_HEALTH_MULTIPLIER.get(),
+                    WudaoConfig.NPC_BANDIT_ARMOR_MULTIPLIER.get(),
+                    WudaoConfig.NPC_BANDIT_ARMOR_TOUGHNESS_MULTIPLIER.get(),
+                    WudaoConfig.NPC_BANDIT_ATTACK_MULTIPLIER.get());
+            case BOSS -> new RealmAttributeTable.NpcMultipliers(1.0D, 1.0D, 1.0D, 1.0D);
+        };
     }
 
     protected int defaultRealm() {

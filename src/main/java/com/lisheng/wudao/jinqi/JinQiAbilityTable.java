@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.neoforged.fml.event.config.ModConfigEvent;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -43,7 +44,9 @@ public final class JinQiAbilityTable {
     }
 
     public record Innate(int coldUnlockStage, int lavaCactusUnlockStage,
-                         int powderSnowUnlockStage, int nightVisionUnlockStage) {
+                         int powderSnowUnlockStage, int nightVisionUnlockStage,
+                         int nightVisionRefreshTicks, int nightVisionSkipTicks,
+                         int nightVisionDurationTicks) {
     }
 
     public record Settings(Shield shield, Infusion infusion, Sustenance sustenance,
@@ -52,8 +55,31 @@ public final class JinQiAbilityTable {
 
     private static volatile List<? extends String> excludedSource = List.of();
     private static volatile Set<ResourceKey<DamageType>> excludedCache = Set.of();
+    private static volatile Settings cachedSettings;
 
     public static Settings settings() {
+        Settings snapshot = cachedSettings;
+        if (snapshot == null) {
+            synchronized (JinQiAbilityTable.class) {
+                snapshot = cachedSettings;
+                if (snapshot == null) {
+                    snapshot = buildSettings();
+                    cachedSettings = snapshot;
+                }
+            }
+        }
+        return snapshot;
+    }
+
+    public static void invalidate() {
+        cachedSettings = null;
+    }
+
+    public static void invalidateOnConfigReload(ModConfigEvent.Reloading event) {
+        invalidate();
+    }
+
+    private static Settings buildSettings() {
         return new Settings(
                 new Shield(
                         WudaoConfig.JINQI_SHIELD_UNLOCK_STAGE.get(),
@@ -102,7 +128,10 @@ public final class JinQiAbilityTable {
                         WudaoConfig.INNATE_COLD_UNLOCK_STAGE.get(),
                         WudaoConfig.INNATE_LAVA_CACTUS_UNLOCK_STAGE.get(),
                         WudaoConfig.INNATE_POWDER_SNOW_UNLOCK_STAGE.get(),
-                        WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE.get()));
+                        WudaoConfig.INNATE_NIGHT_VISION_UNLOCK_STAGE.get(),
+                        WudaoConfig.INNATE_NIGHT_VISION_REFRESH_TICKS.get(),
+                        WudaoConfig.INNATE_NIGHT_VISION_SKIP_TICKS.get(),
+                        WudaoConfig.INNATE_NIGHT_VISION_DURATION_TICKS.get()));
     }
 
     public static boolean isExcluded(DamageSource source) {
@@ -135,7 +164,20 @@ public final class JinQiAbilityTable {
         checkStage(issues, "岩浆/仙人掌免疫", innate.lavaCactusUnlockStage());
         checkStage(issues, "踏雪无痕", innate.powderSnowUnlockStage());
         checkStage(issues, "夜视", innate.nightVisionUnlockStage());
+        if (innate.nightVisionRefreshTicks() <= 0) {
+            issues.add("夜视刷新间隔必须大于 0");
+        }
+        if (innate.nightVisionSkipTicks() < 0) {
+            issues.add("夜视跳过阈值不能为负");
+        }
+        if (innate.nightVisionDurationTicks() <= innate.nightVisionSkipTicks()) {
+            issues.add("夜视给予时长必须大于跳过阈值");
+        }
         checkNonNegative(issues, "飞行速度倍率", flight.speedMultiplier());
+        double powerFactor = WudaoConfig.JINQI_POWER_FACTOR.get();
+        if (powerFactor < 1.0D || powerFactor > 3.0D) {
+            issues.add("劲气影响因子必须在 1~3 之间");
+        }
         checkNonNegative(issues, "劲气护体基础抵消", shield.baseAbsorption());
         checkNonNegative(issues, "劲气护体强度系数", shield.absorptionPerPower());
         checkNonNegative(issues, "劲气护体耗气", shield.qiCostPerDamage());

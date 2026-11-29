@@ -14,10 +14,12 @@ import com.lisheng.wudao.init.ModFeatures;
 import com.lisheng.wudao.init.ModItems;
 import com.lisheng.wudao.init.ModMenus;
 import com.lisheng.wudao.init.ModMobEffects;
+import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +42,7 @@ public final class WudaoMod {
         ModAttachments.REGISTRY.register(modBus);
         ModComponents.REGISTRY.register(modBus);
         WudaoConfig.register(container);
+        modBus.addListener(JinQiAbilityTable::invalidateOnConfigReload);
         WudaoConfigFiles.initialize();
     }
 

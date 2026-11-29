@@ -7,6 +7,7 @@ import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.gongfa.GongfaDefinition;
 import com.lisheng.wudao.gongfa.GongfaGrade;
 import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -300,7 +301,8 @@ public final class TrainerConfig {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private static boolean getBoolean(JsonObject object, String key, boolean fallback) {

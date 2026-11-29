@@ -43,6 +43,9 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     private int quality;
     private int minExcess;
     private double failureChance;
+    private boolean recipeDirty = true;
+    private MedicineRecipeTable.Match cachedMatch;
+    private int cachedRecipeVersion = -1;
 
     public MedicineCauldronBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ALCHEMY_FURNACE.get(), pos, state);
@@ -60,6 +63,12 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     }
 
     private void tickIdle(Level level) {
+        int recipeVersion = MedicineRecipeTable.version();
+        if (cachedRecipeVersion != recipeVersion) {
+            cachedRecipeVersion = recipeVersion;
+            cachedMatch = null;
+            recipeDirty = true;
+        }
         if (!items.get(OUTPUT_SLOT).isEmpty()) {
             setStatus(STATUS_OUTPUT_FULL);
             return;
@@ -80,7 +89,16 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
             return;
         }
 
-        MedicineRecipeTable.Match match = MedicineRecipeTable.match(herbStacks(), selected);
+        if (recipeDirty) {
+            cachedMatch = MedicineRecipeTable.match(herbStacks(), selected);
+            recipeDirty = false;
+        }
+        MedicineRecipeTable.Match match = cachedMatch;
+        if (match == null) {
+            recipeDirty = true;
+            setStatus(STATUS_NO_RECIPE);
+            return;
+        }
         if (match.recipe() == null) {
             boolean hasHerbs = hasAnyHerb();
             setStatus(match.yearsTooLow() ? STATUS_YEARS_TOO_LOW : hasHerbs ? STATUS_NO_RECIPE : STATUS_IDLE);
@@ -97,6 +115,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         if (fuel.isEmpty()) {
             items.set(FUEL_SLOT, ItemStack.EMPTY);
         }
+        recipeDirty = true;
         recipeId = match.recipe().id().toString();
         totalTime = match.recipe().time();
         progress = 1;
@@ -164,6 +183,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
             }
         }
 
+        recipeDirty = true;
         resetCraft();
         setStatus(STATUS_IDLE);
         setChanged();
@@ -243,6 +263,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         if (stack.isEmpty()) {
             items.set(slot, ItemStack.EMPTY);
         }
+        recipeDirty = true;
         setChanged();
         return split;
     }
@@ -254,6 +275,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         }
         ItemStack stack = items.get(slot);
         items.set(slot, ItemStack.EMPTY);
+        recipeDirty = true;
         return stack;
     }
 
@@ -266,6 +288,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         if (stack.getCount() > getMaxStackSize()) {
             stack.setCount(getMaxStackSize());
         }
+        recipeDirty = true;
         setChanged();
     }
 
@@ -280,6 +303,7 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
     @Override
     public void clearContent() {
         items.clear();
+        recipeDirty = true;
         setChanged();
     }
 
@@ -318,6 +342,8 @@ public class MedicineCauldronBlockEntity extends BlockEntity implements Containe
         super.loadAdditional(tag, provider);
         items.clear();
         ContainerHelper.loadAllItems(tag, items, provider);
+        recipeDirty = true;
+        cachedMatch = null;
         progress = tag.getInt("Progress");
         totalTime = tag.getInt("TotalTime");
         status = tag.getInt("Status");

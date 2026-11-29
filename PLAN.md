@@ -796,3 +796,58 @@ M6 已实现木人桩、沙袋、高级练功桩、药浴桶、负重衣/绑腿�
   - 联调：服务端 36 阶境界、52 部功法、8 丹方、箭矢速度上限 6.0、1.5 NPC 倍率正常加载；客户端同步 52 功法/8 丹方；`/wudao validate` 通过；Mixin 启动正常。
   - 未逐项截图：以气补氧的长时间水下表现、踏雪无痕实际细雪行走、飞行速度数值、玄冥令剧情标题/聊天、远程箭矢轨迹视觉修正、配置界面新增“境界被动”页签。
   - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,088,278 字节。
+- 2026-11-28：M8.21 属性 modifier、战斗手感、玄冥棺与最终平衡。
+  - 境界属性改为 modifier：`RealmAttributeTable.applyToPlayer` 将基础值固定在 0 阶基准，突破增量通过 `wudao:realm_<属性>` 的 ADD_VALUE modifier 应用，不再把当前阶累计值直接写入 baseValue；角色面板攻击力显示改为总攻击值。NPC 仍使用独立属性载荷。
+  - 夜视：刷新间隔改为可配置 `innate.nightVisionRefreshTicks`（默认 100 tick = 5 秒），效果保持 400 tick，消除临界闪烁。
+  - 实体触及：劲气附着在 `reachUnlockStage` 后同时应用 `BLOCK_INTERACTION_RANGE` 与 `ENTITY_INTERACTION_RANGE`；实体触及默认基础/成长调整为 0.5/0.8，与方块触及一致。
+  - 武技公式：移除隐藏的劲气强度倍率，改为“攻击力 × 武技威力 × 熟练倍率”；角色面板 tooltip 的当前威力倍率同步改为包含 power 的实际倍率，避免面板 1.4 与实际伤害脱节。
+  - 劲气平方成长：新增 `jinqi.powerExponent`（默认 2.0）。护体吸收、附着附伤、破甲、挖掘、跳跃按“劲气强度超过 1 的部分的指数”缩放；附着触及保持线性，避免离谱数值。
+  - NPC 属性倍率：默认 1.5，移动速度和攻击速度都不乘倍率（`AbstractMartialArtistEntity.scaleMovementSpeed` 默认改为 false）。
+  - 玄冥棺：新增 1×1×2 横向玄冥棺方块及物品，使用 ImageGen 生成深紫棺盖/冰蓝符纹/暗金边缘纹理；碰撞箱与模型均为 2 格长。玄冥古殿中央磁石祭坛替换为玄冥棺；手持玄冥令右键玄冥棺召唤玄冥老祖，随后玄冥棺方块与令牌一起消失，阻止重复召唤。玄冥令单独右键只提示必须在棺上使用。
+  - 玄冥古殿宝箱：一只宝箱使用 `chests/xuanming_shrine` 提供唯一玄冥令，另一只使用 `chests/xuanming_shrine_cache` 只提供普通秘藏，修正两枚玄冥令问题。
+  - 文档：guide.md 与游戏内路引同步更新玄冥棺召唤、唯一令牌、武技公式、劲气平方成长、实体触及、NPC 速度不乘倍率。
+  - 验证：服务端最终启动加载 36 阶/52 功法/8 丹方/1411 成就，`/wudao validate` 通过；自定义玄冥棺 `setblock wudao:xuanming_coffin[facing=south]` 成功；客户端资源加载无缺失模型/纹理；结构 NBT 校验含玄冥棺与两只不同宝箱表。
+  - 未逐项截图：玄冥棺实际外观与 1×1×2 碰撞体验、令牌剧情/方块消耗、劲气平方后的具体数值手感、属性 modifier 在面板的显示。旧存档已生成的古殿区块仍保留旧磁石祭坛与旧宝箱内容。
+  - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,096,482 字节。
+- 2026-11-28：M8.22 跳跃曲线、NPC 四维倍率、武技触及、夜视与配置输入框。
+  - 跳跃：境界属性表的 `jump_strength` 增量由固定 0.002 改为按大境界梯度 0.002/0.003/0.004/0.006/0.008/0.012/0.018，35 阶累计 0.685；劲气附着的跳跃加成从平方曲线改为线性（`power - 1`），不再受 `powerExponent` 影响。
+  - NPC 倍率：散修、武馆教习、山匪在 `wudao-common.toml` 的 `npc` 段各拆为生命、护甲、护甲韧性、攻击四项倍率（默认均 1.5）；玄冥老祖在 `bosses.json` 使用 `health_multiplier`、`armor_multiplier`、`armor_toughness_multiplier`、`attack_multiplier`（默认均 2.0）。移动速度与攻击速度仍不乘倍率；旧 `attribute_multiplier` 作为四项回退值保留。实测 20 阶山匪生命 142.5、护甲 16.5、韧性 9.75、攻击 71.25、移速 0.181、攻速 2.2；Boss 35 阶生命 780、护甲 30、韧性 20、攻击 440。
+  - 武技触及：近战武技（斩击、横扫、穿刺、震击）的实际范围 = 武技范围 + max(0, 实体触及 - 3)。实测 32 阶附着后实体触及 5.788（创造模式 7.788），崩拳在 4 格外命中 500 血测试牛，生命降至 137.2。
+  - 夜视：新增 `nightVisionSkipTicks`（默认 300 = 15 秒）与 `nightVisionDurationTicks`（默认 600 = 30 秒）；每 100 tick 检查，剩余时长大于 15 秒跳过，否则补到 30 秒。实测剩余 371 tick 后刷新至 551，随后在 391/311 tick 时跳过，降到阈值后再补满。
+  - 配置界面：数字项由拖动滑块改为点击输入框，聚焦全选、输入数字、回车确认、Esc 取消；Tab/翻页/关闭时自动提交，非法输入回退。实测把运功修为 5 改为 123，界面显示 123，`wudao-common.toml` 写入 `meditationCultivationPerSecond = 123.0`。
+  - 路引：重写 11 页中英文内容，合并重复的练功设施说明，修正见神初入/玄冥老祖阶位与四维倍率、夜视刷新、武技触及、配置路径与常见问题；第 10、11 页压缩后不再被底部裁切。
+  - 验证：`/wudao validate` 通过（36 境界/52 功法），`/wudao reload` 正常；客户端同步 52 功法/8 丹方，配置界面与路引第 1、8、9、10、11 页实机截图确认。
+  - 未逐项：已有 `config/wudao/realm_attributes.json` 不会自动替换为新的跳跃梯度；未逐项截图中文路引第 10/11 页在其它 GUI 缩放下的排版、整数输入项与 NPC 页新增 12 项的完整截图。
+  - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,100,827 字节。
+- 2026-11-28：M8.23 审查性能/安全修复。
+  - P-01：`JinQiAbilityTable.settings()` 改为缓存快照，配置重载/配置界面保存时失效；属性 modifier 相同值不再每 tick 重建；`tickInnatePre` 与 `tickInnate` 的粉雪/霜冻重复设置合并。
+  - P-02：`PlayerWudaoData` 增加 transient dirty 标记，周期同步只在数据变化时发生；所有直接附件同步改走 `WudaoPlayerService.sync` 并清理 dirty。
+  - P-03：负重装备改为 10 tick 检查；粉雪/霜冻只保留 Pre 阶段处理，降低每 tick 重复工作。
+  - P-05：炼丹炉增加配方缓存、库存变更 dirty 标记和 `MedicineRecipeTable.version` 失效机制，空闲时不再每 tick 重新匹配配方。
+  - P-06：HUD 文本每 5 tick 缓存；角色面板已排序功法列表按数据签名缓存。
+  - P-07/P-08：练功木桩定期清理长时间未命中的 UUID；Boss 技能目标判断在 goal 内按 tick/目标缓存。
+  - S-01：新增 `PacketGate`，对功法切换、劲气开关、静修、突破、武技释放、教习等客户端包加短冷却；格挡释放包始终放行。
+  - S-02：`realm/neili/cultivation get <target>` 与 `gongfa list <target>` 的目标参数要求权限 2，自查询仍可用。
+  - S-03：教习学习/请教包增加存活与视线检查。
+  - S-04：服务端包字符串使用 `readUtf(128)` + `ResourceLocation.tryParse`，非法 ID 抛出协议错误而不是无界解析。
+  - S-05：配置/数据表关键 double 解析统一走 `WudaoNumbers.finite` 回退；Boss、境界、功法熟练度、武器/护甲、丹方等主要入口已覆盖。
+  - B-09：药材移栽按植株年龄折算年份；高年份药材首次右键只提示，潜行右键确认后才种植，避免误操作直接丢失年份。
+  - 验证：编译与最终构建通过；独立服务端启动、`/wudao validate` 两次、`/wudao reload` 正常；客户端加入、HUD 渲染、52 功法/8 丹方同步正常；非 OP 玩家 `/wudao realm get Dev` 被拒绝而 `/wudao realm get` 成功；50 年黄芪首次右键保留物品并提示折算为 30 年，潜行右键成功在目标位置生成药材。
+  - 未逐项：S-01 的封包洪泛压力测试、S-03 的隔墙/视线边界截图、P-02 的带宽实测、P-05 在多炼丹炉下的 profiler 数据。
+  - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,107,435 字节。
+- 2026-11-29：M8.24 属性显示、格挡动作、成就拆分与突破/劲气/外功调整。
+  - 角色面板属性值改为固定三位小数显示。
+  - 格挡：默认 `block.damageMultiplier` 改为 0.8；格挡状态写入 `PlayerWudaoData` 并同步客户端；新增统一 `BlockingPose`：第三人称同步手臂/袖套/夹克/裤腿并兼容劲气护体与附着覆盖层，第一人称改为左手向右上、右手向左上交叉抬起，并进一步向身体中线收拢；新增第一人称劲气手部光效与镜头前粒子；客户端 Mixin 注入描述符已修正并通过启动验证。
+  - 成就：`玄冥现世` 改为召唤时授予（`boss/xuanming.json` 使用 impossible 条件 + 召唤代码授予）；新增 `武道至尊`（`boss/wudao_zhizun.json`），击杀玄冥老祖时由原版击杀条件触发。
+  - 突破：新增 `breakthrough.failureChanceBonus`（默认 0.02/次，0~1 可配）；`PlayerWudaoData` 持久化失败次数，失败累积基础成功率，成功或更换境界清零；角色面板与突破按钮同步计入。
+  - 劲气：`powerExponent` 改名为 `jinqi.powerFactor`（范围 1.0~3.0，默认 1.5；1.0 线性，2.0 平方），验证与配置界面同步。
+  - 外功：训练经验改在 `LivingDamageEvent.Post` 使用 `getNewDamage()`，只按实际损失生命结算，格挡/护甲/劲气护体完全吸收不计入。
+  - 兼容：旧 `powerExponent` 配置键不再读取；旧 `block.damageMultiplier=1.0` 配置不会被覆盖，需要手动改为 0.8。
+  - 验证：编译与最终构建通过；客户端启动并加入服务器，`PlayerModelMixin` 不再出现 InvalidInjectionException；已通过临时 B 键调试姿态验证第三人称正面双手在胸前合拢；调试触发已移除。
+  - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,115,155 字节。
+- 2026-11-29：M8.25 劲气叠加层内缩与第一人称手部叠加。
+  - 第三人称护体/附着叠加的缩放由 1.02/1.045 统一改为 1.001，整体向内贴回模型表面，只保留避免深度冲突的最小偏移。
+  - 删除第一人称屏幕版劲气手部光效 `JinQiFirstPersonAura`，不再遮挡快捷栏。
+  - 新增 `JinQiHandOverlay` 与 `PlayerRendererMixin`：在 `PlayerRenderer.renderHand` 尾部，仅当本地玩家处于第一人称且手臂实际渲染时，用同一叠加纹理为手臂/袖套追加半透明层；护体青色、附着紫色，透明度沿用原公式。
+  - 验证：服务端 + 客户端实机；第一人称护体手臂呈青色、附着呈紫色，关闭后恢复原皮肤；快捷栏正常显示；第三人称叠加贴合模型，未观察到缝隙或深度冲突条纹；客户端启动无 Mixin 注入错误。
+  - 最终 jar：`build/libs/wudao-1.21.1-0.1.0.jar`，1,115,442 字节。

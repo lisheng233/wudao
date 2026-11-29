@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.herb.HerbSpecies;
+import com.lisheng.wudao.util.WudaoNumbers;
 import com.lisheng.wudao.herb.HerbStacks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -26,8 +27,13 @@ import java.util.TreeMap;
 public final class MedicineRecipeTable {
     private static final List<Double> DEFAULT_QUALITY_THRESHOLDS = List.of(50.0D, 200.0D, 500.0D);
     private static volatile Map<ResourceLocation, MedicineRecipe> recipes = Map.of();
+    private static volatile int version;
 
     public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
+
+    public static int version() {
+        return version;
+    }
 
     public static @Nullable MedicineRecipe get(ResourceLocation id) {
         return recipes.get(id);
@@ -159,6 +165,7 @@ public final class MedicineRecipeTable {
         }
 
         recipes = Collections.unmodifiableMap(loaded);
+        version++;
         WudaoMod.LOGGER.info("已加载 {} 个丹方（失败 {}）", loaded.size(), failures);
     }
 
@@ -221,7 +228,12 @@ public final class MedicineRecipeTable {
         }
         List<Double> values = new ArrayList<>(3);
         for (JsonElement value : array) {
-            values.add(Math.max(0.0D, value.getAsDouble()));
+            if (!value.isJsonPrimitive()) {
+                WudaoMod.LOGGER.warn("丹方 {} 的 quality_thresholds 含非数字项，使用默认值", id);
+                return DEFAULT_QUALITY_THRESHOLDS;
+            }
+            values.add(Math.max(0.0D,
+                    WudaoNumbers.finite(value.getAsDouble(), 0.0D)));
         }
         if (values.get(1) <= values.get(0) || values.get(2) <= values.get(1)) {
             WudaoMod.LOGGER.warn("丹方 {} 的 quality_thresholds 必须递增，使用默认值", id);
@@ -237,7 +249,8 @@ public final class MedicineRecipeTable {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private static String getString(JsonObject object, String key, String fallback) {

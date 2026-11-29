@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
+import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -137,7 +138,8 @@ public final class ArmorTable {
 
     private static float decimal(JsonObject object, String key, float fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsFloat() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? (float) WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     public record PartStats(int armor, float toughness, float knockbackResistance, int durability) {

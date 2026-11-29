@@ -93,6 +93,9 @@ public class TrainingDummyEntity extends Entity {
         if (durability < maxDurability && tickCount % getVariant().regenTicks() == 0) {
             durability++;
         }
+        if (tickCount % 600 == 0) {
+            lastHits.entrySet().removeIf(entry -> tickCount - entry.getValue() > 2400);
+        }
     }
 
     public int getDurability() {
@@ -214,7 +217,7 @@ public class TrainingDummyEntity extends Entity {
 
         data.incrementTrainingCount(variant.id());
         data.setTrainingDay(day);
-        player.syncData(com.lisheng.wudao.init.ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(player);
         durability = Math.max(0, durability - WudaoConfig.TRAINING_DURABILITY_LOSS.get());
         if (durability <= 0) {
             breakDummy(player);

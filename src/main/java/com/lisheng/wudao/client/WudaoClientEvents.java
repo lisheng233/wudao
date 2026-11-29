@@ -11,12 +11,17 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID, value = Dist.CLIENT)
 public final class WudaoClientEvents {
     private static boolean blocking;
     private static int blockSyncTicks;
+
+    public static boolean isBlocking() {
+        return blocking;
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -56,6 +61,15 @@ public final class WudaoClientEvents {
             minecraft.setScreen(new WudaoCharacterScreen());
         }
         JinQiClientEffects.tick(minecraft.player);
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        if (!blocking || Minecraft.getInstance().player == null
+                || Minecraft.getInstance().player.isUsingItem()) {
+            return;
+        }
+        BlockingPose.applyFirstPerson(event.getPoseStack(), event.getHand());
     }
 
     private WudaoClientEvents() {

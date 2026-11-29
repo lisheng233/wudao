@@ -48,7 +48,7 @@ public final class WudaoGuideScreen extends Screen {
                     "wudao.guide.page.10.body3", "wudao.guide.page.10.body4")),
             new Page("wudao.guide.page.11.title", List.of(
                     "wudao.guide.page.11.body1", "wudao.guide.page.11.body2",
-                    "wudao.guide.page.11.body3"))
+                    "wudao.guide.page.11.body3", "wudao.guide.page.11.body4"))
     );
 
     private int page;

@@ -17,8 +17,15 @@ public record TrainerConsultPayload(int entityId, ResourceLocation gongfa) imple
     public static final StreamCodec<FriendlyByteBuf, TrainerConsultPayload> STREAM_CODEC =
             StreamCodec.of((buf, payload) -> {
                 buf.writeVarInt(payload.entityId);
-                buf.writeUtf(payload.gongfa.toString());
-            }, buf -> new TrainerConsultPayload(buf.readVarInt(), ResourceLocation.parse(buf.readUtf())));
+                buf.writeUtf(payload.gongfa.toString(), 128);
+            }, buf -> {
+                int entityId = buf.readVarInt();
+                ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
+                if (id == null) {
+                    throw new IllegalArgumentException("Invalid trainer consult id");
+                }
+                return new TrainerConsultPayload(entityId, id);
+            });
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -28,8 +35,13 @@ public record TrainerConsultPayload(int entityId, ResourceLocation gongfa) imple
     public static void handle(TrainerConsultPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
             context.enqueueWork(() -> {
+                if (!PacketGate.allow(player, "trainer_consult", 5)) {
+                    return;
+                }
                 if (player.level().getEntity(payload.entityId()) instanceof TrainerEntity trainer
-                        && player.distanceToSqr(trainer) <= 64.0D) {
+                        && trainer.isAlive()
+                        && player.distanceToSqr(trainer) <= 64.0D
+                        && player.hasLineOfSight(trainer)) {
                     trainer.consult(player, payload.gongfa());
                 } else {
                     player.displayClientMessage(Component.translatable("wudao.message.trainer.too_far"), true);

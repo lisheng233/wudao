@@ -194,7 +194,7 @@ public class HerbalBathBlock extends Block implements EntityBlock {
         if (cooldown > 0) {
             data.setBathCooldown(cooldown);
         }
-        serverPlayer.syncData(com.lisheng.wudao.init.ModAttachments.PLAYER_DATA);
+        WudaoPlayerService.sync(serverPlayer);
         bath.clearHerbs();
         level.setBlock(pos, state.setValue(FILLED, false), 3);
         if (level instanceof ServerLevel serverLevel) {

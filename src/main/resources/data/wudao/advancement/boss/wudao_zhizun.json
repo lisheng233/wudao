@@ -1,0 +1,27 @@
+{
+  "parent": "wudao:boss/xuanming",
+  "display": {
+    "icon": {
+      "id": "wudao:yun_tie_upgrade_smithing_template"
+    },
+    "title": {
+      "translate": "advancement.wudao.boss.wudao_zhizun.title"
+    },
+    "description": {
+      "translate": "advancement.wudao.boss.wudao_zhizun.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "wudao:boss"
+        }
+      }
+    }
+  }
+}

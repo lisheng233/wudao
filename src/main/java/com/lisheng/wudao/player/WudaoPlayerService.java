@@ -41,6 +41,7 @@ public final class WudaoPlayerService {
         PlayerWudaoData data = data(player);
         int stage = RealmTable.clamp(data.getRealmStage());
         data.setRealmStage(stage);
+        data.setBlocking(false);
         data.setMeditating(false);
         data.setMeditationTicks(0);
 
@@ -88,6 +89,7 @@ public final class WudaoPlayerService {
         data.setRealmStage(clamped);
         data.setCultivation(0.0D);
         data.setBreakthroughCooldown(0);
+        data.setBreakthroughFailures(0);
         data.setMeditating(false);
         data.setMeditationTicks(0);
         data.setDataVersion(PlayerWudaoData.CURRENT_DATA_VERSION);
@@ -286,7 +288,7 @@ public final class WudaoPlayerService {
             }
         }
 
-        if (player.tickCount % 10 == 0) {
+        if (player.tickCount % 10 == 0 && data.isDirty()) {
             sync(player);
         }
     }
@@ -323,16 +325,19 @@ public final class WudaoPlayerService {
         }
 
         GongfaService.InternalArt internal = GongfaService.bestInternal(data);
+        double failureBonus = data.getBreakthroughFailures()
+                * WudaoConfig.BREAKTHROUGH_FAILURE_CHANCE_BONUS.get();
         double chance = BreakthroughChance.compute(breakthrough.chance(),
                 WudaoAttributes.getComprehension(player),
                 internal == null ? null : internal.definition(),
                 internal == null ? 0 : internal.progress().proficiency(),
-                data.getBreakthroughBonus());
+                data.getBreakthroughBonus() + failureBonus);
         data.setBreakthroughBonus(0.0D);
 
         if (player.getRandom().nextDouble() < chance) {
             data.setRealmStage(stage + 1);
             data.setCultivation(Math.max(0.0D, data.getCultivation() - breakthrough.cultivation()));
+            data.setBreakthroughFailures(0);
             data.setMeditating(false);
             data.setMeditationTicks(0);
 
@@ -361,6 +366,7 @@ public final class WudaoPlayerService {
             data.setCultivation(data.getCultivation()
                     * (1.0D - WudaoConfig.BREAKTHROUGH_FAILURE_CULTIVATION_LOSS.get()));
             data.setNeili(data.getNeili() * 0.5D);
+            data.setBreakthroughFailures(data.getBreakthroughFailures() + 1);
             data.setBreakthroughCooldown(WudaoConfig.BREAKTHROUGH_FAILURE_COOLDOWN_TICKS.get());
             data.setMeditating(false);
             data.setMeditationTicks(0);
@@ -469,7 +475,9 @@ public final class WudaoPlayerService {
         data.setNeili(Math.max(0.0D, Math.min(max, data.getNeili())));
     }
 
-    private static void sync(ServerPlayer player) {
+    public static void sync(ServerPlayer player) {
+        PlayerWudaoData data = data(player);
+        data.clearDirty();
         player.syncData(ModAttachments.PLAYER_DATA);
     }
 

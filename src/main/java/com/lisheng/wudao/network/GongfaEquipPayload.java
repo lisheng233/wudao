@@ -14,8 +14,14 @@ public record GongfaEquipPayload(ResourceLocation id) implements CustomPacketPay
             new CustomPacketPayload.Type<>(WudaoMod.id("gongfa_equip"));
 
     public static final StreamCodec<FriendlyByteBuf, GongfaEquipPayload> STREAM_CODEC =
-            StreamCodec.of((buf, payload) -> buf.writeUtf(payload.id.toString()),
-                    buf -> new GongfaEquipPayload(ResourceLocation.parse(buf.readUtf())));
+            StreamCodec.of((buf, payload) -> buf.writeUtf(payload.id.toString(), 128),
+                    buf -> {
+                        ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
+                        if (id == null) {
+                            throw new IllegalArgumentException("Invalid gongfa equip id");
+                        }
+                        return new GongfaEquipPayload(id);
+                    });
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -24,7 +30,11 @@ public record GongfaEquipPayload(ResourceLocation id) implements CustomPacketPay
 
     public static void handle(GongfaEquipPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> GongfaService.toggleEquip(player, payload.id()));
+            context.enqueueWork(() -> {
+                if (PacketGate.allow(player, "gongfa_equip", 5)) {
+                    GongfaService.toggleEquip(player, payload.id());
+                }
+            });
         }
     }
 }

@@ -24,6 +24,9 @@ public record ToggleJinQiAbilityPayload(boolean shield) implements CustomPacketP
     public static void handle(ToggleJinQiAbilityPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
             context.enqueueWork(() -> {
+                if (!PacketGate.allow(player, "toggle_jinqi", 5)) {
+                    return;
+                }
                 if (payload.shield()) {
                     JinQiAbilityService.toggleShield(player);
                 } else {

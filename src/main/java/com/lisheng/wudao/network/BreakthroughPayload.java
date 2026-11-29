@@ -23,7 +23,11 @@ public record BreakthroughPayload() implements CustomPacketPayload {
 
     public static void handle(BreakthroughPayload payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer player) {
-            context.enqueueWork(() -> WudaoPlayerService.breakthrough(player));
+            context.enqueueWork(() -> {
+                if (PacketGate.allow(player, "breakthrough", 10)) {
+                    WudaoPlayerService.breakthrough(player);
+                }
+            });
         }
     }
 }

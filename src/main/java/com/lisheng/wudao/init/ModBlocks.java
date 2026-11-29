@@ -5,6 +5,7 @@ import com.lisheng.wudao.auxiliary.HerbalBathBlock;
 import com.lisheng.wudao.herb.HerbSpecies;
 import com.lisheng.wudao.herb.WildHerbBlock;
 import com.lisheng.wudao.medicine.MedicineCauldronBlock;
+import com.lisheng.wudao.npc.XuanmingCoffinBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -38,6 +39,12 @@ public final class ModBlocks {
             "herbal_bath",
             HerbalBathBlock::new,
             BlockBehaviour.Properties.of().strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+
+    public static final DeferredBlock<XuanmingCoffinBlock> XUANMING_COFFIN =
+            REGISTRY.registerBlock("xuanming_coffin", XuanmingCoffinBlock::new,
+                    BlockBehaviour.Properties.of().strength(5.0F, 1200.0F)
+                            .sound(SoundType.WOOD).noOcclusion()
+                            .lightLevel(state -> 4));
 
     public static final DeferredBlock<Block> XUAN_IRON_ORE = registerOre("xuan_iron_ore");
     public static final DeferredBlock<Block> COLD_IRON_ORE = registerOre("cold_iron_ore");

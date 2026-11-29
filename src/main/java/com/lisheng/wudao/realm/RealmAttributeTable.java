@@ -5,6 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.attribute.ModAttributes;
+import com.lisheng.wudao.util.WudaoNumbers;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -63,9 +66,19 @@ public final class RealmAttributeTable {
         double[][] snapshot = cumulative;
         int clamped = RealmTable.clamp(stage);
         for (int i = 0; i < KEYS.size(); i++) {
-            AttributeInstance instance = player.getAttribute(ATTRIBUTES.get(KEYS.get(i)));
-            if (instance != null) {
-                instance.setBaseValue(snapshot[i][clamped]);
+            String key = KEYS.get(i);
+            AttributeInstance instance = player.getAttribute(ATTRIBUTES.get(key));
+            if (instance == null) {
+                continue;
+            }
+            instance.setBaseValue(snapshot[i][0]);
+            ResourceLocation modifierId = WudaoMod.id("realm_" + key);
+            double bonus = snapshot[i][clamped] - snapshot[i][0];
+            if (Math.abs(bonus) <= 1.0E-6D) {
+                instance.removeModifier(modifierId);
+            } else {
+                instance.addOrUpdateTransientModifier(new AttributeModifier(
+                        modifierId, bonus, AttributeModifier.Operation.ADD_VALUE));
             }
         }
         if (player.getHealth() > player.getMaxHealth()) {
@@ -73,12 +86,7 @@ public final class RealmAttributeTable {
         }
     }
 
-    public static void applyToNpc(LivingEntity entity, int stage, double multiplier) {
-        applyToNpc(entity, stage, multiplier, true);
-    }
-
-    public static void applyToNpc(LivingEntity entity, int stage, double multiplier,
-                                  boolean scaleMovementSpeed) {
+    public static void applyToNpc(LivingEntity entity, int stage, NpcMultipliers multipliers) {
         double[][] snapshot = cumulative;
         int clamped = RealmTable.clamp(stage);
         for (int i = 0; i < KEYS.size(); i++) {
@@ -87,14 +95,26 @@ public final class RealmAttributeTable {
             if (instance == null) {
                 continue;
             }
-            double value = snapshot[i][clamped];
-            if (!"attack_speed".equals(key)
-                    && (!"movement_speed".equals(key) || scaleMovementSpeed)) {
-                value *= multiplier;
-            }
+            double value = snapshot[i][clamped] * switch (key) {
+                case "max_health" -> multipliers.health();
+                case "armor" -> multipliers.armor();
+                case "armor_toughness" -> multipliers.armorToughness();
+                case "attack_damage" -> multipliers.attack();
+                default -> 1.0D;
+            };
             instance.setBaseValue(value);
         }
         entity.setHealth(entity.getMaxHealth());
+    }
+
+    public record NpcMultipliers(double health, double armor, double armorToughness,
+                                 double attack) {
+        public NpcMultipliers {
+            health = Math.max(0.0D, health);
+            armor = Math.max(0.0D, armor);
+            armorToughness = Math.max(0.0D, armorToughness);
+            attack = Math.max(0.0D, attack);
+        }
     }
 
     public static List<String> validate() {
@@ -191,7 +211,7 @@ public final class RealmAttributeTable {
             increments[index("oxygen_bonus")][stage] = stage == 0 ? 0.0D : 2.0D;
             increments[index("step_height")][stage] = stage == 0 ? 0.6D : 0.01D;
             increments[index("movement_speed")][stage] = stage == 0 ? 0.1D : 0.002D;
-            increments[index("jump_strength")][stage] = stage == 0 ? 0.42D : 0.002D;
+            increments[index("jump_strength")][stage] = stage == 0 ? 0.42D : jumpIncrement(stage);
             increments[index("water_movement_efficiency")][stage] = stage == 0 ? 0.0D : 0.01D;
             increments[index("neili_max")][stage] = stage == 0 ? 100.0D : 50.0D + stage * 10.0D;
             increments[index("neili_power")][stage] = stage == 0 ? 1.0D : 0.02D;
@@ -210,6 +230,28 @@ public final class RealmAttributeTable {
         return loaded;
     }
 
+    private static double jumpIncrement(int stage) {
+        if (stage <= 5) {
+            return 0.002D;
+        }
+        if (stage <= 10) {
+            return 0.003D;
+        }
+        if (stage <= 15) {
+            return 0.004D;
+        }
+        if (stage <= 20) {
+            return 0.006D;
+        }
+        if (stage <= 25) {
+            return 0.008D;
+        }
+        if (stage <= 30) {
+            return 0.012D;
+        }
+        return 0.018D;
+    }
+
     private static int index(String key) {
         return KEYS.indexOf(key);
     }
@@ -221,7 +263,8 @@ public final class RealmAttributeTable {
 
     private static double getDouble(JsonObject object, String key, double fallback) {
         JsonElement element = object.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsDouble() : fallback;
+        return element != null && element.isJsonPrimitive()
+                ? WudaoNumbers.finite(element.getAsDouble(), fallback) : fallback;
     }
 
     private RealmAttributeTable() {

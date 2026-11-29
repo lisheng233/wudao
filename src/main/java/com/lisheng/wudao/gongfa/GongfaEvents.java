@@ -7,7 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID)
@@ -27,11 +27,11 @@ public final class GongfaEvents {
     }
 
     @SubscribeEvent
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+    public static void onDamagePost(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player
                 && !player.isCreative()
-                && event.getAmount() > 0.0F) {
-            GongfaService.onExternalDamage(player, event.getAmount());
+                && event.getNewDamage() > 0.0F) {
+            GongfaService.onExternalDamage(player, event.getNewDamage());
         }
     }
 
