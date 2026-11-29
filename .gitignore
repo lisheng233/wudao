@@ -26,6 +26,9 @@ logs/
 __pycache__/
 *.pyc
 
+# 美术原图（AI 生成的大图，仅本地保留，不进版本库）
+vibe_images/
+
 # 杂项
 *.log
 *.bak
