@@ -25,19 +25,19 @@ public final class ModArmorMaterials {
                     SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER), "weighted"));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> GUARD =
-            REGISTRY.register("guard", () -> create(5, 4, 1, 2, 1.0F, 0.05F, 12,
+            REGISTRY.register("guard", () -> create(6, 6, 2, 2, 0.5F, 0.05F, 12,
                     SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.STEEL_INGOT.get()), "guard"));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> XUAN_TIE =
-            REGISTRY.register("xuan_tie", () -> create(6, 5, 2, 2, 2.0F, 0.05F, 15,
+            REGISTRY.register("xuan_tie", () -> create(8, 6, 3, 3, 1.0F, 0.10F, 15,
                     SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.XUAN_IRON_INGOT.get()), "xuan_tie"));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> COLD_TIE =
-            REGISTRY.register("cold_tie", () -> create(7, 6, 3, 3, 2.5F, 0.10F, 18,
+            REGISTRY.register("cold_tie", () -> create(10, 7, 4, 4, 1.5F, 0.15F, 18,
                     SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.COLD_IRON_INGOT.get()), "cold_tie"));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> YUN_TIE =
-            REGISTRY.register("yun_tie", () -> create(8, 7, 3, 3, 3.0F, 0.10F, 25,
+            REGISTRY.register("yun_tie", () -> create(13, 9, 5, 5, 2.0F, 0.20F, 25,
                     SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.of(ModItems.METEOR_IRON_INGOT.get()), "yun_tie"));
 
     private static ArmorMaterial create(int chest, int legs, int boots, int helmet, float toughness,

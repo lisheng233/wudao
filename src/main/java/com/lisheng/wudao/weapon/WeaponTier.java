@@ -10,10 +10,10 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.util.function.Supplier;
 
 public enum WeaponTier implements Tier {
-    JING_GANG("jing_gang", 600, 6.0F, 4.0F, 18),
-    XUAN_TIE("xuan_tie", 1200, 7.0F, 6.0F, 22),
-    HAN_TIE("han_tie", 1800, 8.0F, 8.0F, 25),
-    YUN_TIE("yun_tie", 2400, 9.0F, 10.0F, 30);
+    JING_GANG("jing_gang", 600, 6.0F, 1.0F, 18),
+    XUAN_TIE("xuan_tie", 1200, 8.0F, 5.0F, 22),
+    HAN_TIE("han_tie", 2000, 10.0F, 9.0F, 25),
+    YUN_TIE("yun_tie", 3600, 12.8F, 15.0F, 30);
 
     private final String id;
     private final int uses;

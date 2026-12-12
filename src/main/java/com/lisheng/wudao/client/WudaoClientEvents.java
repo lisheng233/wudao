@@ -6,12 +6,14 @@ import com.lisheng.wudao.network.CastMartialSkillPayload;
 import com.lisheng.wudao.network.PlayerBlockPayload;
 import com.lisheng.wudao.network.ToggleJinQiAbilityPayload;
 import com.lisheng.wudao.network.ToggleMeditationPayload;
+import com.lisheng.wudao.util.AttributeFixSupport;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID, value = Dist.CLIENT)
@@ -21,6 +23,14 @@ public final class WudaoClientEvents {
 
     public static boolean isBlocking() {
         return blocking;
+    }
+
+    @SubscribeEvent
+    public static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (!AttributeFixSupport.isInstalled()) {
+            event.getPlayer().displayClientMessage(
+                    Component.translatable("wudao.message.attributefix.missing"), false);
+        }
     }
 
     @SubscribeEvent
@@ -51,6 +61,11 @@ public final class WudaoClientEvents {
         while (WudaoKeyMappings.JINQI_INFUSION.consumeClick()) {
             PacketDistributor.sendToServer(new ToggleJinQiAbilityPayload(false));
         }
+        while (WudaoKeyMappings.HUD.consumeClick()) {
+            WudaoHudLayer.toggleHidden();
+            minecraft.player.displayClientMessage(Component.translatable(
+                    WudaoHudLayer.isHidden() ? "wudao.hud.hidden" : "wudao.hud.shown"), true);
+        }
         while (WudaoKeyMappings.BREAKTHROUGH.consumeClick()) {
             PacketDistributor.sendToServer(new BreakthroughPayload());
         }
@@ -61,15 +76,6 @@ public final class WudaoClientEvents {
             minecraft.setScreen(new WudaoCharacterScreen());
         }
         JinQiClientEffects.tick(minecraft.player);
-    }
-
-    @SubscribeEvent
-    public static void onRenderHand(RenderHandEvent event) {
-        if (!blocking || Minecraft.getInstance().player == null
-                || Minecraft.getInstance().player.isUsingItem()) {
-            return;
-        }
-        BlockingPose.applyFirstPerson(event.getPoseStack(), event.getHand());
     }
 
     private WudaoClientEvents() {

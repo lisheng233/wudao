@@ -198,7 +198,7 @@ public final class PlayerWudaoData {
         int learnedSize = Math.max(0, Math.min(MAX_SYNCED_GONGFA, buf.readVarInt()));
         Map<ResourceLocation, GongfaProgress> learned = new HashMap<>();
         for (int i = 0; i < learnedSize; i++) {
-            ResourceLocation id = ResourceLocation.tryParse(buf.readUtf());
+            ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
             int proficiency = buf.readVarInt();
             double exp = buf.readDouble();
             int warnedLevel = buf.readVarInt();
@@ -206,10 +206,10 @@ public final class PlayerWudaoData {
                 learned.put(id, new GongfaProgress(proficiency, exp, warnedLevel));
             }
         }
-        String equippedInternal = buf.readUtf();
-        String equippedExternal = buf.readUtf();
+        String equippedInternal = buf.readUtf(128);
+        String equippedExternal = buf.readUtf(128);
         double breakthroughBonus = buf.readDouble();
-        String selectedMartial = buf.readUtf();
+        String selectedMartial = buf.readUtf(128);
         int martialCooldown = buf.readVarInt();
         boolean starterGranted = buf.readBoolean();
         boolean blocking = buf.readBoolean();
@@ -221,12 +221,12 @@ public final class PlayerWudaoData {
         int trainingCountsSize = Math.max(0, Math.min(64, buf.readVarInt()));
         Map<String, Integer> trainingCounts = new HashMap<>();
         for (int i = 0; i < trainingCountsSize; i++) {
-            trainingCounts.put(buf.readUtf(), Math.max(0, buf.readVarInt()));
+            trainingCounts.put(buf.readUtf(128), Math.max(0, buf.readVarInt()));
         }
         int pillHistorySize = Math.max(0, Math.min(64, buf.readVarInt()));
         Map<String, List<Integer>> pillHistory = new HashMap<>();
         for (int i = 0; i < pillHistorySize; i++) {
-            String key = buf.readUtf();
+            String key = buf.readUtf(64);
             int historySize = Math.max(0, Math.min(4096, buf.readVarInt()));
             List<Integer> ticks = new ArrayList<>(historySize);
             for (int j = 0; j < historySize; j++) {

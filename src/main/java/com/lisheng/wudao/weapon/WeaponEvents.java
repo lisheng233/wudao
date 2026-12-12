@@ -9,8 +9,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 public final class WeaponEvents {
     @SubscribeEvent
     public static void addReloadListeners(AddReloadListenerEvent event) {
-        event.addListener(WeaponTable.LISTENER);
-        event.addListener(ArmorTable.LISTENER);
+        event.addListener(new EquipmentDataListener());
     }
 
     private WeaponEvents() {

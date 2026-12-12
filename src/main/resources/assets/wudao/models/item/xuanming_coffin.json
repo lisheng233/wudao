@@ -1,3 +1,6 @@
 {
-  "parent": "wudao:block/xuanming_coffin"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wudao:item/xuanming_coffin"
+  }
 }

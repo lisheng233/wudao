@@ -1,19 +1,16 @@
 package com.lisheng.wudao.weapon;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +26,6 @@ public final class ArmorTable {
 
     private static volatile Map<String, MaterialStats> materials = Map.of();
 
-    public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
 
     public static int defense(String materialId, ArmorItem.Type type, int fallback) {
         PartStats part = part(materialId, type);
@@ -60,6 +56,28 @@ public final class ArmorTable {
         MaterialStats stats = materials.get(materialId);
         return stats != null && stats.repairItem() != null
                 ? Ingredient.of(stats.repairItem()) : fallback.get();
+    }
+
+    public static List<String> validate() {
+        List<String> issues = new ArrayList<>();
+        if (materials.isEmpty()) {
+            issues.add("未加载任何护甲材料");
+        }
+        for (Map.Entry<String, MaterialStats> entry : materials.entrySet()) {
+            String label = "护甲材料 " + entry.getKey();
+            MaterialStats stats = entry.getValue();
+            if (stats.enchantmentValue() < 0) {
+                issues.add(label + " 的附魔价值不能为负");
+            }
+            for (Map.Entry<ArmorItem.Type, PartStats> part : stats.parts().entrySet()) {
+                PartStats values = part.getValue();
+                if (values.armor() < 0 || values.toughness() < 0.0F
+                        || values.knockbackResistance() < 0.0F || values.durability() <= 0) {
+                    issues.add(label + " 的 " + part.getKey().getName() + " 数值非法");
+                }
+            }
+        }
+        return issues;
     }
 
     private static PartStats part(String materialId, ArmorItem.Type type) {
@@ -148,18 +166,6 @@ public final class ArmorTable {
     public record MaterialStats(Map<ArmorItem.Type, PartStats> parts, int enchantmentValue, Item repairItem) {
         public MaterialStats {
             parts = Map.copyOf(parts);
-        }
-    }
-
-    private static final class Listener extends SimpleJsonResourceReloadListener {
-        private Listener() {
-            super(new Gson(), "wudao");
-        }
-
-        @Override
-        protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager,
-                             ProfilerFiller profiler) {
-            load(object);
         }
     }
 

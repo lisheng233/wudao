@@ -19,6 +19,11 @@ import java.util.Map;
 public final class BossConfig {
     private static volatile Map<String, BossDefinition> bosses = defaults();
     private static volatile List<String> issues = List.of();
+    private static volatile int revision;
+
+    public static int revision() {
+        return revision;
+    }
 
     public static @Nullable BossDefinition get(String id) {
         return bosses.get(id);
@@ -44,6 +49,7 @@ public final class BossConfig {
     public static void reset() {
         bosses = defaults();
         issues = List.of();
+        revision++;
     }
 
     public static List<String> load(JsonElement element) {
@@ -108,6 +114,7 @@ public final class BossConfig {
 
         bosses = Collections.unmodifiableMap(loaded);
         issues = List.copyOf(problems);
+        revision++;
         for (String issue : issues) {
             WudaoMod.LOGGER.warn("Boss 配置：{}", issue);
         }
@@ -167,7 +174,7 @@ public final class BossConfig {
         Map<String, BossDefinition> map = new LinkedHashMap<>();
         map.put("xuanming_laozu", new BossDefinition(
                 "xuanming_laozu", "wudao.boss.xuanming_laozu",
-                35, 2.0D, 2.0D, 2.0D, 2.0D, 1.0D, 0.5D, 2.5D,
+                35, 5.0D, 2.0D, 2.0D, 1.5D, 2.0D, 0.8D, 2.5D,
                 List.of(
                         new BossSkill(WudaoMod.id("beng_quan"), 60),
                         new BossSkill(WudaoMod.id("zhenyue_zhang"), 110),

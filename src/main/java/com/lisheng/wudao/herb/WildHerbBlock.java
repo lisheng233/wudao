@@ -64,7 +64,7 @@ public class WildHerbBlock extends Block {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(AGE) < 4 && random.nextInt(8) == 0) {
+        if (state.getValue(AGE) < 4 && random.nextInt(6) == 0) {
             level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), 2);
         }
     }

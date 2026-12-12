@@ -18,8 +18,8 @@
     "third": 5,
     "second": 15,
     "first": 30,
-    "top": 50,
-    "divine": 70
+    "top": 60,
+    "divine": 80
   },
   "gifts": [
     {
@@ -28,43 +28,43 @@
     },
     {
       "item": "minecraft:netherite_ingot",
-      "points": 8
+      "points": 6
     },
     {
       "item": "minecraft:emerald",
-      "points": 3
+      "points": 2
     },
     {
       "item": "minecraft:diamond",
-      "points": 3
+      "points": 2
     },
     {
       "item": "minecraft:gold_block",
-      "points": 8
+      "points": 6
     },
     {
       "item": "minecraft:diamond_block",
-      "points": 24
+      "points": 16
     },
     {
       "item": "minecraft:emerald_block",
-      "points": 24
+      "points": 16
     },
     {
       "item": "minecraft:netherite_block",
-      "points": 64
+      "points": 48
     },
     {
       "item": "minecraft:heart_of_the_sea",
-      "points": 32
+      "points": 20
     },
     {
       "item": "minecraft:conduit",
-      "points": 36
+      "points": 24
     },
     {
       "item": "minecraft:nether_star",
-      "points": 30
+      "points": 20
     }
   ],
   "teaching_quotas": [

@@ -1,20 +1,18 @@
 package com.lisheng.wudao.weapon;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -33,8 +31,6 @@ public final class WeaponTable {
     private static volatile double rangedCooldownMultiplier = 2.0D;
     private static volatile double rangedMinDrawPower = 0.9D;
     private static volatile double maxArrowSpeed = 6.0D;
-
-    public static final SimpleJsonResourceReloadListener LISTENER = new Listener();
 
     public static double arrowVelocityMultiplier(WeaponTier tier) {
         Double value = arrowVelocityMultipliers.get(tier.id());
@@ -69,6 +65,34 @@ public final class WeaponTable {
 
     public static double rangedMinDrawPower() {
         return rangedMinDrawPower;
+    }
+
+    public static List<String> validate() {
+        List<String> issues = new ArrayList<>();
+        if (rangedCooldownMultiplier <= 0.0D) {
+            issues.add("远程武技冷却倍率必须大于 0");
+        }
+        if (maxArrowSpeed < 0.5D) {
+            issues.add("箭矢速度上限必须至少为 0.5");
+        }
+        for (WeaponTier tier : WeaponTier.values()) {
+            if (tier.getUses() <= 0) {
+                issues.add("兵器档位 " + tier.id() + " 的耐久必须大于 0");
+            }
+            if (tier.getAttackDamageBonus() < 0.0F) {
+                issues.add("兵器档位 " + tier.id() + " 的攻击加成不能为负");
+            }
+            if (tier.getSpeed() < 0.0F) {
+                issues.add("兵器档位 " + tier.id() + " 的挖掘速度不能为负");
+            }
+        }
+        for (Map.Entry<String, Double> entry : arrowVelocityMultipliers.entrySet()) {
+            if (entry.getValue() == null || !Double.isFinite(entry.getValue())
+                    || entry.getValue() <= 0.0D) {
+                issues.add("弓箭档位 " + entry.getKey() + " 的射速倍率必须大于 0");
+            }
+        }
+        return issues;
     }
 
     public static double durability(String tierId, double fallback) {
@@ -204,18 +228,6 @@ public final class WeaponTable {
 
     private static double clampDraw(double value) {
         return Math.max(0.0D, Math.min(1.0D, value));
-    }
-
-    private static final class Listener extends SimpleJsonResourceReloadListener {
-        private Listener() {
-            super(new Gson(), "wudao");
-        }
-
-        @Override
-        protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager,
-                             ProfilerFiller profiler) {
-            load(object);
-        }
     }
 
     private WeaponTable() {

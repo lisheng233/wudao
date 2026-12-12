@@ -27,6 +27,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
@@ -51,6 +52,9 @@ public final class MartialSkillService {
     private static final double BASE_ENTITY_REACH = 3.0D;
 
     public static boolean cast(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return false;
+        }
         PlayerWudaoData data = WudaoPlayerService.data(player);
         ResourceLocation skillId = data.getSelectedMartialId();
         if (skillId == null) {
@@ -128,7 +132,7 @@ public final class MartialSkillService {
         data.setMartialCooldown(Math.max(1, cooldown));
         WudaoPlayerService.sync(player);
 
-        double reachBonus = meleeReachBonus(player);
+        double reachBonus = isMelee(skill) ? entityReachBonus(player) : 0.0D;
         boolean hit = switch (skill.effect()) {
             case STRIKE -> strike(player, skill, damage, reachBonus);
             case SWEEP -> sweep(player, skill, damage, reachBonus);
@@ -160,6 +164,9 @@ public final class MartialSkillService {
     }
 
     public static boolean trainAtDummy(ServerPlayer player, double gainMultiplier) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return false;
+        }
         PlayerWudaoData data = WudaoPlayerService.data(player);
         ResourceLocation skillId = data.getSelectedMartialId();
         if (skillId == null) {
@@ -342,7 +349,11 @@ public final class MartialSkillService {
         return !targets.isEmpty();
     }
 
-    private static double meleeReachBonus(ServerPlayer player) {
+    public static boolean isMelee(MartialData skill) {
+        return skill.weapon() != MartialWeaponType.RANGED;
+    }
+
+    public static double entityReachBonus(Player player) {
         return Math.max(0.0D,
                 player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) - BASE_ENTITY_REACH);
     }

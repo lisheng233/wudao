@@ -2,8 +2,11 @@ package com.lisheng.wudao.event;
 
 import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.config.WudaoConfig;
+import com.lisheng.wudao.config.WudaoConfigFiles;
 import com.lisheng.wudao.jinqi.JinQiAbilityService;
+import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
 import com.lisheng.wudao.player.WudaoPlayerService;
+import com.lisheng.wudao.util.AttributeFixSupport;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -11,10 +14,21 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID)
 public final class WudaoEvents {
+    @SubscribeEvent
+    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        if (!AttributeFixSupport.isInstalled()) {
+            WudaoMod.LOGGER.warn("未检测到可选前置 AttributeFix（attributefix），高境界属性可能被原版上限截断；建议在客户端和服务端同时安装。");
+        }
+        for (String issue : WudaoConfigFiles.legacyConfigIssues()) {
+            WudaoMod.LOGGER.warn(issue);
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -26,6 +40,13 @@ public final class WudaoEvents {
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             WudaoPlayerService.clearQiOnDeath(player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onNpcDeath(LivingDeathEvent event) {
+        if (!event.isCanceled() && event.getEntity() instanceof AbstractMartialArtistEntity npc) {
+            npc.clearNameOnDeath();
         }
     }
 

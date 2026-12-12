@@ -8,6 +8,7 @@ import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
 import com.lisheng.wudao.gongfa.GongfaService;
 import com.lisheng.wudao.init.ModComponents;
 import com.lisheng.wudao.martial.MartialData;
+import com.lisheng.wudao.martial.MartialSkillService;
 import com.lisheng.wudao.realm.RealmTable;
 import com.lisheng.wudao.util.WudaoNumbers;
 import net.minecraft.ChatFormatting;
@@ -114,6 +115,10 @@ public class GongfaManualItem extends Item {
                             WudaoNumbers.format(martial.cooldown() / 20.0D),
                             WudaoNumbers.format(martial.range()))
                     .withStyle(ChatFormatting.GRAY));
+            if (MartialSkillService.isMelee(martial)) {
+                tooltip.add(Component.translatable("wudao.manual.martial_range_hint")
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
             tooltip.add(Component.translatable("wudao.manual.martial_tuning",
                             WudaoNumbers.format(martial.knockback()),
                             WudaoNumbers.format(martial.proficiencyPower() * 100.0D),

@@ -6,9 +6,11 @@ import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -21,6 +23,7 @@ public final class JinQiOverlayLayer
     static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(WudaoMod.MOD_ID, "textures/effect/jinqi_overlay.png");
     private static final float OVERLAY_INFLATE = 1.001F;
+    private static final double MAX_RENDER_DISTANCE_SQR = 48.0D * 48.0D;
 
     public JinQiOverlayLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -30,7 +33,12 @@ public final class JinQiOverlayLayer
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (player.isInvisible()) {
+        if (player.isInvisible() || player.isSpectator()) {
+            return;
+        }
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        if (localPlayer != null && localPlayer != player
+                && localPlayer.distanceToSqr(player) > MAX_RENDER_DISTANCE_SQR) {
             return;
         }
         PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
@@ -49,11 +57,17 @@ public final class JinQiOverlayLayer
             poseStack.pushPose();
             poseStack.scale(OVERLAY_INFLATE, OVERLAY_INFLATE, OVERLAY_INFLATE);
             renderPart(model.head, poseStack, consumer, packedLight, color);
+            renderPart(model.hat, poseStack, consumer, packedLight, color);
             renderPart(model.body, poseStack, consumer, packedLight, color);
+            renderPart(model.jacket, poseStack, consumer, packedLight, color);
             renderPart(model.rightArm, poseStack, consumer, packedLight, color);
             renderPart(model.leftArm, poseStack, consumer, packedLight, color);
+            renderPart(model.rightSleeve, poseStack, consumer, packedLight, color);
+            renderPart(model.leftSleeve, poseStack, consumer, packedLight, color);
             renderPart(model.rightLeg, poseStack, consumer, packedLight, color);
             renderPart(model.leftLeg, poseStack, consumer, packedLight, color);
+            renderPart(model.rightPants, poseStack, consumer, packedLight, color);
+            renderPart(model.leftPants, poseStack, consumer, packedLight, color);
             poseStack.popPose();
         }
 

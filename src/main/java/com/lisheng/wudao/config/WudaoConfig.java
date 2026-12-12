@@ -246,7 +246,7 @@ public final class WudaoConfig {
         NPC_MAX_NEARBY = builder
                 .comment("玩家附近允许的 NPC 上限")
                 .defineInRange("maxNearby", 6, 0, 64);
-        NPC_WANDERER_HEALTH_MULTIPLIER = npcMultiplier(builder,
+        NPC_WANDERER_HEALTH_MULTIPLIER = npcHealthMultiplier(builder,
                 "wandererHealthMultiplier", "散修生命倍率");
         NPC_WANDERER_ARMOR_MULTIPLIER = npcMultiplier(builder,
                 "wandererArmorMultiplier", "散修护甲倍率");
@@ -254,7 +254,7 @@ public final class WudaoConfig {
                 "wandererArmorToughnessMultiplier", "散修护甲韧性倍率");
         NPC_WANDERER_ATTACK_MULTIPLIER = npcMultiplier(builder,
                 "wandererAttackMultiplier", "散修攻击倍率");
-        NPC_TRAINER_HEALTH_MULTIPLIER = npcMultiplier(builder,
+        NPC_TRAINER_HEALTH_MULTIPLIER = npcHealthMultiplier(builder,
                 "trainerHealthMultiplier", "武馆教习生命倍率");
         NPC_TRAINER_ARMOR_MULTIPLIER = npcMultiplier(builder,
                 "trainerArmorMultiplier", "武馆教习护甲倍率");
@@ -262,7 +262,7 @@ public final class WudaoConfig {
                 "trainerArmorToughnessMultiplier", "武馆教习护甲韧性倍率");
         NPC_TRAINER_ATTACK_MULTIPLIER = npcMultiplier(builder,
                 "trainerAttackMultiplier", "武馆教习攻击倍率");
-        NPC_BANDIT_HEALTH_MULTIPLIER = npcMultiplier(builder,
+        NPC_BANDIT_HEALTH_MULTIPLIER = npcHealthMultiplier(builder,
                 "banditHealthMultiplier", "山匪生命倍率");
         NPC_BANDIT_ARMOR_MULTIPLIER = npcMultiplier(builder,
                 "banditArmorMultiplier", "山匪护甲倍率");
@@ -448,7 +448,7 @@ public final class WudaoConfig {
                 .defineInRange("jumpStrengthPerPower", 0.15D, 0.0D, 10.0D);
         JINQI_INFUSION_ATTACK_BASE_DAMAGE = builder
                 .comment("附着攻击的基础附伤")
-                .defineInRange("attackBaseDamage", 3.0D, 0.0D, 1000.0D);
+                .defineInRange("attackBaseDamage", 2.0D, 0.0D, 1000.0D);
         JINQI_INFUSION_ATTACK_DAMAGE_PER_POWER = builder
                 .comment("每点劲气强度增加的附伤")
                 .defineInRange("attackDamagePerPower", 20.0D, 0.0D, 10000.0D);
@@ -569,6 +569,12 @@ public final class WudaoConfig {
                                                             String path, String comment) {
         return builder.comment(comment + "（从境界属性表累加值乘算）")
                 .defineInRange(path, 1.5D, 0.1D, 20.0D);
+    }
+
+    private static ModConfigSpec.DoubleValue npcHealthMultiplier(ModConfigSpec.Builder builder,
+                                                                  String path, String comment) {
+        return builder.comment(comment + "（从境界属性表累加值乘算）")
+                .defineInRange(path, 2.0D, 0.1D, 20.0D);
     }
 
     private WudaoConfig() {

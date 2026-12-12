@@ -59,7 +59,10 @@ public record TrainerOfferPayload(int entityId, int favor, List<Offer> offers) i
         }
         List<Offer> offers = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            ResourceLocation id = ResourceLocation.parse(buf.readUtf());
+            ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
+            if (id == null) {
+                throw new IllegalArgumentException("Invalid trainer offer id");
+            }
             int experience = buf.readVarInt();
             int emeralds = buf.readVarInt();
             boolean unlocked = buf.readBoolean();

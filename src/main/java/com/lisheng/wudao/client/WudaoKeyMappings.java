@@ -24,6 +24,8 @@ public final class WudaoKeyMappings {
             new KeyMapping("key.wudao.jinqi_shield", GLFW.GLFW_KEY_G, CATEGORY);
     public static final KeyMapping JINQI_INFUSION =
             new KeyMapping("key.wudao.jinqi_infusion", GLFW.GLFW_KEY_V, CATEGORY);
+    public static final KeyMapping HUD =
+            new KeyMapping("key.wudao.hud", GLFW.GLFW_KEY_H, CATEGORY);
     public static final KeyMapping BLOCK =
             new KeyMapping("key.wudao.block", InputConstants.Type.MOUSE,
                     GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
@@ -36,6 +38,7 @@ public final class WudaoKeyMappings {
         event.register(MARTIAL);
         event.register(JINQI_SHIELD);
         event.register(JINQI_INFUSION);
+        event.register(HUD);
         event.register(BLOCK);
     }
 

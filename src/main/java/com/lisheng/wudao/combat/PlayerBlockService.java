@@ -19,7 +19,14 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 public final class PlayerBlockService {
+    private static volatile List<? extends String> cachedTypeSource = List.of();
+    private static volatile Set<ResourceLocation> cachedTypes = Set.of();
+
     public static void setBlocking(ServerPlayer player, boolean blocking) {
         PlayerWudaoData data = WudaoPlayerService.data(player);
         if (!blocking) {
@@ -140,16 +147,28 @@ public final class PlayerBlockService {
         ResourceLocation type = source.typeHolder().unwrapKey()
                 .map(key -> key.location())
                 .orElse(null);
-        if (type == null) {
-            return false;
+        return type != null && configuredTypes().contains(type);
+    }
+
+    private static Set<ResourceLocation> configuredTypes() {
+        List<? extends String> configured = WudaoConfig.BLOCK_DAMAGE_TYPES.get();
+        if (configured == cachedTypeSource) {
+            return cachedTypes;
         }
-        for (String value : WudaoConfig.BLOCK_DAMAGE_TYPES.get()) {
-            ResourceLocation configured = ResourceLocation.tryParse(value);
-            if (type.equals(configured)) {
-                return true;
+        synchronized (PlayerBlockService.class) {
+            if (configured != cachedTypeSource) {
+                Set<ResourceLocation> parsed = new LinkedHashSet<>();
+                for (String value : configured) {
+                    ResourceLocation id = ResourceLocation.tryParse(value);
+                    if (id != null) {
+                        parsed.add(id);
+                    }
+                }
+                cachedTypes = Set.copyOf(parsed);
+                cachedTypeSource = configured;
             }
+            return cachedTypes;
         }
-        return false;
     }
 
     private PlayerBlockService() {

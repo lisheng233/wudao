@@ -59,15 +59,18 @@ public record MedicineCatalogPayload(List<MedicineRecipe> recipes) implements Cu
         int count = readSize(buf, 256);
         List<MedicineRecipe> recipes = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            ResourceLocation id = ResourceLocation.parse(buf.readUtf());
-            ResourceLocation outputId = ResourceLocation.parse(buf.readUtf());
+            ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
+            ResourceLocation outputId = ResourceLocation.tryParse(buf.readUtf(128));
+            if (id == null || outputId == null) {
+                throw new IllegalArgumentException("Invalid medicine recipe id");
+            }
             Item output = BuiltInRegistries.ITEM.getOptional(outputId)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown medicine output " + outputId));
             int outputCount = buf.readVarInt();
             int ingredientCount = readSize(buf, 8);
             List<MedicineRecipe.Ingredient> ingredients = new ArrayList<>(ingredientCount);
             for (int j = 0; j < ingredientCount; j++) {
-                String herbId = buf.readUtf();
+                String herbId = buf.readUtf(32);
                 HerbSpecies herb = HerbSpecies.byId(herbId);
                 if (herb == null) {
                     throw new IllegalArgumentException("Unknown herb " + herbId);

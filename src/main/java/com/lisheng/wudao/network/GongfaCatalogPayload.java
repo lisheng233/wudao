@@ -100,15 +100,18 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
         int count = readSize(buf, 4096);
         List<GongfaDefinition> definitions = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            ResourceLocation id = ResourceLocation.parse(buf.readUtf());
-            GongfaType type = GongfaType.byId(buf.readUtf());
-            GongfaGrade grade = GongfaGrade.byId(buf.readUtf());
+            ResourceLocation id = ResourceLocation.tryParse(buf.readUtf(128));
+            if (id == null) {
+                throw new IllegalArgumentException("Invalid gongfa id in catalog payload");
+            }
+            GongfaType type = GongfaType.byId(buf.readUtf(32));
+            GongfaGrade grade = GongfaGrade.byId(buf.readUtf(32));
             if (type == null || grade == null) {
                 throw new IllegalArgumentException("Invalid gongfa type or grade in catalog payload");
             }
-            String nameKey = buf.readUtf();
-            String descriptionKey = buf.readUtf();
-            String school = buf.readUtf();
+            String nameKey = buf.readUtf(256);
+            String descriptionKey = buf.readUtf(256);
+            String school = buf.readUtf(64);
             GongfaDefinition.GongfaRequirements requirements =
                     new GongfaDefinition.GongfaRequirements(buf.readVarInt(), buf.readDouble());
             double expRate = buf.readDouble();
@@ -127,7 +130,7 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                 int bonusCount = readSize(buf, 64);
                 Map<String, Double> levelBonuses = new LinkedHashMap<>();
                 for (int k = 0; k < bonusCount; k++) {
-                    levelBonuses.put(buf.readUtf(), buf.readDouble());
+                    levelBonuses.put(buf.readUtf(64), buf.readDouble());
                 }
                 bonuses.add(Map.copyOf(levelBonuses));
             }
@@ -138,16 +141,22 @@ public record GongfaCatalogPayload(List<GongfaDefinition> definitions) implement
                 comprehensionRequirements.add(buf.readDouble());
             }
 
-            ResourceLocation prerequisite = buf.readBoolean() ? ResourceLocation.parse(buf.readUtf()) : null;
+            ResourceLocation prerequisite = null;
+            if (buf.readBoolean()) {
+                prerequisite = ResourceLocation.tryParse(buf.readUtf(128));
+                if (prerequisite == null) {
+                    throw new IllegalArgumentException("Invalid prerequisite in catalog payload");
+                }
+            }
 
             MartialData martial = null;
             if (buf.readBoolean()) {
-                MartialWeaponType weapon = MartialWeaponType.byId(buf.readUtf());
+                MartialWeaponType weapon = MartialWeaponType.byId(buf.readUtf(32));
                 double power = buf.readDouble();
                 double qiCost = buf.readDouble();
                 int cooldown = buf.readVarInt();
                 double range = buf.readDouble();
-                MartialEffect effect = MartialEffect.byId(buf.readUtf());
+                MartialEffect effect = MartialEffect.byId(buf.readUtf(32));
                 if (weapon == null || effect == null) {
                     throw new IllegalArgumentException("Invalid martial weapon or effect in catalog payload");
                 }

@@ -16,11 +16,11 @@ import com.lisheng.wudao.init.ModEntities;
 import com.lisheng.wudao.jinqi.JinQiAbilityService;
 import com.lisheng.wudao.jinqi.JinQiAbilityTable;
 import com.lisheng.wudao.martial.MartialSkillService;
+import com.lisheng.wudao.medicine.MedicineRecipeTable;
 import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
 import com.lisheng.wudao.npc.BossConfig;
 import com.lisheng.wudao.npc.BossEntity;
 import com.lisheng.wudao.npc.NpcType;
-import com.lisheng.wudao.npc.TrainerEntity;
 import com.lisheng.wudao.network.GongfaCatalogPayload;
 import com.lisheng.wudao.network.OpenGuidePayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
@@ -29,6 +29,8 @@ import com.lisheng.wudao.realm.RealmAttributeTable;
 import com.lisheng.wudao.realm.RealmDefinition;
 import com.lisheng.wudao.realm.RealmTable;
 import com.lisheng.wudao.util.WudaoNumbers;
+import com.lisheng.wudao.weapon.ArmorTable;
+import com.lisheng.wudao.weapon.WeaponTable;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -40,6 +42,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -60,6 +63,21 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID)
 public final class WudaoCommand {
+    private static final List<String> LOOT_TABLE_IDS = List.of(
+            "wudao:chests/bandit_camp",
+            "wudao:chests/gongfa",
+            "wudao:chests/shanzhai_large",
+            "wudao:chests/shanzhai_small",
+            "wudao:chests/upgrade_templates",
+            "wudao:chests/wuguan_large",
+            "wudao:chests/wuguan_small",
+            "wudao:chests/xuanming_shrine",
+            "wudao:chests/xuanming_shrine_cache",
+            "wudao:blocks/cold_iron_ore",
+            "wudao:blocks/meteor_iron_ore",
+            "wudao:blocks/xuan_iron_ore",
+            "wudao:blocks/xuanming_coffin");
+
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -578,16 +596,6 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         issues.addAll(GongfaTable.reloadConfig());
         JinQiAbilityTable.invalidate();
 
-        for (ServerLevel level : ctx.getSource().getServer().getAllLevels()) {
-            for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
-                if (entity instanceof TrainerEntity trainer) {
-                    trainer.resetTeachingPool();
-                } else if (entity instanceof BossEntity boss) {
-                    boss.setBossId(boss.getBossId());
-                }
-            }
-        }
-
         int players = 0;
         GongfaCatalogPayload catalog = new GongfaCatalogPayload(GongfaTable.all());
         for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
@@ -619,9 +627,17 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
             if (!definition.school().isBlank() && !GongfaSchoolConfig.contains(definition.school())) {
                 issues.add("功法 " + definition.id() + " 使用了未知流派：" + definition.school());
             }
+            if (!definition.school().isBlank() && !GongfaSchoolConfig.isValidId(definition.school())) {
+                issues.add("功法 " + definition.id() + " 使用了非法流派 ID：" + definition.school());
+            }
         }
         issues.addAll(com.lisheng.wudao.npc.TrainerConfig.issues());
         issues.addAll(BossConfig.issues());
+        issues.addAll(MedicineRecipeTable.validate());
+        issues.addAll(WeaponTable.validate());
+        issues.addAll(ArmorTable.validate());
+        issues.addAll(WudaoConfigFiles.legacyConfigIssues());
+        validateLootTables(ctx, issues);
         for (BossConfig.BossDefinition definition : BossConfig.all()) {
             for (BossConfig.BossSkill skill : definition.skills()) {
                 GongfaDefinition gongfa = GongfaTable.get(skill.id());
@@ -645,6 +661,17 @@ private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
             ctx.getSource().sendFailure(Component.literal(issue));
         }
         return 0;
+    }
+
+    private static void validateLootTables(CommandContext<CommandSourceStack> ctx, List<String> issues) {
+        var registry = ctx.getSource().getServer().reloadableRegistries().get()
+                .registryOrThrow(Registries.LOOT_TABLE);
+        for (String id : LOOT_TABLE_IDS) {
+            ResourceLocation location = ResourceLocation.tryParse(id);
+            if (location == null || !registry.containsKey(location)) {
+                issues.add("战利品表不存在：" + id);
+            }
+        }
     }
 
     private WudaoCommand() {

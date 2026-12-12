@@ -12,6 +12,7 @@ import com.lisheng.wudao.gongfa.GongfaProficiencyConfig;
 import com.lisheng.wudao.gongfa.GongfaType;
 import com.lisheng.wudao.init.ModAttachments;
 import com.lisheng.wudao.martial.MartialData;
+import com.lisheng.wudao.martial.MartialSkillService;
 import com.lisheng.wudao.network.BreakthroughPayload;
 import com.lisheng.wudao.network.GongfaEquipPayload;
 import com.lisheng.wudao.player.PlayerWudaoData;
@@ -60,6 +61,7 @@ public final class WudaoCharacterScreen extends Screen {
     private int scrollOffset;
     private List<LearnedEntry> cachedEntries;
     private int cachedEntryHash;
+    private int cachedEntryTick = Integer.MIN_VALUE;
 
     public WudaoCharacterScreen() {
         super(Component.translatable("wudao.screen.character.title"));
@@ -318,8 +320,18 @@ public final class WudaoCharacterScreen extends Screen {
                     WudaoNumbers.format(martial.qiCost())));
             lines.add(Component.translatable("wudao.tooltip.martial.cooldown",
                     WudaoNumbers.format(martial.cooldown() / 20.0D)));
-            lines.add(Component.translatable("wudao.tooltip.martial.range",
-                    WudaoNumbers.format(martial.range())));
+            Player localPlayer = Minecraft.getInstance().player;
+            double reachBonus = localPlayer != null && MartialSkillService.isMelee(martial)
+                    ? MartialSkillService.entityReachBonus(localPlayer) : 0.0D;
+            if (reachBonus > 1.0E-4D) {
+                lines.add(Component.translatable("wudao.tooltip.martial.range_effective",
+                        WudaoNumbers.format(martial.range() + reachBonus),
+                        WudaoNumbers.format(martial.range()),
+                        WudaoNumbers.format(reachBonus)));
+            } else {
+                lines.add(Component.translatable("wudao.tooltip.martial.range",
+                        WudaoNumbers.format(martial.range())));
+            }
             lines.add(Component.translatable("wudao.tooltip.martial.knockback",
                     WudaoNumbers.format(martial.knockback())));
             double current = martial.power()
@@ -490,12 +502,19 @@ public final class WudaoCharacterScreen extends Screen {
     }
 
     private List<LearnedEntry> entries(PlayerWudaoData data) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        int tick = player == null ? 0 : player.tickCount;
+        if (cachedEntries != null && tick >= cachedEntryTick
+                && tick - cachedEntryTick < 5) {
+            return cachedEntries;
+        }
         int hash = Objects.hash(data.getLearned(), data.getEquippedInternalRaw(),
                 data.getEquippedExternalRaw(), data.getSelectedMartialId());
         if (cachedEntries == null || cachedEntryHash != hash) {
             cachedEntries = collectEntries(data);
             cachedEntryHash = hash;
         }
+        cachedEntryTick = tick;
         return cachedEntries;
     }
 

@@ -192,6 +192,11 @@ public final class WudaoConfigScreen extends Screen {
                 nextX + 23, footerY + 4, INK_SOFT, false);
         graphics.drawString(font, Component.translatable("wudao.config.hint"),
                 panelX + 12, panelY + panelHeight - 37, INK_SOFT, false);
+        if (minecraft != null && minecraft.getConnection() != null
+                && !minecraft.hasSingleplayerServer()) {
+            graphics.drawString(font, Component.translatable("wudao.config.multiplayer_note"),
+                    panelX + 12, panelY + panelHeight - 48, SEAL, false);
+        }
 
         boolean hover = mouseX >= doneX && mouseX < doneX + 50 && mouseY >= footerY && mouseY < footerY + 16;
         drawButton(graphics, doneX, footerY, 50, 16, Component.translatable("gui.done"), true, hover);

@@ -24,6 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID, value = Dist.CLIENT)
@@ -44,6 +45,16 @@ public final class WudaoHudLayer {
     private static HudText cachedText;
     private static UUID cachedPlayer;
     private static int cachedTick = Integer.MIN_VALUE;
+    private static int cachedState;
+    private static boolean hidden;
+
+    public static void toggleHidden() {
+        hidden = !hidden;
+    }
+
+    public static boolean isHidden() {
+        return hidden;
+    }
 
     @SubscribeEvent
     public static void register(RegisterGuiLayersEvent event) {
@@ -54,18 +65,14 @@ public final class WudaoHudLayer {
     private static void render(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.options.hideGui || !WudaoConfig.HUD_ENABLED.get()) {
+        if (player == null || minecraft.options.hideGui || hidden
+                || !WudaoConfig.HUD_ENABLED.get()) {
             return;
         }
 
         PlayerWudaoData data = player.getData(ModAttachments.PLAYER_DATA);
         int stage = RealmTable.clamp(data.getRealmStage());
         RealmIdentity identity = RealmTable.identity(stage);
-
-        double neiliMax = WudaoAttributes.getNeiliMax(player);
-        if (neiliMax <= 0.0D) {
-            neiliMax = RealmAttributeTable.value("neili_max", stage);
-        }
 
         double scale = WudaoConfig.HUD_SCALE.get();
         double opacity = WudaoConfig.HUD_OPACITY.get();
@@ -87,19 +94,24 @@ public final class WudaoHudLayer {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0D);
         graphics.pose().scale((float) scale, (float) scale, 1.0F);
-        renderContent(graphics, minecraft, text, data, neiliMax, opacity);
+        renderContent(graphics, minecraft, text, data, opacity);
         graphics.pose().popPose();
     }
 
     private static HudText text(LocalPlayer player, PlayerWudaoData data, RealmIdentity identity) {
         int tick = player.tickCount;
+        int state = Objects.hash(data.isMeditating(), data.isJinQiShieldActive(),
+                data.isJinQiInfusionActive(), data.getSelectedMartialId(),
+                data.getMartialCooldown() / 20);
         if (cachedText != null
                 && player.getUUID().equals(cachedPlayer)
+                && state == cachedState
                 && tick >= cachedTick
                 && tick - cachedTick < 5) {
             return cachedText;
         }
 
+        double neiliMax = neiliMax(player);
         String realm = identity.displayName().getString();
         String meditating = data.isMeditating()
                 ? Component.translatable("wudao.hud.meditating").getString() : null;
@@ -109,7 +121,7 @@ public final class WudaoHudLayer {
                 ? Component.translatable("wudao.hud.jinqi_infusion").getString() : null;
         String neili = Component.translatable("wudao.hud.neili",
                 WudaoNumbers.format(data.getNeili()),
-                WudaoNumbers.format(neiliMax(player))).getString();
+                WudaoNumbers.format(neiliMax)).getString();
         String cultivation = Component.translatable("wudao.hud.cultivation",
                 WudaoNumbers.format(data.getCultivation()),
                 WudaoNumbers.format(data.getCultivationRequired())).getString();
@@ -130,9 +142,10 @@ public final class WudaoHudLayer {
         }
 
         cachedText = new HudText(identity, realm, meditating, shield, infusion,
-                neili, cultivation, martial);
+                neili, cultivation, martial, neiliMax);
         cachedPlayer = player.getUUID();
         cachedTick = tick;
+        cachedState = state;
         return cachedText;
     }
 
@@ -143,7 +156,7 @@ public final class WudaoHudLayer {
     }
 
     private static void renderContent(GuiGraphics graphics, Minecraft minecraft, HudText text,
-                                      PlayerWudaoData data, double neiliMax, double opacity) {
+                                      PlayerWudaoData data, double opacity) {
         int x = 0;
         int y = 0;
         RealmIdentity identity = text.identity();
@@ -167,7 +180,7 @@ public final class WudaoHudLayer {
 
         y += LINE_HEIGHT;
         drawBar(graphics, minecraft.font, x, y, text.neili(),
-                data.getNeili(), neiliMax, alpha(NEILI_COLOR, opacity), opacity);
+                data.getNeili(), text.neiliMax(), alpha(NEILI_COLOR, opacity), opacity);
 
         y += LINE_HEIGHT;
         drawBar(graphics, minecraft.font, x, y, text.cultivation(),
@@ -180,7 +193,8 @@ public final class WudaoHudLayer {
     }
 
     private record HudText(RealmIdentity identity, String realm, String meditating, String shield,
-                           String infusion, String neili, String cultivation, String martial) {
+                           String infusion, String neili, String cultivation, String martial,
+                           double neiliMax) {
     }
 
     private static void drawBar(GuiGraphics graphics, Font font, int x, int y, String text,

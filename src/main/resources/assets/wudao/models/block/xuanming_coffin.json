@@ -1,43 +1,44 @@
 {
   "textures": {
-    "particle": "wudao:block/xuanming_coffin",
-    "coffin": "wudao:block/xuanming_coffin"
+    "particle": "wudao:block/xuanming_coffin_side",
+    "top": "wudao:block/xuanming_coffin_top",
+    "side": "wudao:block/xuanming_coffin_side",
+    "end": "wudao:block/xuanming_coffin_end",
+    "bottom": "wudao:block/xuanming_coffin_bottom"
   },
   "elements": [
     {
       "from": [2, 0, 0],
       "to": [14, 9, 32],
       "faces": {
-        "north": {"texture": "#coffin"},
-        "south": {"texture": "#coffin"},
-        "west": {"texture": "#coffin"},
-        "east": {"texture": "#coffin"},
-        "up": {"texture": "#coffin"},
-        "down": {"texture": "#coffin"}
+        "north": {"uv": [2, 0, 14, 9], "texture": "#end"},
+        "south": {"uv": [2, 0, 14, 9], "texture": "#end"},
+        "east": {"uv": [0, 0, 16, 9], "texture": "#side"},
+        "west": {"uv": [0, 0, 16, 9], "texture": "#side"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#bottom"}
       }
     },
     {
       "from": [1, 9, 0],
       "to": [15, 12, 32],
       "faces": {
-        "north": {"texture": "#coffin"},
-        "south": {"texture": "#coffin"},
-        "west": {"texture": "#coffin"},
-        "east": {"texture": "#coffin"},
-        "up": {"texture": "#coffin"},
-        "down": {"texture": "#coffin"}
+        "north": {"uv": [1, 9, 15, 12], "texture": "#end"},
+        "south": {"uv": [1, 9, 15, 12], "texture": "#end"},
+        "east": {"uv": [0, 9, 16, 12], "texture": "#side"},
+        "west": {"uv": [0, 9, 16, 12], "texture": "#side"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+        "down": {"uv": [0, 13, 16, 16], "texture": "#side"}
       }
     },
     {
       "from": [3, 12, 4],
       "to": [13, 13, 28],
       "faces": {
-        "north": {"texture": "#coffin"},
-        "south": {"texture": "#coffin"},
-        "west": {"texture": "#coffin"},
-        "east": {"texture": "#coffin"},
-        "up": {"texture": "#coffin"},
-        "down": {"texture": "#coffin"}
+        "north": {"uv": [3, 12, 13, 13], "texture": "#end"},
+        "south": {"uv": [3, 12, 13, 13], "texture": "#end"},
+        "east": {"uv": [2, 12, 14, 13], "texture": "#side"},
+        "west": {"uv": [2, 12, 14, 13], "texture": "#side"},
+        "up": {"uv": [3, 2, 13, 14], "texture": "#top"}
       }
     }
   ]

@@ -36,6 +36,7 @@ public class BossEntity extends AbstractMartialArtistEntity {
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private final Map<ResourceLocation, Integer> skillCooldowns = new HashMap<>();
     private String bossId = "";
+    private int configRevision = BossConfig.revision();
     private int globalCooldown;
     private int regenTicks;
 
@@ -92,6 +93,7 @@ public class BossEntity extends AbstractMartialArtistEntity {
             definition = BossConfig.defaultBoss();
         }
         this.bossId = definition.id();
+        this.configRevision = BossConfig.revision();
         setRealm(definition.realmStage());
     }
 
@@ -186,6 +188,10 @@ public class BossEntity extends AbstractMartialArtistEntity {
         if (level().isClientSide) {
             return;
         }
+        if (configRevision != BossConfig.revision()) {
+            configRevision = BossConfig.revision();
+            setBossId(bossId);
+        }
         if (globalCooldown > 0) {
             globalCooldown--;
         }
@@ -241,6 +247,7 @@ public class BossEntity extends AbstractMartialArtistEntity {
             bossId = BossConfig.defaultBoss().id();
         }
         super.readAdditionalSaveData(tag);
+        configRevision = BossConfig.revision();
         bossEvent.setName(getDisplayName());
         updateBossBar();
     }

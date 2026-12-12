@@ -20,12 +20,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class GongfaService {
     private static final double EPSILON = 1.0E-6D;
+    private static final Set<String> APPLIED_SCHOOLS = ConcurrentHashMap.newKeySet();
 
     public enum ManualUseResult {
         NONE,
@@ -186,6 +188,17 @@ public final class GongfaService {
         if (!data.getLearned().containsKey(id)) {
             message(player, "wudao.message.gongfa.not_learned", gongfaName(id));
             return false;
+        }
+
+        for (Map.Entry<ResourceLocation, GongfaProgress> entry : data.getLearned().entrySet()) {
+            if (entry.getKey().equals(id)) {
+                continue;
+            }
+            GongfaDefinition dependent = GongfaTable.get(entry.getKey());
+            if (dependent != null && id.equals(dependent.prerequisite())) {
+                message(player, "wudao.message.gongfa.prerequisite_in_use", name(dependent));
+                return false;
+            }
         }
 
         data.getLearned().remove(id);
@@ -417,8 +430,6 @@ public final class GongfaService {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(GongfaBonuses.modifierId("passive", key));
-                instance.removeModifier(GongfaBonuses.modifierId("internal", key));
-                instance.removeModifier(GongfaBonuses.modifierId("external", key));
             }
         }
     }
@@ -443,20 +454,15 @@ public final class GongfaService {
     }
 
     private static void clearSchoolModifiers(ServerPlayer player) {
-        for (String key : GongfaBonuses.keys()) {
-            Holder<Attribute> attribute = GongfaBonuses.attribute(key);
-            if (attribute == null) {
-                continue;
-            }
-            AttributeInstance instance = player.getAttribute(attribute);
-            if (instance == null) {
-                continue;
-            }
-            for (AttributeModifier modifier : new ArrayList<>(instance.getModifiers())) {
-                ResourceLocation id = modifier.id();
-                if (id.getNamespace().equals(WudaoMod.MOD_ID)
-                        && id.getPath().startsWith("gongfa_school_")) {
-                    instance.removeModifier(id);
+        for (String school : APPLIED_SCHOOLS) {
+            for (String key : GongfaBonuses.keys()) {
+                Holder<Attribute> attribute = GongfaBonuses.attribute(key);
+                if (attribute == null) {
+                    continue;
+                }
+                AttributeInstance instance = player.getAttribute(attribute);
+                if (instance != null) {
+                    instance.removeModifier(GongfaBonuses.modifierId("school_" + school, key));
                 }
             }
         }
@@ -480,6 +486,10 @@ public final class GongfaService {
                 continue;
             }
             String school = entry.getKey();
+            if (!GongfaSchoolConfig.isValidId(school)) {
+                continue;
+            }
+            APPLIED_SCHOOLS.add(school);
             for (Map.Entry<String, Double> bonus : GongfaSchoolConfig
                     .bonus(school, count).entrySet()) {
                 Holder<Attribute> attribute = GongfaBonuses.attribute(bonus.getKey());

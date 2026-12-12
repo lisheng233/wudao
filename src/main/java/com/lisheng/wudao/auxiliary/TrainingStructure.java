@@ -2,6 +2,7 @@ package com.lisheng.wudao.auxiliary;
 
 import com.lisheng.wudao.config.WudaoConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -81,31 +82,51 @@ public final class TrainingStructure {
     }
 
     public static boolean isComplete(Level level, BlockPos center, Variant variant) {
+        return completeAxis(level, center, variant) != null;
+    }
+
+    public static Direction.Axis completeAxis(Level level, BlockPos center, Variant variant) {
+        if (isCompleteAlong(level, center, variant, 1, 0)) {
+            return Direction.Axis.X;
+        }
+        if (isCompleteAlong(level, center, variant, 0, 1)) {
+            return Direction.Axis.Z;
+        }
+        return null;
+    }
+
+    private static boolean isCompleteAlong(Level level, BlockPos center, Variant variant,
+                                           int dx, int dz) {
         if (!level.isEmptyBlock(center) || !level.isEmptyBlock(center.above())) {
             return false;
         }
         BlockPos top = center.above(2);
-        return variant.matches(level.getBlockState(center.west()))
-                && variant.matches(level.getBlockState(center.east()))
-                && variant.matches(level.getBlockState(center.above().west()))
-                && variant.matches(level.getBlockState(center.above().east()))
+        BlockPos sideA = center.offset(dx, 0, dz);
+        BlockPos sideB = center.offset(-dx, 0, -dz);
+        return variant.matches(level.getBlockState(sideA))
+                && variant.matches(level.getBlockState(sideB))
+                && variant.matches(level.getBlockState(sideA.above()))
+                && variant.matches(level.getBlockState(sideB.above()))
                 && variant.matches(level.getBlockState(top))
-                && variant.matches(level.getBlockState(top.west()))
-                && variant.matches(level.getBlockState(top.east()));
+                && variant.matches(level.getBlockState(top.offset(dx, 0, dz)))
+                && variant.matches(level.getBlockState(top.offset(-dx, 0, -dz)));
     }
 
-    public static void trySpawn(ServerLevel level, BlockPos changedPos) {
-        for (BlockPos center : BlockPos.betweenClosed(changedPos.offset(-2, -2, -2), changedPos.offset(2, 2, 2))) {
+    public static boolean trySpawn(ServerLevel level, BlockPos changedPos) {
+        BlockState changedState = level.getBlockState(changedPos);
+        for (BlockPos center : BlockPos.betweenClosed(changedPos.offset(-2, -2, -2),
+                changedPos.offset(2, 2, 2))) {
             BlockPos immutable = center.immutable();
             for (Variant variant : Variant.values()) {
-                if (variant.matches(level.getBlockState(changedPos))
-                        && isComplete(level, immutable, variant)
+                Direction.Axis axis = completeAxis(level, immutable, variant);
+                if (variant.matches(changedState) && axis != null
                         && !hasTrainingEntity(level, immutable)) {
-                    spawn(level, immutable, variant);
-                    return;
+                    spawn(level, immutable, variant, axis);
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     private static boolean hasTrainingEntity(ServerLevel level, BlockPos center) {
@@ -114,13 +135,15 @@ public final class TrainingStructure {
                 entity -> center.equals(entity.getAnchor())).isEmpty();
     }
 
-    private static void spawn(ServerLevel level, BlockPos center, Variant variant) {
+    private static void spawn(ServerLevel level, BlockPos center, Variant variant,
+                              Direction.Axis axis) {
         TrainingDummyEntity entity = new TrainingDummyEntity(
                 com.lisheng.wudao.init.ModEntities.TRAINING_DUMMY.get(), level);
         entity.setVariant(variant);
         entity.setAnchor(center);
         entity.resetDurability();
-        entity.moveTo(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, 0.0F, 0.0F);
+        float yaw = axis == Direction.Axis.Z ? 90.0F : 0.0F;
+        entity.moveTo(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, yaw, 0.0F);
         entity.setCustomName(net.minecraft.network.chat.Component.translatable(
                 "entity.wudao.training_dummy." + variant.id()));
         level.addFreshEntity(entity);

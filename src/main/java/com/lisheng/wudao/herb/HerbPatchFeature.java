@@ -12,7 +12,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class HerbPatchFeature extends Feature<NoneFeatureConfiguration> {
-    private static final float[] AGE_CHANCES = {0.40F, 0.70F, 0.88F, 0.97F, 1.0F};
+    private static final float[] AGE_CHANCES = {0.30F, 0.55F, 0.75F, 0.92F, 1.0F};
 
     private static final SpeciesPool SNOW = new SpeciesPool(
             new HerbSpecies[]{HerbSpecies.XUELIAN, HerbSpecies.XUESHEN}, new int[]{9, 1});
@@ -47,7 +47,7 @@ public class HerbPatchFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         HerbSpecies species = pickSpecies(random, pool);
-        int count = 2 + random.nextInt(3);
+        int count = 1 + random.nextInt(2);
         boolean placed = false;
 
         for (int i = 0; i < count; i++) {

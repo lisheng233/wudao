@@ -1,5 +1,7 @@
 package com.lisheng.wudao.npc;
 
+import com.lisheng.wudao.attribute.ModAttributes;
+import com.lisheng.wudao.attribute.WudaoAttributes;
 import com.lisheng.wudao.config.WudaoConfig;
 import com.lisheng.wudao.gongfa.GongfaIds;
 import com.lisheng.wudao.gongfa.GongfaTable;
@@ -44,6 +46,9 @@ import java.util.List;
 public abstract class AbstractMartialArtistEntity extends PathfinderMob {
     private static final String TAG_REALM = "WudaoNpcRealm";
     private static final String TAG_NAME = "WudaoNpcName";
+    private static final String TAG_NEILI = "WudaoNpcNeili";
+    private static final String TAG_QI_SHIELD = "WudaoNpcQiShield";
+    private static final double QI_SHIELD_REACTIVATE_RATIO = 0.2D;
 
     private static final String[] SURNAMES = {
             "李", "王", "赵", "陈", "刘", "杨", "黄", "周", "吴", "徐", "孙", "胡", "郭", "何", "高", "林"
@@ -57,6 +62,8 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
     private int realmStage;
     private String npcName = "";
     private boolean initialized;
+    private double neili;
+    private boolean qiShieldActive = true;
 
     protected AbstractMartialArtistEntity(EntityType<? extends AbstractMartialArtistEntity> type,
                                           Level level, NpcType npcType) {
@@ -78,7 +85,10 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.0D)
                 .add(Attributes.STEP_HEIGHT, 0.6D)
                 .add(Attributes.OXYGEN_BONUS, 0.0D)
-                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.0D);
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.0D)
+                .add(ModAttributes.NEILI_MAX, 100.0D)
+                .add(ModAttributes.NEILI_REGEN, 1.0D)
+                .add(ModAttributes.NEILI_POWER, 1.0D);
     }
 
     @Override
@@ -101,12 +111,62 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         return npcName;
     }
 
+    public double npcNeiliMax() {
+        double max = WudaoAttributes.getNeiliMax(this);
+        if (max <= 0.0D) {
+            max = RealmAttributeTable.value("neili_max", realmStage);
+        }
+        return Math.max(1.0D, max);
+    }
+
+    public double getNpcNeili() {
+        return neili;
+    }
+
+    public void setNpcNeili(double amount) {
+        this.neili = Math.max(0.0D, Math.min(npcNeiliMax(), amount));
+    }
+
+    public boolean isNpcShieldActive() {
+        return qiShieldActive;
+    }
+
+    public void setNpcShieldActive(boolean active) {
+        this.qiShieldActive = active;
+    }
+
+    public void clearNameOnDeath() {
+        if (hasCustomName()) {
+            setCustomName(null);
+            setCustomNameVisible(false);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide || !isAlive()) {
+            return;
+        }
+        double max = npcNeiliMax();
+        if (neili < max) {
+            neili = Math.min(max, neili + WudaoAttributes.getNeiliRegen(this) / 20.0D);
+        } else if (neili > max) {
+            neili = max;
+        }
+        if (!qiShieldActive && neili >= max * QI_SHIELD_REACTIVATE_RATIO) {
+            qiShieldActive = true;
+        }
+    }
+
     public void setRealm(int stage) {
         this.realmStage = RealmTable.clamp(stage);
         this.initialized = true;
 
         RealmAttributeTable.applyToNpc(this, realmStage, attributeMultipliers());
         setHealth(getMaxHealth());
+        this.neili = npcNeiliMax();
+        this.qiShieldActive = true;
 
         if (npcName.isEmpty()) {
             npcName = generateName();
@@ -198,6 +258,8 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         tag.putInt(TAG_REALM, realmStage);
         tag.putString(TAG_NAME, npcName);
+        tag.putDouble(TAG_NEILI, neili);
+        tag.putBoolean(TAG_QI_SHIELD, qiShieldActive);
     }
 
     @Override
@@ -210,6 +272,12 @@ public abstract class AbstractMartialArtistEntity extends PathfinderMob {
             setRealm(tag.getInt(TAG_REALM));
         } else if (!initialized) {
             setRealm(defaultRealm());
+        }
+        if (tag.contains(TAG_NEILI)) {
+            neili = Math.max(0.0D, Math.min(npcNeiliMax(), tag.getDouble(TAG_NEILI)));
+        }
+        if (tag.contains(TAG_QI_SHIELD)) {
+            qiShieldActive = tag.getBoolean(TAG_QI_SHIELD);
         }
     }
 

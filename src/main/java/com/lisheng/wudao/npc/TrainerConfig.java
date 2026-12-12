@@ -26,11 +26,17 @@ public final class TrainerConfig {
     private static final int DEFAULT_HERO_BONUS = 15;
     private static final Map<GongfaGrade, Integer> DEFAULT_GRADE_FAVOR = defaultsGradeFavor();
     private static final List<Gift> DEFAULT_GIFTS = List.of(
-            new Gift(Items.GOLD_INGOT, 3),
-            new Gift(Items.EMERALD, 5),
-            new Gift(Items.DIAMOND, 10),
-            new Gift(Items.GOLD_BLOCK, 20),
-            new Gift(Items.DIAMOND_BLOCK, 60));
+            new Gift(Items.GOLD_INGOT, 1),
+            new Gift(Items.NETHERITE_INGOT, 6),
+            new Gift(Items.EMERALD, 2),
+            new Gift(Items.DIAMOND, 2),
+            new Gift(Items.GOLD_BLOCK, 6),
+            new Gift(Items.DIAMOND_BLOCK, 16),
+            new Gift(Items.EMERALD_BLOCK, 16),
+            new Gift(Items.NETHERITE_BLOCK, 48),
+            new Gift(Items.HEART_OF_THE_SEA, 20),
+            new Gift(Items.CONDUIT, 24),
+            new Gift(Items.NETHER_STAR, 20));
     private static final List<TeachingQuota> DEFAULT_TEACHING_QUOTAS = List.of(
             quota(0, 3, 1, 0, 0, 0, 0),
             quota(6, 3, 2, 1, 0, 0, 0),
@@ -58,6 +64,11 @@ public final class TrainerConfig {
     private static volatile List<Gift> gifts = DEFAULT_GIFTS;
     private static volatile List<TeachingQuota> teachingQuotas = DEFAULT_TEACHING_QUOTAS;
     private static volatile List<String> issues = List.of();
+    private static volatile int revision;
+
+    public static int revision() {
+        return revision;
+    }
 
     public static int initialFavor() {
         return initialFavor;
@@ -191,6 +202,7 @@ public final class TrainerConfig {
         gifts = DEFAULT_GIFTS;
         teachingQuotas = DEFAULT_TEACHING_QUOTAS;
         issues = List.of();
+        revision++;
     }
 
     public static List<String> load(JsonElement element) {
@@ -288,6 +300,7 @@ public final class TrainerConfig {
         teachingQuotas = List.copyOf(loadedQuotas);
 
         issues = List.copyOf(problems);
+        revision++;
         for (String issue : issues) {
             WudaoMod.LOGGER.warn("教习配置：{}", issue);
         }
@@ -325,8 +338,8 @@ public final class TrainerConfig {
         map.put(GongfaGrade.THIRD, 5);
         map.put(GongfaGrade.SECOND, 15);
         map.put(GongfaGrade.FIRST, 30);
-        map.put(GongfaGrade.TOP, 50);
-        map.put(GongfaGrade.DIVINE, 70);
+        map.put(GongfaGrade.TOP, 60);
+        map.put(GongfaGrade.DIVINE, 80);
         return Collections.unmodifiableMap(map);
     }
 

@@ -184,6 +184,30 @@ public final class WudaoConfigFiles {
         }
     }
 
+    public static List<String> legacyConfigIssues() {
+        List<String> issues = new ArrayList<>();
+        try {
+            if (Files.exists(COMMON_CONFIG)) {
+                String text = Files.readString(COMMON_CONFIG, StandardCharsets.UTF_8);
+                if (text.contains("powerExponent")) {
+                    issues.add("wudao-common.toml 仍包含旧键 powerExponent；该键已改名为 jinqi.powerFactor，当前版本不会读取旧值。");
+                }
+                if (text.matches("(?s).*damageMultiplier\\s*=\\s*1\\.0.*")) {
+                    issues.add("wudao-common.toml 的 block.damageMultiplier 仍为旧默认值 1.0；新默认值为 0.8，请手动确认。");
+                }
+            }
+            if (Files.exists(REALM_ATTRIBUTES)) {
+                String text = Files.readString(REALM_ATTRIBUTES, StandardCharsets.UTF_8);
+                if (!text.contains("\"jump_strength\"")) {
+                    issues.add("realm_attributes.json 缺少 jump_strength；旧表不会自动迁移到新的跳跃梯度，请手动合并。");
+                }
+            }
+        } catch (Exception exception) {
+            WudaoMod.LOGGER.warn("检查旧版配置失败", exception);
+        }
+        return issues;
+    }
+
     private static void copyDefault(String resource, Path target) throws Exception {
         try (InputStream input = WudaoConfigFiles.class.getResourceAsStream(resource)) {
             if (input == null) {

@@ -22,6 +22,8 @@ import java.util.List;
 
 @EventBusSubscriber(modid = WudaoMod.MOD_ID)
 public final class NpcSpawner {
+    private static final double SCAN_RADIUS = 48.0D;
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -40,8 +42,8 @@ public final class NpcSpawner {
 
         ServerLevel level = player.serverLevel();
         List<AbstractMartialArtistEntity> nearby = level.getEntitiesOfClass(
-                AbstractMartialArtistEntity.class, player.getBoundingBox().inflate(64.0D),
-                npc -> true);
+                AbstractMartialArtistEntity.class, player.getBoundingBox().inflate(SCAN_RADIUS),
+                AbstractMartialArtistEntity::isAlive);
         if (nearby.size() >= WudaoConfig.NPC_MAX_NEARBY.get()) {
             return;
         }
@@ -67,7 +69,7 @@ public final class NpcSpawner {
     }
 
     private static boolean hasNearbyVillage(ServerLevel level, ServerPlayer player) {
-        return !level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(64.0D),
+        return !level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCAN_RADIUS),
                 villager -> villager.isAlive() && !villager.isBaby()).isEmpty();
     }
 

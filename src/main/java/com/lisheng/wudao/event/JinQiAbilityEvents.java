@@ -25,6 +25,7 @@ public final class JinQiAbilityEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDamageAfterArmor(LivingDamageEvent.Pre event) {
         JinQiAbilityService.applyShield(event);
+        JinQiAbilityService.applyNpcShield(event);
     }
 
     @SubscribeEvent

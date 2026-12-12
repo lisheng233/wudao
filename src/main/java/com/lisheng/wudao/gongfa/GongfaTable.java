@@ -60,17 +60,6 @@ public final class GongfaTable {
         return configIssues;
     }
 
-    public static List<ResourceLocation> teachable(int realmStage) {
-        List<ResourceLocation> ids = new ArrayList<>();
-        int clamped = RealmTable.clamp(realmStage);
-        for (GongfaDefinition definition : definitions.values()) {
-            if (definition.requirements().realm() <= clamped) {
-                ids.add(definition.id());
-            }
-        }
-        return List.copyOf(ids);
-    }
-
     public static @Nullable ResourceLocation randomWeighted(RandomSource random) {
         return randomWeighted(random, all());
     }

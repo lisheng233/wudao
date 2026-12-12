@@ -56,7 +56,9 @@ public class HerbItem extends Item {
         }
         if (!level.isClientSide) {
             level.setBlock(pos, state, 3);
-            context.getItemInHand().shrink(1);
+            if (player == null || !player.isCreative()) {
+                context.getItemInHand().shrink(1);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

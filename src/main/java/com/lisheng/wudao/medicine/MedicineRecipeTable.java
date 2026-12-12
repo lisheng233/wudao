@@ -52,6 +52,39 @@ public final class MedicineRecipeTable {
         return List.copyOf(recipes.values());
     }
 
+    public static List<String> validate() {
+        List<String> issues = new ArrayList<>();
+        if (recipes.isEmpty()) {
+            issues.add("未加载任何丹方");
+        }
+        for (MedicineRecipe recipe : recipes.values()) {
+            String label = "丹方 " + recipe.id();
+            if (recipe.output() == null || recipe.output() == net.minecraft.world.item.Items.AIR) {
+                issues.add(label + " 的输出物品无效");
+            }
+            if (recipe.ingredients().isEmpty() || recipe.ingredients().size() > 4) {
+                issues.add(label + " 的药材数量必须在 1~4");
+            }
+            for (MedicineRecipe.Ingredient ingredient : recipe.ingredients()) {
+                if (ingredient.minYears() > ingredient.herb().maxYears()) {
+                    issues.add(label + " 的 " + ingredient.herb().id()
+                            + " 要求 " + ingredient.minYears() + " 年，超过该药材上限 "
+                            + ingredient.herb().maxYears());
+                }
+            }
+            if (recipe.time() <= 0) {
+                issues.add(label + " 的炼制时间必须大于 0");
+            }
+            if (recipe.failureChance() < 0.0D || recipe.failureChance() > 1.0D) {
+                issues.add(label + " 的失败率必须在 0~1");
+            }
+            if (recipe.qualityThresholds().size() != 3) {
+                issues.add(label + " 的品质阈值必须为 3 段");
+            }
+        }
+        return issues;
+    }
+
     public static Match match(ItemStack[] herbs) {
         int count = 0;
         for (ItemStack stack : herbs) {

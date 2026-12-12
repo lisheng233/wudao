@@ -26,6 +26,21 @@ public final class GongfaSchoolConfig {
         return schools.containsKey(school);
     }
 
+    public static boolean isValidId(String id) {
+        if (id == null || id.isEmpty() || id.length() > 64) {
+            return false;
+        }
+        for (int i = 0; i < id.length(); i++) {
+            char c = id.charAt(i);
+            if (c != '_' && c != '-' && c != '.'
+                    && !(c >= 'a' && c <= 'z')
+                    && !(c >= '0' && c <= '9')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static List<String> ids() {
         return List.copyOf(schools.keySet());
     }
@@ -64,6 +79,10 @@ public final class GongfaSchoolConfig {
             String id = getString(object, "id", "");
             if (id.isBlank()) {
                 problems.add("schools 含空 id");
+                continue;
+            }
+            if (!isValidId(id)) {
+                problems.add("schools 含非法 id：" + id);
                 continue;
             }
             String nameKey = getString(object, "name_key", "wudao.school." + id);

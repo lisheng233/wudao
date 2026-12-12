@@ -4,6 +4,7 @@ import com.lisheng.wudao.WudaoMod;
 import com.lisheng.wudao.attribute.WudaoAttributes;
 import com.lisheng.wudao.config.WudaoConfig;
 import com.lisheng.wudao.init.ModAttachments;
+import com.lisheng.wudao.npc.AbstractMartialArtistEntity;
 import com.lisheng.wudao.player.PlayerWudaoData;
 import com.lisheng.wudao.player.WudaoPlayerService;
 import com.lisheng.wudao.realm.RealmTable;
@@ -112,6 +113,11 @@ public final class JinQiAbilityService {
     }
 
     public static void tick(ServerPlayer player, PlayerWudaoData data) {
+        if (data.isJinQiShieldActive() && data.getNeili() <= EPSILON) {
+            data.setJinQiShieldActive(false);
+            player.displayClientMessage(Component.translatable("wudao.message.jinqi.shield.depleted"), true);
+            sync(player);
+        }
         updateShieldModifiers(player, data);
         tickInnate(player, data);
         tickSustenance(player, data);
@@ -250,6 +256,44 @@ public final class JinQiAbilityService {
                 SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.55F, 1.45F);
     }
 
+    public static void applyNpcShield(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof AbstractMartialArtistEntity npc)
+                || npc.level().isClientSide) {
+            return;
+        }
+        JinQiAbilityTable.Shield shield = JinQiAbilityTable.settings().shield();
+        if (npc.getRealmStage() < shield.unlockStage()
+                || !npc.isNpcShieldActive()
+                || JinQiAbilityTable.isExcluded(event.getSource())) {
+            return;
+        }
+
+        float damage = event.getNewDamage();
+        if (damage <= 0.0F) {
+            return;
+        }
+
+        double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(npc));
+        double maxAbsorb = Math.max(0.0D, shield.baseAbsorption()
+                + powerCurve(power) * shield.absorptionPerPower());
+        double qiPerDamage = Math.max(0.001D, shield.qiCostPerDamage() / power);
+        double available = npc.getNpcNeili() / qiPerDamage;
+        double absorbed = Math.min(damage, Math.min(maxAbsorb, available));
+        if (absorbed <= 0.01D) {
+            if (npc.getNpcNeili() <= EPSILON) {
+                npc.setNpcShieldActive(false);
+            }
+            return;
+        }
+
+        double cost = absorbed * qiPerDamage;
+        npc.setNpcNeili(npc.getNpcNeili() - cost);
+        event.setNewDamage(Math.max(0.0F, damage - (float) absorbed));
+        if (npc.getNpcNeili() <= EPSILON) {
+            npc.setNpcShieldActive(false);
+        }
+    }
+
     public static void applyInfusionAttack(LivingDamageEvent.Pre event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)
                 || !(event.getEntity() instanceof LivingEntity target)
@@ -364,16 +408,19 @@ public final class JinQiAbilityService {
         boolean active = data.isJinQiShieldActive()
                 && data.getRealmStage() >= shield.unlockStage()
                 && data.getNeili() > EPSILON;
+        if (!active) {
+            setModifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MODIFIER, 0.0D);
+            setModifier(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, EXPLOSION_KNOCKBACK_MODIFIER, 0.0D);
+            return;
+        }
+
         double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
         double ratio = shieldRatio(shield, power);
 
         setModifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MODIFIER,
-                active ? ratio * shield.knockbackResistanceAtFull() : 0.0D);
+                ratio * shield.knockbackResistanceAtFull());
         setModifier(player, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, EXPLOSION_KNOCKBACK_MODIFIER,
-                active ? ratio * shield.explosionKnockbackResistanceAtFull() : 0.0D);
-        if (!active) {
-            return;
-        }
+                ratio * shield.explosionKnockbackResistanceAtFull());
 
         double span = shield.maxFireTicks() - shield.fireTicksAtFull();
         double cap = shield.maxFireTicks() - span * ratio;
@@ -433,13 +480,20 @@ public final class JinQiAbilityService {
         JinQiAbilityTable.Infusion infusion = JinQiAbilityTable.settings().infusion();
         boolean active = data.isJinQiInfusionActive()
                 && data.getRealmStage() >= infusion.unlockStage();
+        if (!active) {
+            setModifier(player, Attributes.JUMP_STRENGTH, JUMP_MODIFIER, 0.0D);
+            setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_REACH_MODIFIER, 0.0D);
+            setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH_MODIFIER, 0.0D);
+            return;
+        }
+
         double power = Math.max(0.1D, WudaoAttributes.getNeiliPower(player));
         double above = Math.max(0.0D, power - 1.0D);
 
-        double jump = active ? above * infusion.jumpStrengthPerPower() : 0.0D;
+        double jump = above * infusion.jumpStrengthPerPower();
         setModifier(player, Attributes.JUMP_STRENGTH, JUMP_MODIFIER, jump);
 
-        boolean reach = active && data.getRealmStage() >= infusion.reachUnlockStage();
+        boolean reach = data.getRealmStage() >= infusion.reachUnlockStage();
         double blockReach = reach
                 ? infusion.blockReachBase() + above * infusion.blockReachPerPower()
                 : 0.0D;

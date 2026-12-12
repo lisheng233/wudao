@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class GongfaProficiencyConfig {
-    private static final double DEFAULT_MANUAL_STUDY_BASE = 20.0D;
+    private static final double DEFAULT_MANUAL_STUDY_BASE = 10.0D;
     private static final List<Double> FALLBACK = List.of(0.0D, 100.0D, 500.0D, 2000.0D);
     private static final List<Double> DEFAULT_BREAKTHROUGH_GRADE =
             List.of(0.0D, 0.02D, 0.04D, 0.07D, 0.10D, 0.14D);

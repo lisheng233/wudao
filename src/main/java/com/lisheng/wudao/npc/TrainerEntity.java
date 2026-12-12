@@ -53,6 +53,7 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
 
     private final Map<UUID, Integer> favors = new HashMap<>();
     private final List<ResourceLocation> teachingPool = new ArrayList<>();
+    private int teachingRevision = -1;
 
     public TrainerEntity(EntityType<? extends TrainerEntity> type, Level level) {
         super(type, level, NpcType.TRAINER);
@@ -179,8 +180,13 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
     }
 
     private void ensureTeachingPool() {
-        if (!teachingPool.isEmpty()) {
+        int revision = TrainerConfig.revision();
+        if (!teachingPool.isEmpty() && teachingRevision == revision) {
             return;
+        }
+        if (teachingRevision != revision) {
+            teachingPool.clear();
+            teachingRevision = revision;
         }
         RandomSource random = RandomSource.create(
                 getUUID().getMostSignificantBits() ^ getUUID().getLeastSignificantBits()
@@ -206,6 +212,7 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
 
     public void resetTeachingPool() {
         teachingPool.clear();
+        teachingRevision = -1;
     }
 
     public boolean teach(ServerPlayer player, ResourceLocation id) {
@@ -434,5 +441,6 @@ public class TrainerEntity extends AbstractMartialArtistEntity {
                 }
             }
         }
+        teachingRevision = TrainerConfig.revision();
     }
 }
