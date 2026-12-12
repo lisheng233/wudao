@@ -237,7 +237,7 @@
   "wudao.screen.character.scroll": "滚轮翻页",
   "wudao.hud.martial": "武技：%s（%s）",
   "wudao.hud.martial.none": "武技：未选择",
-  "wudao.hud.hidden": "武道 HUD 已隐藏（H 恢复）",
+  "wudao.hud.hidden": "武道 HUD 已隐藏",
   "wudao.hud.shown": "武道 HUD 已显示",
   "wudao.hud.ready": "就绪",
   "wudao.message.martial.none": "尚未选择武技。",

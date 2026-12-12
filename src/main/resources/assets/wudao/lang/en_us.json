@@ -237,7 +237,7 @@
   "wudao.screen.character.scroll": "Scroll for more",
   "wudao.hud.martial": "Skill: %s (%s)",
   "wudao.hud.martial.none": "Skill: none",
-  "wudao.hud.hidden": "Wudao HUD hidden (H to show)",
+  "wudao.hud.hidden": "Wudao HUD hidden ",
   "wudao.hud.shown": "Wudao HUD shown",
   "wudao.hud.ready": "Ready",
   "wudao.message.martial.none": "No martial skill selected.",
