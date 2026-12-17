@@ -9,18 +9,19 @@
 - **寒铁 / 陨铁矿石不生成**：`cold_iron_ore` 的矿脉体积为 2、`meteor_iron_ore` 为 1。1.21.1 的 `OreFeature` 在 `size <= 2` 时矿脉球体半径最大只有约 0.625 格，够不到任何方块中心（方块中心在整数坐标 + 0.5），矿脉永远放不出方块；0.1.0 时代的 `size` 5 / 3 是能正常生成的，11/29 的提交改成 2 / 1 后才消失（存档里 12/13 新探索区域只有玄铁可证）。本版恢复为 `size` 5（寒铁）/ 3（陨铁），玄铁保持 4。**已生成的旧区块不会回补。**
 - **结构生成残留原地形方块**：5 个结构（武馆 / 大武馆 / 山寨 / 大山寨 / 玄冥古殿）的 `step` 由 `surface_structures` 改为 `top_layer_modification`。原设置下结构先于 `vegetal_decoration` 放置，树、草、花会随后长进院子；现在结构在植被之后放置，模板中的 air 格子会清掉之后生成的植被。
 - **结构模板清空高度不足**：5 个模板的包围盒向上加高并补满 air（武馆 +16 层、大武馆 +16 层、山寨 +30 层、大山寨 +30 层、玄冥古殿 +16 层），避免高树的上半截留在屋顶上方；同时补齐 `xuanming_shrine.nbt` 缺失的 511 个格子（原文件只列了 6989 / 7500 格，缺的格子不会被放置，会残留原地形）。
-- **两种武馆内部没有光源**：`wuguan.nbt` / `wuguan_large.nbt` 删除 2 盏悬空立灯（放置时会被方块更新移除），并按室内暗格补挂灯笼（武馆 8→11 盏、大武馆 24→33 盏；模型校验室内可刷怪暗格为 0）。
+- **结构里残留树叶 / 草（跨区块写回）**：结构挪到 `top_layer_modification` 后同区块内已清干净，但相邻区块更晚运行 `vegetal_decoration` 时，树冠 / 草仍会跨区块边界写进已经生成好的结构范围，留下悬空叶子（实测每个结构 14~22 个模板外方块，全部距区块边界 ≤3 格）。新增 `wudao:structure_cleanup` 特征，挂在 `#minecraft:is_overworld` 的 `top_layer_modification` 步：每生成一个区块就在 3×3 区块范围里找 wudao 结构起点，把包围盒内的树叶 / 树苗 / 花 / 草 / 蕨 / 藤 / 竹 / 蘑菇等侵入性植被清成空气。只在世界生成时执行一次，不删玩家后种的植物，不改已生成的旧区块。
+- **重新导出的结构模板缺实体、缺 air 体积**：12-17 下午用外部工具重导出的 4 个模板（`wuguan` / `wuguan_large` / `shanzhai` / `shanzhai_large`，带 `BuilderMCP` 标记）只列了非空气方块、`entities` 为空，且高度改回 13 / 14 / 9 / 8 层 —— 没有 air 格所以不清理原地形（树、草残留），`entities=[]` 所以没有教习 / 练功桩 / 山匪。本版保留重导出的全部方块改动，补回完整体积 air 并加高到 29 / 30 / 39 / 38 层，从上一版恢复实体（武馆 4、大武馆 9、山寨 5、大山寨 8 个）；大武馆 1 个练功桩原位置被新墙占据，从 `(13,2,8)` 挪到同地面材质的 `(14,2,8)`。工具：`tools/finalize_structure_1211.py`。
+- **两种武馆内部没有光源**：`wuguan.nbt` / `wuguan_large.nbt` 删除 2 盏悬空立灯（放置时会被方块更新移除），并按室内暗格补挂灯笼（武馆 11 盏、大武馆 33 盏；模型校验室内可刷怪暗格为 0）。
 - **武馆内刷怪**：`wuguan` / `wuguan_large` 的 `spawn_overrides.monster` 置空（与 1.20.1 移植版一致）。
 
 ### 验证
 
 - `./gradlew build --offline` 通过，产物：`build/libs/wudao-1.21.1-0.2.0fix.jar`。
-- 模板回读校验（`tools/patch_wuguan_lighting.py`、`tools/expand_structure_airbox.py`）：5 个模板体积完整（unique 格数 = size 三轴乘积）、新增高度层全部为 air；武馆 11 盏、大武馆 33 盏灯笼，模型里室内暗的可刷怪格为 0。
-- 1.21.1 开发服务端启动到 `Done`，数据包解析错误 0；`tools/check_structure_place.py` 经 RCON 执行 `/place structure wudao:wuguan` 与 `wudao:wuguan_large` 均成功，解码区块后灯笼方块共 44 个（11 + 33），`--fault` 能变红。
-- 自然生成实测（种子 20261217 的临时世界 + 临时数据包把 `wuguan_large` 的 structure_set 间距降到 16/12）：1296 个完整区块中找到 3 个 `wudao:wuguan_large` 起点，其中 2 个完整生成（包围盒内非空气 7004 / 6998，模板本身 6978），模板 palette 之外的方块只有 17 / 11 个（short_grass、oak_leaves、cornflower、hay_block），全部距区块边界 ≤3 格（邻区块更晚批次写回的装饰），庭院内部无树无成片草。已生成的旧区块不会改变。
+- 模板回读校验（`tools/finalize_structure_1211.py`、`tools/patch_wuguan_lighting.py`、`tools/expand_structure_airbox.py`）：4 个重导出模板的玩家方块逐格不变（2852 / 7208 / 1851 / 4812 个非空气）；5 个模板体积完整（unique 格数 = size 三轴乘积）、新增高度层全部为 air；武馆 11 盏、大武馆 33 盏灯笼；实体 4 / 9 / 5 / 8 个且脚下实心、头顶为空。
+- 1.21.1 开发服务端启动到 `Done`，数据包解析错误 0；`tools/check_structure_place.py` 经 RCON 执行 `/place structure wudao:wuguan` 与 `wudao:wuguan_large` 均成功：解码区块后灯笼方块共 44 个（11 + 33），实体 `wudao:trainer` 3 个、`wudao:training_dummy` 10 个（1+3 与 2+7）；`--fault` 能变红。
+- 自然生成实测（种子 20261217 的临时世界 + 临时数据包把 `wuguan_large` 的 structure_set 间距降到 16/12，1296 个完整区块）：2 座完整 `wuguan_large` 的包围盒内非空气 7208 / 7211（模板 7208，另一座多 3 个与平原村庄重叠的 hay_block），模板 palette 之外的树叶 / 草 / 花 = 0（加清理特征前为 14 / 22）；实体 `wudao:trainer` 5、`wudao:training_dummy` 18（与此前基线一致）。已生成的旧区块不会改变。
 
 **完整对比**：[v0.2.0...v0.2.0fix-1.21.1](https://github.com/lisheng233/wudao/compare/v0.2.0...v0.2.0fix-1.21.1)
-
 ## 0.2.0 — 2026-12-12
 
 适用于 Minecraft 1.21.1 / NeoForge 21.1.249。
