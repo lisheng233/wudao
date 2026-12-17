@@ -17,7 +17,7 @@
 - `./gradlew build --offline` 通过，产物：`build/libs/wudao-1.21.1-0.2.0fix.jar`。
 - 模板回读校验（`tools/patch_wuguan_lighting.py`、`tools/expand_structure_airbox.py`）：5 个模板体积完整（unique 格数 = size 三轴乘积）、新增高度层全部为 air；武馆 11 盏、大武馆 33 盏灯笼，模型里室内暗的可刷怪格为 0。
 - 1.21.1 开发服务端启动到 `Done`，数据包解析错误 0；`tools/check_structure_place.py` 经 RCON 执行 `/place structure wudao:wuguan` 与 `wudao:wuguan_large` 均成功，解码区块后灯笼方块共 44 个（11 + 33），`--fault` 能变红。
-- 未验证：还没有在本版自然生成的新区块里找到武馆确认「树不进院」（需要新种子/新区域的实机）；该行为依据 1.21.1 `ChunkGenerator.applyBiomeDecoration` 的 step 顺序（结构在 `vegetal_decoration` 之后放置）与模板 air 断言推得。已生成的旧区块不会改变。
+- 自然生成实测（种子 20261217 的临时世界 + 临时数据包把 `wuguan_large` 的 structure_set 间距降到 16/12）：1296 个完整区块中找到 3 个 `wudao:wuguan_large` 起点，其中 2 个完整生成（包围盒内非空气 7004 / 6998，模板本身 6978），模板 palette 之外的方块只有 17 / 11 个（short_grass、oak_leaves、cornflower、hay_block），全部距区块边界 ≤3 格（邻区块更晚批次写回的装饰），庭院内部无树无成片草。已生成的旧区块不会改变。
 
 **完整对比**：[v0.2.0...v0.2.0fix-1.21.1](https://github.com/lisheng233/wudao/compare/v0.2.0...v0.2.0fix-1.21.1)
 
