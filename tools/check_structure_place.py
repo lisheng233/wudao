@@ -237,6 +237,35 @@ def iter_chunks(region_dir: Path):
                 continue
 
 
+def count_entities(entities_dir: Path):
+    """统计 entities/*.mca 里出现的 wudao 实体 id 次数（每个实体 NBT 里恰好出现一次 id）。"""
+    out = {"wudao:trainer": 0, "wudao:training_dummy": 0}
+    if not entities_dir.is_dir():
+        return out
+    for mca in sorted(entities_dir.glob("*.mca")):
+        data = mca.read_bytes()
+        if len(data) < 8192:
+            continue
+        for slot in range(1024):
+            e = data[slot * 4:(slot + 1) * 4]
+            off = (e[0] << 16) | (e[1] << 8) | e[2]
+            if off == 0:
+                continue
+            start = off * 4096
+            if start + 5 > len(data):
+                continue
+            length = struct.unpack_from(">i", data, start)[0]
+            comp = data[start + 4]
+            payload = data[start + 5:start + 5 + length - 1]
+            try:
+                raw = gzip.decompress(payload) if comp == 1 else zlib.decompress(payload) if comp == 2 else payload
+            except Exception:
+                continue
+            for needle in out:
+                out[needle] += raw.count(needle.encode("utf-8"))
+    return out
+
+
 def lantern_positions_in(root):
     """解码一个区块的所有灯笼方块坐标（section 的 block_states 打包解码；不跨 long）。"""
     x0 = root.get("xPos", 0) * 16
@@ -334,9 +363,16 @@ def main() -> int:
         total = len(lanterns)
         expect_total = 45 if args.fault else 44
         print(f"placed ok={ok_place}; lantern blocks total={total} (expect {expect_total}; 11+33)")
+        ents = count_entities(world / "entities")
+        # wuguan 4 个实体（1 教习 + 3 练功桩）+ wuguan_large 9 个（2 教习 + 7 练功桩）
+        expect_trainer = 4 if args.fault else 3
+        expect_dummy = 11 if args.fault else 10
+        print(f"entities: trainer={ents['wudao:trainer']} (expect {expect_trainer}), "
+              f"training_dummy={ents['wudao:training_dummy']} (expect {expect_dummy})")
         datapack_err = sum(1 for l in lines if re.search(r"Couldn't parse|Failed to parse|Error while loading", l))
         print(f"datapack/parse errors in log: {datapack_err}")
-        bad = (not ok_place) or total != expect_total or datapack_err > 0
+        bad = (not ok_place) or total != expect_total or datapack_err > 0 \
+            or ents["wudao:trainer"] != expect_trainer or ents["wudao:training_dummy"] != expect_dummy
         if args.fault:
             if bad:
                 print("OK: 注入的错误期望值被抓住（该检查能说不）")
