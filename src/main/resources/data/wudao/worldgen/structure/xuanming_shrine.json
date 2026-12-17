@@ -2,7 +2,7 @@
   "type": "minecraft:jigsaw",
   "biomes": "#wudao:has_structure/xuanming_shrine",
   "spawn_overrides": {},
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "terrain_adaptation": "beard_thin",
   "start_pool": "wudao:xuanming_shrine",
   "size": 1,

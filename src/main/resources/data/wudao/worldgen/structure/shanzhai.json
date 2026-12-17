@@ -2,7 +2,7 @@
   "type": "minecraft:jigsaw",
   "biomes": "#wudao:has_structure/shanzhai",
   "spawn_overrides": {},
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "terrain_adaptation": "beard_thin",
   "start_pool": "wudao:shanzhai",
   "size": 1,

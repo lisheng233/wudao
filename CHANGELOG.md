@@ -1,5 +1,26 @@
 # 更新日志
 
+## 0.2.0fix-1.21.1 — 2026-12-17
+
+适用于 Minecraft 1.21.1 / NeoForge 21.1.249。本版是 0.2.0 的修复版，包含 0.2.0 发布后的全部修复（0.2.0 的改动均在包内）。
+
+### 修复
+
+- **寒铁 / 陨铁矿石不生成**：`cold_iron_ore` 的矿脉体积为 2、`meteor_iron_ore` 为 1。1.21.1 的 `OreFeature` 在 `size <= 2` 时矿脉球体半径最大只有约 0.625 格，够不到任何方块中心（方块中心在整数坐标 + 0.5），矿脉永远放不出方块；0.1.0 时代的 `size` 5 / 3 是能正常生成的，11/29 的提交改成 2 / 1 后才消失（存档里 12/13 新探索区域只有玄铁可证）。本版恢复为 `size` 5（寒铁）/ 3（陨铁），玄铁保持 4。**已生成的旧区块不会回补。**
+- **结构生成残留原地形方块**：5 个结构（武馆 / 大武馆 / 山寨 / 大山寨 / 玄冥古殿）的 `step` 由 `surface_structures` 改为 `top_layer_modification`。原设置下结构先于 `vegetal_decoration` 放置，树、草、花会随后长进院子；现在结构在植被之后放置，模板中的 air 格子会清掉之后生成的植被。
+- **结构模板清空高度不足**：5 个模板的包围盒向上加高并补满 air（武馆 +16 层、大武馆 +16 层、山寨 +30 层、大山寨 +30 层、玄冥古殿 +16 层），避免高树的上半截留在屋顶上方；同时补齐 `xuanming_shrine.nbt` 缺失的 511 个格子（原文件只列了 6989 / 7500 格，缺的格子不会被放置，会残留原地形）。
+- **两种武馆内部没有光源**：`wuguan.nbt` / `wuguan_large.nbt` 删除 2 盏悬空立灯（放置时会被方块更新移除），并按室内暗格补挂灯笼（武馆 8→11 盏、大武馆 24→33 盏；模型校验室内可刷怪暗格为 0）。
+- **武馆内刷怪**：`wuguan` / `wuguan_large` 的 `spawn_overrides.monster` 置空（与 1.20.1 移植版一致）。
+
+### 验证
+
+- `./gradlew build --offline` 通过，产物：`build/libs/wudao-1.21.1-0.2.0fix.jar`。
+- 模板回读校验（`tools/patch_wuguan_lighting.py`、`tools/expand_structure_airbox.py`）：5 个模板体积完整（unique 格数 = size 三轴乘积）、新增高度层全部为 air；武馆 11 盏、大武馆 33 盏灯笼，模型里室内暗的可刷怪格为 0。
+- 1.21.1 开发服务端启动到 `Done`，数据包解析错误 0；`tools/check_structure_place.py` 经 RCON 执行 `/place structure wudao:wuguan` 与 `wudao:wuguan_large` 均成功，解码区块后灯笼方块共 44 个（11 + 33），`--fault` 能变红。
+- 未验证：还没有在本版自然生成的新区块里找到武馆确认「树不进院」（需要新种子/新区域的实机）；该行为依据 1.21.1 `ChunkGenerator.applyBiomeDecoration` 的 step 顺序（结构在 `vegetal_decoration` 之后放置）与模板 air 断言推得。已生成的旧区块不会改变。
+
+**完整对比**：[v0.2.0...v0.2.0fix-1.21.1](https://github.com/lisheng233/wudao/compare/v0.2.0...v0.2.0fix-1.21.1)
+
 ## 0.2.0 — 2026-12-12
 
 适用于 Minecraft 1.21.1 / NeoForge 21.1.249。
